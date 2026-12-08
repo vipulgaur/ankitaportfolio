@@ -1,0 +1,61 @@
+@import 'tailwindcss';
+
+/* Landscape screens wide enough for the full-bleed hero; everything else gets the stacked composition. */
+@custom-variant wide (@media (min-width: 768px) and (min-aspect-ratio: 6/5));
+
+/* The hero's dive into the laptop zooms the stage 4-10x. Layers that have
+   already faded out ([data-dive-far]) and what the laptop screen fully covers
+   ([data-dive-deep]) stop being drawn, so Chrome never paints them at that
+   size. Both switches happen while the change can't be seen. */
+[data-dive='far'] [data-dive-far],
+[data-dive='far'] [data-dive-far] *,
+[data-dive='deep'] [data-dive-far],
+[data-dive='deep'] [data-dive-far] *,
+[data-dive='deep'] [data-dive-deep],
+[data-dive='deep'] [data-dive-deep] * {
+  visibility: hidden !important;
+}
+/* a filter makes an element an offscreen surface at its zoomed size */
+[data-dive] [data-screen] {
+  filter: none !important;
+}
+/* a drop-shadow filter makes each flower an offscreen surface at its zoomed size */
+[data-dive] [data-flower-intro] {
+  filter: none;
+}
+
+/* Aqua Splash meets Lemon Pop */
+@theme {
+  --font-display: 'Fraunces Variable', Georgia, serif;
+  --font-sans: 'DM Sans Variable', system-ui, sans-serif;
+  --font-hand: 'Caveat', cursive;
+  /* the project ring: titles in the display serif, labels in the system mono */
+  --font-serif: 'Fraunces Variable', Georgia, serif;
+  --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+
+  --color-cream: #fbf7ea;
+  --color-aqua: #3cc4bf;
+  --color-aqua-deep: #0d6b68;
+  --color-lemon: #f7e34b;
+  --color-ink: #1d1b17;
+}
+
+html {
+  background: var(--color-cream);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Lenis */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
