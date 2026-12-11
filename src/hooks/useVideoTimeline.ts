@@ -75,7 +75,7 @@ export function useVideoTimeline({ videoRef, timelineRef, onFrame, enabled, star
     setVideoFailed(false)
     v.currentTime = 0
     apply(0)
-    playMedia(v, { fadeIn: 0.4 }).catch(() => skip())
+    playMedia(v).catch(() => skip())
   }, [videoRef, apply, skip])
 
   useEffect(() => {
@@ -131,8 +131,8 @@ export function useVideoTimeline({ videoRef, timelineRef, onFrame, enabled, star
       skip()
     } else {
       apply(0)
-      // with the visitor's sound preference (falls back to muted if the browser insists)
-      playMedia(v, { fadeIn: 0.6 }).catch(() => {
+      // silently
+      playMedia(v).catch(() => {
         // autoplay refused: show the finished hero, the replay button can start it
         if (alive) skip()
       })

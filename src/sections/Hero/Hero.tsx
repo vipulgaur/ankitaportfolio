@@ -218,7 +218,7 @@ export function Hero() {
     startFinished: caps.reducedMotion || exp.heroStartFinished,
   })
 
-  // her film follows the site-wide sound button
+  // her film plays silently
   useEffect(() => bindMedia(videoRef.current), [])
 
   // tell the story controller when her film has played out

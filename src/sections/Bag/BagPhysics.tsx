@@ -7,13 +7,13 @@ import gsap from 'gsap'
 import * as THREE from 'three'
 import { bagCommands, useBagField } from './bagStore'
 import { Tote, TOTE_H, type ToteRig } from './models/Tote'
-import { BAG_PHOTOS, PhotoCutout } from './models/PhotoCutout'
+import { BAG_PHOTOS, PHOTO_SHAPE, PhotoCutout } from './models/PhotoCutout'
 import { glowTexture } from './textures'
 
-// her own tote, when there's a photo of it: a fixed shape, so it drops,
+// her own jhola, when there's a photo of it: a puffed-up photo, so it drops,
 // bounces and squashes but doesn't open; the objects fly out of its top
 const TOTE_PHOTO = BAG_PHOTOS.tote
-const PHOTO_H = TOTE_H + 0.55
+const PHOTO_H = TOTE_H + 0.85
 import { drag, type BagHandle, type Layout } from './sceneShared'
 
 /* ------------------------------------------------------------------ the tote */
@@ -160,7 +160,7 @@ export function BagBody({
               {TOTE_PHOTO ? (
                 <Suspense fallback={null}>
                   <group position={[0, PHOTO_H / 2, 0]}>
-                    <PhotoCutout photo={TOTE_PHOTO} height={PHOTO_H} thickness={0.05} />
+                    <PhotoCutout photo={TOTE_PHOTO} height={PHOTO_H} shape={PHOTO_SHAPE.tote} />
                   </group>
                 </Suspense>
               ) : (

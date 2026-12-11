@@ -57,9 +57,8 @@ export function HeroProjectDisplay({
   const section = useRef<HTMLElement>(null)
   const ringConfig = useMemo(() => ({ ...DEFAULT_CONFIG, ...config }), [config])
   const [quality, setQuality] = useState<'high' | 'low'>('high')
-  // 1.5 is visually indistinguishable from 2 here (soft paper, post grain) at
-  // ~56% of the pixels; weak GPUs drop to 1
-  const [dpr, setDpr] = useState(() => Math.min(window.devicePixelRatio || 1, 1.5))
+  // full retina: the thin rails break up into steps below it; weak GPUs drop to 1
+  const [dpr, setDpr] = useState(() => Math.min(window.devicePixelRatio || 1, 2))
 
   // Render only while the section is on (or near) the screen.
   const [inView, setInView] = useState(false)

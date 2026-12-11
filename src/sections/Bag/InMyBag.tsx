@@ -1,18 +1,22 @@
-// Chapter 06: "What's in Ankita's bag?"
+// Chapter 06: "A little detour" (a little bit of everything that makes her, her)
 //
-//   01 curiosity  a puffy 3D speech bubble scrolls in, floats and asks
-//   02 the drop   click: it pops into confetti, her denim tote falls in
+//   01 curiosity  Ankita's photo sticker, doodled around, asks the visitor in
+//   02 the drop   click: she pops into confetti, her denim jhola falls in
 //                 (Rapier), bounces, settles; the camera leans in
-//   03 emergence  the tote opens and ten objects fly out on curved 3D paths
-//                 into an orbit around it (GSAP)
+//   03 emergence  the tote opens and her six things fly out on curved 3D
+//                 paths into an orbit around it (GSAP); "Please explore.
+//                 Judgement is allowed." pops up, and ten folded notes land
+//                 around the bag
 //   04 discovery  hover lifts and spins an object; click brings it to the
-//                 camera, the rest recede, and a panel tells that side of her.
-//                 Drag sideways to turn the whole composition. "Pack my bag
-//                 again" sends everything home.
+//                 camera, the rest recede, and a card gives her words about
+//                 it. Click an envelope and its note slides out. Drag sideways
+//                 to turn the whole composition. "Pack my bag again" sends
+//                 everything home.
 //
 // This file is the DOM half: heading, doodles, keyboard access, the object
-// chips, the panel. The 3D half (BagScene) loads only as the section nears.
-import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+// chips, the card, the notes. The 3D half (BagScene) loads only as the
+// section nears.
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { SplitText } from 'gsap/SplitText'
@@ -22,59 +26,36 @@ import { useDeviceCapabilities } from '../../hooks/useDeviceCapabilities'
 import { BAG_ITEMS, bagItem } from './bagItems'
 import { bag, bagCommands, useBag } from './bagStore'
 import { ItemPanel } from './ItemPanel'
+import { HelloAnkita } from './HelloAnkita'
+import { Envelopes, LetterView } from './Letters'
+import { usePortrait } from './usePortrait'
 
 gsap.registerPlugin(ScrollTrigger, SplitText, useGSAP)
 
 const BagScene = lazy(() => import('./BagScene'))
 
-function Doodles({ show }: { show: boolean }) {
-  return (
-    <AnimatePresence>
-      {show && (
-        <motion.div
-          aria-hidden
-          className="pointer-events-none absolute left-1/2 top-[56%] z-10 w-[min(560px,86vw)] -translate-x-1/2 text-aqua-deep md:top-[60%]"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1, transition: { delay: 0.9 } }}
-          exit={{ opacity: 0, transition: { duration: 0.15 } }}
-        >
-          <svg viewBox="0 0 560 220" className="w-full overflow-visible" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round">
-            {/* a loopy arrow from the note up to the bubble */}
-            <motion.path
-              d="M430 168 C 470 150, 492 112, 468 92 C 446 74, 420 104, 446 118 C 470 130, 486 96, 474 62"
-              initial={{ pathLength: 0 }}
-              animate={{ pathLength: 1, transition: { delay: 1.1, duration: 0.9, ease: 'easeInOut' } }}
-            />
-            <motion.path d="M462 74 L474 60 L484 77" initial={{ pathLength: 0 }} animate={{ pathLength: 1, transition: { delay: 1.9, duration: 0.25 } }} />
-            {/* sparkles */}
-            {[
-              [520, 30],
-              [548, 64],
-              [40, 150],
-            ].map(([x, y], i) => (
-              <motion.path
-                key={i}
-                d={`M${x} ${y - 10} V${y + 10} M${x - 10} ${y} H${x + 10}`}
-                initial={{ pathLength: 0 }}
-                animate={{ pathLength: 1, transition: { delay: 1.4 + i * 0.15, duration: 0.4 } }}
-              />
-            ))}
-          </svg>
-          <p className="absolute right-[6%] top-[76%] -rotate-6 font-hand text-[clamp(1.5rem,2.3vw,2rem)] leading-none text-ink">psst… click me!</p>
-        </motion.div>
-      )}
-    </AnimatePresence>
-  )
-}
-
 export function InMyBag() {
   const section = useRef<HTMLElement>(null)
   const caps = useDeviceCapabilities()
+  const portrait = usePortrait()
   const { stage, focused, hovered } = useBag()
   const [near, setNear] = useState(false)
   const [inView, setInView] = useState(false)
   const label = useRef<HTMLParagraphElement>(null)
   const chips = useRef(new Map<string, HTMLButtonElement>())
+  const [letter, setLetter] = useState<number | null>(null)
+  const [opened, setOpened] = useState<Set<number>>(() => new Set())
+  const envelopes = useRef(new Map<number, HTMLButtonElement>())
+  const openLetter = (i: number) => {
+    setLetter(i)
+    setOpened((o) => new Set(o).add(i))
+  }
+  const closeLetter = useCallback(() => {
+    setLetter((i) => {
+      if (i !== null) requestAnimationFrame(() => envelopes.current.get(i)?.focus({ preventScroll: true }))
+      return null
+    })
+  }, [])
 
   // mount the 3D scene a screen early; only render it while on screen
   useEffect(() => {
@@ -108,6 +89,7 @@ export function InMyBag() {
         .timeline({ scrollTrigger: { trigger: el, start: 'top 70%', once: true } })
         .from(el.querySelector('[data-kicker]'), { opacity: 0, y: 8, duration: 0.6 })
         .from(split.chars, { yPercent: 115, duration: 1, ease: 'expo.out', stagger: 0.022 }, 0.1)
+        .from(el.querySelector('[data-sub]'), { clipPath: 'inset(0 100% 0 0)', duration: 1, ease: 'power2.inOut' }, 0.5)
       return () => split.revert()
     },
     { scope: section },
@@ -167,31 +149,53 @@ export function InMyBag() {
         )}
       </div>
 
-      <div className={`pointer-events-none relative z-10 px-[4vw] pt-[12svh] transition-opacity duration-500 md:pt-[13svh] ${focused ? 'max-md:opacity-0' : ''}`}>
+      <div className={`pointer-events-none relative z-10 px-[4vw] pt-[12svh] transition-opacity duration-500 md:pt-[13svh] ${focused ? 'opacity-0' : ''}`}>
         <p data-kicker className="font-mono text-[11px] uppercase tracking-[0.2em] text-aqua-deep">
           06 · In my bag
         </p>
-        <h2 id="bag-title" className="mt-3 max-w-[13ch] font-display text-[clamp(2rem,4.2vw,4rem)] leading-[0.95] tracking-[-0.02em]" style={{ fontVariationSettings: "'SOFT' 80, 'opsz' 144" }}>
-          What’s in Ankita’s bag?
+        <h2 id="bag-title" className="mt-3 max-w-[13ch] font-display text-[clamp(2rem,4.2vw,4rem)] uppercase leading-[0.95] tracking-[-0.01em]" style={{ fontVariationSettings: "'SOFT' 80, 'opsz' 144" }}>
+          A little detour
         </h2>
+        <p data-sub className="mt-2 font-hand text-[clamp(1.3rem,2vw,1.8rem)] leading-tight text-aqua-deep">
+          little bit of everything that makes me, me
+        </p>
       </div>
 
-      <Doodles show={stage === 'idle' && webgl} />
+      {/* stage 01: Ankita asks the visitor in (keyboard, touch and no-WebGL too) */}
+      <AnimatePresence>
+        {stage === 'idle' && <HelloAnkita key="hello" portrait={portrait} onOpen={() => (webgl ? bagCommands.send('open') : bag.set({ stage: 'settled' }))} />}
+      </AnimatePresence>
 
-      {/* stage 01 for keyboards and screen readers (and the no-WebGL version) */}
-      {stage === 'idle' && (
-        <button
-          type="button"
-          onClick={() => (webgl ? bagCommands.send('open') : bag.set({ stage: 'settled' }))}
-          className={
-            webgl
-              ? 'sr-only left-1/2 top-1/2 z-20 -translate-x-1/2 -translate-y-1/2 rounded-full bg-lemon px-6 py-3 font-display text-xl focus-visible:not-sr-only focus-visible:absolute focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-aqua-deep'
-              : 'absolute left-1/2 top-1/2 z-20 -translate-x-1/2 -translate-y-1/2 rounded-[40px] bg-lemon px-10 py-8 font-display text-[clamp(1.6rem,3vw,2.4rem)] shadow-[0_30px_60px_-20px_rgba(13,80,76,0.4)]'
-          }
-        >
-          Wanna know more about Ankita?
-        </button>
-      )}
+      {/* her line, popping out of the bag once everything is out */}
+      <AnimatePresence>
+        {settled && !focused && (
+          <motion.p
+            key="explore"
+            className={`pointer-events-none absolute left-1/2 z-20 -translate-x-1/2 whitespace-nowrap ${portrait ? 'top-[45.5%]' : 'top-[36%]'}`}
+            initial={{ opacity: 0, scale: 0.4, y: 40 }}
+            animate={{ opacity: 1, scale: 1, y: 0, transition: { type: 'spring', stiffness: 300, damping: 14, delay: 0.2 } }}
+            exit={{ opacity: 0, scale: 0.8, transition: { duration: 0.15 } }}
+          >
+            <span className="relative block -rotate-3 rounded-[22px] bg-ink px-5 py-3 text-center font-hand text-[clamp(1.15rem,1.9vw,1.75rem)] leading-[1.05] text-lemon shadow-[0_18px_40px_-18px_rgba(0,0,0,0.5)]">
+              Please explore.
+              <br />
+              Judgement is allowed.
+              <span aria-hidden className="absolute -bottom-2 left-1/2 h-4 w-4 -translate-x-1/2 rotate-45 rounded-[3px] bg-ink" />
+            </span>
+          </motion.p>
+        )}
+      </AnimatePresence>
+
+      <Envelopes
+        show={settled && !focused}
+        opened={opened}
+        onOpen={openLetter}
+        register={(i, el) => {
+          if (el) envelopes.current.set(i, el)
+          else envelopes.current.delete(i)
+        }}
+      />
+      <AnimatePresence>{letter !== null && <LetterView key={letter} index={letter} onClose={closeLetter} />}</AnimatePresence>
 
       {/* what the cursor is over */}
       <p

@@ -72,7 +72,8 @@ export function Scene({
       <Room radius={radius} floorY={floorY} reflections={quality === 'high'} />
       <Ring projects={projects} config={config} floorY={floorY} />
       <Floaters radius={radius} count={quality === 'high' ? 18 : 10} />
-      <EffectComposer multisampling={quality === 'high' ? 2 : 0}>
+      {/* the rails are only a few pixels wide: they need real antialiasing */}
+      <EffectComposer multisampling={quality === 'high' ? 4 : 2}>
         <Bloom mipmapBlur luminanceThreshold={1.02} luminanceSmoothing={0.05} intensity={quality === 'high' ? 0.35 : 0.2} radius={0.6} />
         <Vignette darkness={0.28} offset={0.35} />
         <Noise opacity={0.028} />

@@ -1,15 +1,19 @@
-// Ankita's denim tote, built from a parametric surface so it can actually open:
-// the mouth goes from a pinched slit to a wide oval, the rim sags, the handles
-// flop outward, and the fabric ripples when it lands.
+// Ankita's own bag, built, for when there's no photo of it (models/PhotoCutout
+// takes over when there is): a denim patchwork jhola (upcycled, sustainable), built from
+// a parametric surface so it can actually open. A soft, slouchy body with
+// rounded bottom corners and a scooped mouth; one wide strap rising from both
+// side seams to meet overhead; cream cotton canvas inside; raw, frayed patches
+// outside. The mouth goes from a pinched slit to a wide oval, the strap leans
+// back out of the way, and the fabric ripples when it lands.
 //
-// The director mutates `rig` (open 0..1, wobble, handle kicks); this component
-// only reads it each frame and rebuilds the ~1.6k-vertex shell while it changes.
+// The director mutates `rig` (open 0..1, wobble, strap kicks); this component
+// only reads it each frame and rebuilds the ~1.8k-vertex shell while it changes.
 import { useEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
-import { denimTextures, fontsReady, wordsTexture } from '../textures'
+import { canvasWeaveTexture, patchworkTextures } from '../textures'
 
-export const TOTE_H = 1.45
+export const TOTE_H = 1.18
 const U = 72
 const V = 24
 
@@ -23,15 +27,11 @@ const spow = (x: number, p: number) => Math.sign(x) * Math.abs(x) ** p
 
 /** Half-width and half-depth of the bag at height v (0 bottom, 1 rim). */
 function section(v: number, open: number) {
-  const w = 0.74 + 0.12 * v
-  const top = 0.05 + 0.39 * open
-  const d = 0.27 + (top - 0.27) * smooth(0.25, 1, v)
+  // rounded bottom corners, a slight belly in the middle
+  const w = 0.86 * (0.82 + 0.18 * smooth(0, 0.24, v)) * (1 + 0.04 * Math.sin(v * Math.PI))
+  const top = 0.05 + 0.36 * open
+  const d = (0.2 + (top - 0.2) * smooth(0.3, 1, v)) * (0.7 + 0.3 * smooth(0, 0.2, v))
   return { w, d }
-}
-
-/** How far the front face stands out at height v (x = 0). */
-export function frontZ(v: number, open: number) {
-  return section(v, open).d
 }
 
 function writeShell(pos: Float32Array, open: number, wobble: number, time: number) {
@@ -44,16 +44,18 @@ function writeShell(pos: Float32Array, open: number, wobble: number, time: numbe
       const a = u * Math.PI * 2
       const c = Math.cos(a)
       const s = Math.sin(a)
-      let x = w * spow(c, 0.42)
-      let z = d * spow(s, 0.42)
-      // creases near the mouth (fewer once it's pulled open), plus the landing ripple
-      const crease = 0.012 * Math.sin(u * 42 + v * 7) * smooth(0.55, 1, v) * (1 - open * 0.6)
+      // soft cloth: rounded faces meeting at sewn side seams
+      let x = w * spow(c, 0.62)
+      let z = d * spow(s, 0.75)
+      // slouchy folds (fewer once it's pulled open), plus the landing ripple
+      const fold = (0.014 * Math.sin(u * 30 + v * 5) + 0.008 * Math.sin(u * 71 - v * 9)) * (0.4 + 0.6 * smooth(0.45, 1, v)) * (1 - open * 0.5)
       const ripple = wobble * 0.05 * Math.sin(v * Math.PI) * Math.sin(time * 22 + u * 12)
       const len = Math.hypot(x, z) || 1
-      x += (x / len) * (crease + ripple)
-      z += (z / len) * (crease + ripple)
-      // an open rim sags a little at the middle of the front and back
-      const y = v * TOTE_H - 0.06 * open * Math.abs(s) ** 3 * smooth(0.8, 1, v)
+      x += (x / len) * (fold + ripple)
+      z += (z / len) * (fold + ripple)
+      // the mouth scoops down between the seams; an open rim sags a little more
+      const scoop = (0.11 + 0.05 * open) * (1 - c * c) * smooth(0.7, 1, v)
+      const y = v * TOTE_H - scoop
       pos[k++] = x
       pos[k++] = y
       pos[k++] = z
@@ -93,8 +95,8 @@ function makeBase() {
   const uvs: number[] = [0.5, 0.5]
   for (let i = 0; i <= U; i++) {
     const a = (i / U) * Math.PI * 2
-    const x = w * spow(Math.cos(a), 0.42)
-    const z = d * spow(Math.sin(a), 0.42)
+    const x = w * spow(Math.cos(a), 0.62)
+    const z = d * spow(Math.sin(a), 0.75)
     pts.push(x, 0.002, z)
     uvs.push(0.5 + x * 0.5, 0.5 + z * 0.5)
   }
@@ -108,76 +110,90 @@ function makeBase() {
   return g
 }
 
-function makeHandle() {
-  const curve = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(-0.42, -0.04, 0),
-    new THREE.Vector3(-0.4, 0.34, 0),
-    new THREE.Vector3(-0.2, 0.6, 0),
-    new THREE.Vector3(0.2, 0.6, 0),
-    new THREE.Vector3(0.4, 0.34, 0),
-    new THREE.Vector3(0.42, -0.04, 0),
-  ])
-  const g = new THREE.TubeGeometry(curve, 56, 0.036, 10, false)
-  // flatten the strap a touch, like folded webbing
-  g.scale(1, 1, 0.55)
+/**
+ * The strap: one wide, flat band from the left side seam, up and over, down to
+ * the right one. Wide where it's sewn to the bag, narrow over the shoulder. Its
+ * outer edge carries on the line of the side seam; it widens inward. Built in
+ * the strap group's space, whose origin is the middle of the rim.
+ */
+function makeStrap() {
+  const top = 1.02
+  const curve = new THREE.CatmullRomCurve3(
+    [
+      [-0.84, -0.14],
+      [-0.8, 0.22],
+      [-0.62, 0.62],
+      [-0.3, top - 0.05],
+      [0, top],
+      [0.3, top - 0.05],
+      [0.62, 0.62],
+      [0.8, 0.22],
+      [0.84, -0.14],
+    ].map(([x, y]) => new THREE.Vector3(x, y, 0)),
+    false,
+    'centripetal',
+  )
+  const N = 96
+  const pos: number[] = []
+  const uv: number[] = []
+  const idx: number[] = []
+  for (let i = 0; i <= N; i++) {
+    const t = i / N
+    const p = curve.getPointAt(t)
+    const tan = curve.getTangentAt(t)
+    const inward = new THREE.Vector3(tan.y, -tan.x, 0)
+    const width = 0.11 + 0.22 * Math.abs(2 * t - 1) ** 3
+    // a soft twist of the cloth along the strap
+    const bow = 0.02 * Math.sin(t * Math.PI * 3)
+    const q = p.clone().addScaledVector(inward, width)
+    pos.push(p.x, p.y, bow, q.x, q.y, bow - 0.01)
+    uv.push(0, t, 1, t)
+    if (i < N) {
+      const a = i * 2
+      idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2)
+    }
+  }
+  const g = new THREE.BufferGeometry()
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3))
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2))
+  g.setIndex(idx)
+  g.computeVertexNormals()
   return g
 }
 
 export function Tote({ rig }: { rig: ToteRig }) {
   const parts = useMemo(() => {
-    const { map, bump } = denimTextures()
-    const strapMap = map.clone()
-    strapMap.wrapS = strapMap.wrapT = THREE.RepeatWrapping
-    strapMap.repeat.set(4, 0.08)
-    strapMap.needsUpdate = true
-    const tag = wordsTexture(['ankita’s'], { w: 512, h: 256, font: 'hand', size: 150, color: '#1d1b17' })
+    const body = patchworkTextures({ w: 1536, h: 640, cols: 18, rows: 6, seed: 11 })
+    const strap = patchworkTextures({ w: 256, h: 1024, cols: 2, rows: 11, seed: 23 })
+    const weave = canvasWeaveTexture()
+    const strapWeave = weave.clone()
+    strapWeave.repeat.set(1, 8)
+    strapWeave.needsUpdate = true
     return {
       shell: makeShell(),
       base: makeBase(),
-      handle: makeHandle(),
-      tagGeo: new THREE.PlaneGeometry(0.46, 0.23),
-      denim: new THREE.MeshStandardMaterial({ map, bumpMap: bump, bumpScale: 1.4, roughness: 0.92, side: THREE.FrontSide }),
-      lining: new THREE.MeshStandardMaterial({ color: '#1c3352', roughness: 1, side: THREE.BackSide }),
-      baseMat: new THREE.MeshStandardMaterial({ map, roughness: 0.95, side: THREE.DoubleSide, color: '#c9d6e6' }),
-      strap: new THREE.MeshStandardMaterial({ map: strapMap, bumpMap: bump, bumpScale: 1, roughness: 0.9 }),
-      patch: new THREE.MeshStandardMaterial({ color: '#f7e34b', roughness: 0.75 }),
-      tagMat: new THREE.MeshStandardMaterial({ map: tag, transparent: true, roughness: 0.8 }),
-      textures: [map, bump, strapMap, tag],
+      strap: makeStrap(),
+      denim: new THREE.MeshStandardMaterial({ map: body.map, bumpMap: body.bump, bumpScale: 2.2, roughness: 0.95, side: THREE.FrontSide }),
+      lining: new THREE.MeshStandardMaterial({ map: weave, roughness: 1, side: THREE.BackSide }),
+      baseMat: new THREE.MeshStandardMaterial({ map: body.map, roughness: 0.95, side: THREE.DoubleSide, color: '#b9c7d8' }),
+      strapFront: new THREE.MeshStandardMaterial({ map: strap.map, bumpMap: strap.bump, bumpScale: 2, roughness: 0.95, side: THREE.FrontSide }),
+      strapBack: new THREE.MeshStandardMaterial({ map: strapWeave, roughness: 1, side: THREE.BackSide }),
+      textures: [body.map, body.bump, strap.map, strap.bump, weave, strapWeave],
     }
   }, [])
-
-  // the tag's handwriting needs Caveat loaded first
-  useEffect(() => {
-    let live = true
-    fontsReady().then(() => {
-      if (!live) return
-      const t = wordsTexture(['ankita’s'], { w: 512, h: 256, font: 'hand', size: 150, color: '#1d1b17' })
-      parts.tagMat.map?.dispose()
-      parts.tagMat.map = t
-      parts.tagMat.needsUpdate = true
-    })
-    return () => {
-      live = false
-    }
-  }, [parts])
 
   useEffect(
     () => () => {
       parts.shell.dispose()
       parts.base.dispose()
-      parts.handle.dispose()
-      parts.tagGeo.dispose()
-      ;[parts.denim, parts.lining, parts.baseMat, parts.strap, parts.patch].forEach((m) => m.dispose())
-      parts.tagMat.map?.dispose()
-      parts.tagMat.dispose()
+      parts.strap.dispose()
+      ;[parts.denim, parts.lining, parts.baseMat, parts.strapFront, parts.strapBack].forEach((m) => m.dispose())
       parts.textures.forEach((t) => t.dispose())
     },
     [parts],
   )
 
-  const front = useRef<THREE.Group>(null)
-  const back = useRef<THREE.Group>(null)
-  const patch = useRef<THREE.Group>(null)
+  const strap = useRef<THREE.Group>(null)
   const last = useRef({ open: -1, wobble: -1 })
   const sway = useRef({ a: 0, v: 0 })
 
@@ -195,7 +211,7 @@ export function Tote({ rig }: { rig: ToteRig }) {
       last.current.open = rig.open
       last.current.wobble = rig.wobble
     }
-    // handles: a damped spring, kicked by landings, leaning out as the mouth opens
+    // the strap: a damped spring, kicked by landings, falling back as the mouth opens
     if (rig.kick) {
       sway.current.v += rig.kick
       rig.kick = 0
@@ -203,17 +219,7 @@ export function Tote({ rig }: { rig: ToteRig }) {
     const s = sway.current
     s.v += (-s.a * 60 - s.v * 5.5) * dt
     s.a += s.v * dt
-    const zTop = frontZ(1, rig.open) + 0.012
-    const lean = rig.open * 0.62
-    if (front.current) {
-      front.current.position.z = zTop
-      front.current.rotation.x = lean + s.a
-    }
-    if (back.current) {
-      back.current.position.z = -zTop
-      back.current.rotation.x = -lean - s.a * 0.8
-    }
-    if (patch.current) patch.current.position.z = frontZ(0.42, rig.open) + 0.004
+    if (strap.current) strap.current.rotation.x = -rig.open * 0.95 + s.a * 0.7
   })
 
   return (
@@ -221,19 +227,9 @@ export function Tote({ rig }: { rig: ToteRig }) {
       <mesh geometry={parts.shell} material={parts.denim} />
       <mesh geometry={parts.shell} material={parts.lining} />
       <mesh geometry={parts.base} material={parts.baseMat} />
-      <group ref={front} position={[0, TOTE_H - 0.05, 0.06]}>
-        <mesh geometry={parts.handle} material={parts.strap} />
-      </group>
-      <group ref={back} position={[0, TOTE_H - 0.05, -0.06]}>
-        <mesh geometry={parts.handle} material={parts.strap} />
-      </group>
-      {/* a lemon patch sewn on the front, her name in her own hand */}
-      <group ref={patch} position={[0.18, 0.42 * TOTE_H, 0.28]} rotation={[0, 0, -0.06]}>
-        <mesh position={[0, 0, -0.002]}>
-          <boxGeometry args={[0.52, 0.28, 0.012]} />
-          <primitive object={parts.patch} attach="material" />
-        </mesh>
-        <mesh geometry={parts.tagGeo} material={parts.tagMat} position={[0, 0, 0.008]} />
+      <group ref={strap} position={[0, TOTE_H - 0.02, 0]}>
+        <mesh geometry={parts.strap} material={parts.strapFront} />
+        <mesh geometry={parts.strap} material={parts.strapBack} />
       </group>
     </group>
   )

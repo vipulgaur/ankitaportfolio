@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { useSmoothScroll, smoothScrollTo } from './lib/useSmoothScroll'
 import { ExperienceProvider, useExperience } from './experience/ExperienceProvider'
-import { SoundToggle } from './experience/SoundToggle'
+import { FilmButton } from './experience/FilmButton'
 import { FilmTimeline } from './experience/FilmControls'
 import { Hero } from './sections/Hero/Hero'
 import { AnkitaDesktop } from './sections/Desktop/AnkitaDesktop'
@@ -40,8 +40,8 @@ function SiteHeader() {
       >
         ankita<span className="text-aqua-deep">.</span>
       </a>
-      {/* room on the right for the play and sound buttons */}
-      <nav aria-label="Main" className="pointer-events-auto mr-[96px]">
+      {/* room on the right for the play button */}
+      <nav aria-label="Main" className="pointer-events-auto mr-[52px]">
         <ul className="flex items-center gap-1 rounded-full bg-cream/90 p-1 text-[13px] font-medium text-ink shadow-[0_6px_20px_rgba(29,27,23,0.08)]">
           {NAV.map((n) => (
             <li key={n.label} className="max-sm:hidden">
@@ -80,7 +80,7 @@ function Site() {
   return (
     <div id="top" className="relative">
       <SiteHeader />
-      <SoundToggle />
+      <FilmButton />
       <FilmTimeline />
       <main>
         <Hero />

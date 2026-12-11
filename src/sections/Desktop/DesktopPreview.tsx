@@ -17,13 +17,14 @@ export function DesktopPreview() {
       {/* camera notch, like the real screen */}
       <div className="absolute left-1/2 top-0 z-20 h-[30px] w-[150px] -translate-x-1/2 rounded-b-[14px] bg-[#111]" />
       <DesktopMenuBar compact />
-      <div className="relative px-[64px] pt-[70px]">
-        <p className="font-display text-[78px] leading-[0.95] tracking-[-0.02em] text-ink" style={{ fontVariationSettings: "'wght' 520, 'SOFT' 60, 'opsz' 144" }}>
-          Everything going on
-          <br />
-          in my head.
+      <div className="relative px-[64px] pt-[64px]">
+        <p className="font-hand text-[46px] leading-none text-aqua-deep">Ankita Pahwa</p>
+        <p className="mt-3 max-w-[740px] font-display text-[66px] uppercase leading-[0.95] tracking-[-0.01em] text-ink" style={{ fontVariationSettings: "'wght' 560, 'SOFT' 60, 'opsz' 144" }}>
+          She lives, breathe &amp; build stories.
         </p>
-        <p className="mt-4 font-hand text-[44px] text-aqua-deep">…and everything I carry in my bag</p>
+        <p className="mt-5 max-w-[640px] font-sans text-[26px] leading-[1.3] text-ink/70">
+          A creative mind with a strategic head. Building brands, shaping narratives and making ideas happen.
+        </p>
       </div>
       <div className="absolute right-[56px] top-[78px] grid grid-cols-2 gap-x-[34px] gap-y-[10px]">
         {apps.map((a) => (

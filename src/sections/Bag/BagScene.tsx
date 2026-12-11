@@ -14,9 +14,9 @@ import gsap from 'gsap'
 import * as THREE from 'three'
 import { BAG_ITEMS, type BagItemId } from './bagItems'
 import { bag, bagCommands, useBagField } from './bagStore'
-import { Bubble, Confetti } from './Bubble'
+import { Confetti } from './Confetti'
 import { Fit, MODELS } from './models/objects'
-import { BAG_PHOTOS, CUTOUT_LAYER, PhotoCutout } from './models/PhotoCutout'
+import { BAG_PHOTOS, CUTOUT_LAYER, PHOTO_SHAPE, PhotoCutout } from './models/PhotoCutout'
 import { TOTE_H, type ToteRig } from './models/Tote'
 import { drag, type BagHandle, type Layout } from './sceneShared'
 import { glowTexture } from './textures'
@@ -27,16 +27,14 @@ const FOV = 32
 const DEG = Math.PI / 180
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t
 
-
-
 // a little extra tilt per object so each shows its best side
 const TILT: Partial<Record<BagItemId, [number, number, number]>> = {
-  makeup: [0.45, 0.2, 0],
-  books: [0.5, 0.3, 0],
+  book: [0.05, 0.25, 0],
+  passport: [0.1, -0.2, 0.08],
   headphones: [0.1, 0, 0],
   camera: [0.15, -0.25, 0],
-  coke: [0.12, 0, 0.12],
-  perfume: [0.08, 0.35, 0],
+  bottle: [0.05, 0, -0.1],
+  lunchbox: [0.15, 0, 0],
 }
 
 function useLayout(): Layout {
@@ -82,7 +80,7 @@ function useLayout(): Layout {
     })
     // fit everything between the heading (top) and the chips (bottom)
     const side = size.width >= 768
-    const top = portrait ? 0.24 : 0.16
+    const top = portrait ? 0.26 : 0.21
     const bottom = side ? 0.15 : 0.2
     const usable = 1 - top - bottom
     const minY = Math.min(-0.05, ...homes.map((h) => h.y - pad))
@@ -93,7 +91,6 @@ function useLayout(): Layout {
     const centerY = (minY + maxY) / 2
     const lookY = centerY + (top + usable / 2 - 0.5) * visH
     const bz = 0.6
-    const visW = 2 * tan * (dist - bz) * aspect
     // the panel sits on the right from 768px (as in ItemPanel), below that it's a
     // bottom sheet and the heading steps aside, so the object takes the top
     const focusDist = dist * 0.42
@@ -107,7 +104,6 @@ function useLayout(): Layout {
       rots,
       itemSize,
       bubblePos: [0, centerY + 0.1, bz] as [number, number, number],
-      bubbleScale: Math.min(1.45, (visW * (portrait ? 0.86 : 0.5)) / 3),
       dropY: lookY + visH / 2 + 1.4,
       focusNdc: side ? new THREE.Vector2(-0.42, 0.04) : new THREE.Vector2(0, 0.54),
       focusDist,
@@ -118,6 +114,8 @@ function useLayout(): Layout {
 }
 
 /* ------------------------------------------------------------------ objects */
+
+const PHOTO_GROW = 1.3
 
 function Item({ id, index, layout, reduced, register }: { id: BagItemId; index: number; layout: Layout; reduced: boolean; register: (id: BagItemId, g: THREE.Group | null) => void }) {
   const Model = MODELS[id]
@@ -157,7 +155,8 @@ function Item({ id, index, layout, reduced, register }: { id: BagItemId; index: 
         <group ref={lift}>
           {photo ? (
             <Suspense fallback={null}>
-              <PhotoCutout photo={photo} height={photo.h >= photo.w ? layout.itemSize : (layout.itemSize * photo.h) / photo.w} />
+              {/* a flat photo reads smaller than a solid model of the same size */}
+              <PhotoCutout photo={photo} shape={PHOTO_SHAPE[id]} height={(photo.h >= photo.w ? 1 : photo.h / photo.w) * layout.itemSize * PHOTO_GROW} />
             </Suspense>
           ) : (
             <Fit size={layout.itemSize}>
@@ -402,7 +401,7 @@ function Scene({ reduced, lowPower }: { reduced: boolean; lowPower: boolean }) {
     })
   }, [focused, stage, layout, camera, d])
 
-  // ---- requests from the DOM (keyboard button, reset, unpack)
+  // ---- requests from the DOM (her photo, reset, unpack)
   useEffect(
     () =>
       bagCommands.on((c) => {
@@ -434,6 +433,11 @@ function Scene({ reduced, lowPower }: { reduced: boolean; lowPower: boolean }) {
     [reduced],
   )
 
+  // ---- stage 01 lives in the DOM (her photo); clicking it pops confetti here
+  useEffect(() => {
+    popBubble.current = () => onPop(new THREE.Vector3(...layout.bubblePos))
+  }, [onPop, layout])
+
   const onSettled = useCallback(() => {
     setPhysicsOn(false)
     bag.set({ stage: 'opening' })
@@ -452,7 +456,6 @@ function Scene({ reduced, lowPower }: { reduced: boolean; lowPower: boolean }) {
         <Lightformer form="ring" intensity={1.2} color="#ffffff" position={[0, 1, -7]} scale={4} />
       </Environment>
 
-      <Bubble position={layout.bubblePos} scale={layout.bubbleScale} visible={stage === 'idle'} reduced={reduced} onPop={onPop} trigger={popBubble} />
       {confettiAt && <Confetti at={confettiAt} onDone={() => setConfettiAt(null)} />}
 
       <Suspense fallback={null}>
@@ -509,7 +512,7 @@ function RingDrag() {
 }
 
 export default function BagScene({ active, reduced, lowPower }: { active: boolean; reduced: boolean; lowPower: boolean }) {
-  const maxDpr = Math.min(window.devicePixelRatio || 1, lowPower ? 1.25 : 1.6)
+  const maxDpr = Math.min(window.devicePixelRatio || 1, lowPower ? 1.25 : 2)
   const [dpr, setDpr] = useState(maxDpr)
   return (
     <Canvas

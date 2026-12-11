@@ -12,7 +12,6 @@ export type Layout = {
   rots: THREE.Euler[]
   itemSize: number
   bubblePos: [number, number, number]
-  bubbleScale: number
   dropY: number
   focusNdc: THREE.Vector2
   focusDist: number

@@ -2,9 +2,9 @@
 
 Drop her own photos here, named after the object:
 
-tote · makeup · mic · coke · ipad · books · headphones · camera · sunflower · notebook · perfume
+tote · book · passport · lunchbox · headphones · bottle · camera
 
-(.jpg, .jpeg, .png, .heic or .webp — e.g. `mic.jpg`, `coke.heic`)
+(.jpg, .jpeg, .png, .heic or .webp — e.g. `book.jpg`, `bottle.heic`)
 
 Then run `npm run bag:photos`. Each photo is cut out of its background on this
 Mac (Vision), given a cream sticker edge, saved to `public/media/bag/`, and

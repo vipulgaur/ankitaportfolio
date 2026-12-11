@@ -1,4 +1,4 @@
-// The site as a film: a Play button beside the sound button, and a slim
+// The site as a film: a Play button at the top right, and a slim
 // timeline along the bottom edge with a playhead that follows the scroll.
 // Chapter marks on the timeline jump to a chapter; dragging the line scrubs
 // the page like a video.

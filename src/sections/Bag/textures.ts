@@ -1,6 +1,5 @@
-// Canvas-painted textures for the bag's objects: denim twill, a microphone
-// grille, sunflower seeds, the can's print, the iPad sketch. Painted once,
-// kept small, no image downloads.
+// Canvas-painted textures for the bag's objects: her denim patchwork, cotton
+// canvas, leatherette, book pages, painted words. Painted once, kept small, no image downloads.
 import * as THREE from 'three'
 
 type Draw = (ctx: CanvasRenderingContext2D, w: number, h: number) => void
@@ -30,167 +29,128 @@ export function rng(seed = 7) {
   }
 }
 
-/** Indigo denim with a diagonal twill, fades, and lemon top-stitching on the seams. */
-export function denimTextures() {
-  const W = 1024
-  const H = 512
-  const r = rng(11)
-  const paintTwill = (ctx: CanvasRenderingContext2D, base: string, light: string, dark: string) => {
-    ctx.fillStyle = base
-    ctx.fillRect(0, 0, W, H)
-    ctx.lineWidth = 1
-    for (let i = -H; i < W + H; i += 2) {
-      ctx.strokeStyle = r() > 0.5 ? light : dark
-      ctx.globalAlpha = 0.05 + r() * 0.1
-      ctx.beginPath()
-      ctx.moveTo(i, 0)
-      ctx.lineTo(i + H * 0.55, H)
-      ctx.stroke()
+/**
+ * Her denim patchwork jhola: offset rows of denim squares in light-to-indigo
+ * shades, each with its own twill, fade and frayed raw edges, overlapping like
+ * the real thing. Seamless across x (it wraps round the bag). Returns a colour
+ * map and a matching bump map.
+ */
+export function patchworkTextures(opts: { w: number; h: number; cols: number; rows: number; seed: number }) {
+  const { w: W, h: H, cols, rows, seed } = opts
+  const SHADES = ['#c6ddf1', '#a8cbea', '#8bb8e1', '#6f9fd2', '#5487c2', '#3f70aa', '#2f5c93', '#23497c', '#1a3762', '#9cc2e6', '#6693c8', '#b7d4ee', '#2a527f']
+  type Patch = { x: number; y: number; w: number; h: number; rot: number; c: string; seed: number }
+  const r = rng(seed)
+  const patches: Patch[] = []
+  const rowH = H / rows
+  for (let j = -1; j <= rows; j++) {
+    let x = -r() * (W / cols)
+    while (x < W) {
+      const pw = (W / cols) * (0.8 + r() * 0.55)
+      const ph = rowH * (1.02 + r() * 0.2)
+      patches.push({ x, y: j * rowH + (r() - 0.5) * rowH * 0.18, w: pw, h: ph, rot: (r() - 0.5) * 0.07, c: SHADES[Math.floor(r() * SHADES.length)], seed: Math.floor(r() * 1e6) })
+      x += pw * 0.94
     }
-    ctx.globalAlpha = 1
-    // slub and fade
-    for (let i = 0; i < 2600; i++) {
-      ctx.fillStyle = r() > 0.5 ? light : dark
-      ctx.globalAlpha = r() * 0.14
-      ctx.fillRect(r() * W, r() * H, 1 + r() * 5, 1)
-    }
-    const g = ctx.createRadialGradient(W * 0.25, H * 0.45, 10, W * 0.25, H * 0.45, H * 0.6)
-    g.addColorStop(0, 'rgba(255,255,255,0.16)')
-    g.addColorStop(1, 'rgba(255,255,255,0)')
-    ctx.globalAlpha = 1
-    ctx.fillStyle = g
-    ctx.fillRect(0, 0, W, H)
-    const g2 = ctx.createRadialGradient(W * 0.75, H * 0.5, 10, W * 0.75, H * 0.5, H * 0.6)
-    g2.addColorStop(0, 'rgba(255,255,255,0.12)')
-    g2.addColorStop(1, 'rgba(255,255,255,0)')
-    ctx.fillStyle = g2
-    ctx.fillRect(0, 0, W, H)
   }
-  const stitches = (ctx: CanvasRenderingContext2D, color: string, width: number) => {
-    ctx.strokeStyle = color
-    ctx.lineWidth = width
-    ctx.setLineDash([9, 7])
-    // the hem along the top and the bottom fold (v is flipped in canvas space)
-    for (const y of [H * 0.06, H * 0.1, H * 0.95]) {
-      ctx.beginPath()
-      ctx.moveTo(0, y)
-      ctx.lineTo(W, y)
-      ctx.stroke()
-    }
-    // the side seams (u = 0, 0.5, 1)
-    for (const x of [6, W / 2 - 6, W / 2 + 6, W - 6]) {
-      ctx.beginPath()
-      ctx.moveTo(x, 0)
-      ctx.lineTo(x, H)
-      ctx.stroke()
-    }
-    ctx.setLineDash([])
+
+  const draw = (ctx: CanvasRenderingContext2D, bump: boolean) => {
+    ctx.fillStyle = bump ? '#707070' : '#1c3a63'
+    ctx.fillRect(0, 0, W, H)
+    for (const p of patches)
+      for (const dx of [0, -W, W]) {
+        const pr = rng(p.seed)
+        ctx.save()
+        ctx.translate(p.x + dx + p.w / 2, p.y + p.h / 2)
+        ctx.rotate(p.rot)
+        const x0 = -p.w / 2
+        const y0 = -p.h / 2
+        // the patch lifts off the one below it
+        ctx.shadowColor = bump ? 'rgba(0,0,0,0.6)' : 'rgba(5,15,35,0.45)'
+        ctx.shadowBlur = 7
+        ctx.shadowOffsetY = 2
+        ctx.fillStyle = bump ? '#9a9a9a' : p.c
+        ctx.fillRect(x0, y0, p.w, p.h)
+        ctx.shadowColor = 'transparent'
+        ctx.save()
+        ctx.beginPath()
+        ctx.rect(x0, y0, p.w, p.h)
+        ctx.clip()
+        // twill: fine diagonal lines, each patch cut at its own angle
+        const dir = pr() > 0.5 ? 1 : -1
+        ctx.lineWidth = 1
+        for (let i = -p.h; i < p.w + p.h; i += 2.2) {
+          ctx.strokeStyle = pr() > 0.5 ? '#ffffff' : '#000000'
+          ctx.globalAlpha = bump ? 0.14 + pr() * 0.12 : 0.04 + pr() * 0.08
+          ctx.beginPath()
+          ctx.moveTo(x0 + i, y0)
+          ctx.lineTo(x0 + i - dir * p.h * 0.55, y0 + p.h)
+          ctx.stroke()
+        }
+        // slub and a worn, faded middle
+        for (let i = 0; i < p.w * p.h * 0.012; i++) {
+          ctx.fillStyle = pr() > 0.5 ? '#ffffff' : '#000000'
+          ctx.globalAlpha = pr() * (bump ? 0.2 : 0.1)
+          ctx.fillRect(x0 + pr() * p.w, y0 + pr() * p.h, 1 + pr() * 6, 1)
+        }
+        if (!bump) {
+          const g = ctx.createRadialGradient(0, 0, 2, 0, 0, Math.max(p.w, p.h) * 0.7)
+          g.addColorStop(0, `rgba(255,255,255,${0.06 + pr() * 0.1})`)
+          g.addColorStop(1, 'rgba(255,255,255,0)')
+          ctx.globalAlpha = 1
+          ctx.fillStyle = g
+          ctx.fillRect(x0, y0, p.w, p.h)
+        }
+        ctx.restore()
+        // raw edge: a pale band where the weave shows, then loose threads
+        ctx.globalAlpha = 1
+        ctx.strokeStyle = bump ? '#e0e0e0' : 'rgba(225,235,244,0.55)'
+        ctx.lineWidth = 2.2
+        ctx.strokeRect(x0 + 1, y0 + 1, p.w - 2, p.h - 2)
+        ctx.lineWidth = 1
+        const fray = (ax: number, ay: number, bx: number, by: number, nx: number, ny: number) => {
+          const len = Math.hypot(bx - ax, by - ay)
+          for (let t = 0; t < len; t += 1.6 + pr() * 2.2) {
+            const k = t / len
+            const px = ax + (bx - ax) * k
+            const py = ay + (by - ay) * k
+            const l = 1.5 + pr() ** 2 * 9
+            ctx.strokeStyle = bump ? '#ffffff' : pr() > 0.3 ? 'rgba(236,241,246,0.9)' : 'rgba(180,205,230,0.8)'
+            ctx.globalAlpha = 0.45 + pr() * 0.5
+            ctx.beginPath()
+            ctx.moveTo(px, py)
+            ctx.lineTo(px + nx * l + (pr() - 0.5) * 2, py + ny * l + (pr() - 0.5) * 2)
+            ctx.stroke()
+          }
+        }
+        fray(x0, y0, x0 + p.w, y0, 0, -1)
+        fray(x0, y0 + p.h, x0 + p.w, y0 + p.h, 0, 1)
+        fray(x0, y0, x0, y0 + p.h, -1, 0)
+        fray(x0 + p.w, y0, x0 + p.w, y0 + p.h, 1, 0)
+        ctx.restore()
+      }
+    ctx.globalAlpha = 1
   }
-  const map = canvasTexture(W, H, (ctx) => {
-    paintTwill(ctx, '#33618f', '#8fb2d6', '#173a63')
-    // a darker band where the hem folds over
-    ctx.fillStyle = 'rgba(15,40,70,0.22)'
-    ctx.fillRect(0, 0, W, H * 0.12)
-    stitches(ctx, '#f2c94c', 2.4)
-  })
-  const bump = canvasTexture(
-    W,
-    H,
-    (ctx) => {
-      paintTwill(ctx, '#808080', '#ffffff', '#000000')
-      stitches(ctx, '#ffffff', 3)
-    },
-    { color: false },
-  )
+  const map = canvasTexture(W, H, (ctx) => draw(ctx, false))
+  const bump = canvasTexture(W, H, (ctx) => draw(ctx, true), { color: false })
   return { map, bump }
 }
 
-/** Fine metal mesh for the microphone's grille. */
-export function grilleTexture() {
+/** Plain cream cotton canvas for the lining and the strap's underside. */
+export function canvasWeaveTexture() {
+  const r = rng(5)
   return canvasTexture(
     256,
     256,
     (ctx, w, h) => {
-      ctx.fillStyle = '#8a8d94'
+      ctx.fillStyle = '#ece3cf'
       ctx.fillRect(0, 0, w, h)
-      ctx.fillStyle = '#1c1d21'
-      for (let y = 0; y < h; y += 8)
-        for (let x = (y / 8) % 2 ? 4 : 0; x < w; x += 8) {
-          ctx.beginPath()
-          ctx.arc(x, y, 2.6, 0, Math.PI * 2)
-          ctx.fill()
+      for (let y = 0; y < h; y += 2)
+        for (let x = 0; x < w; x += 2) {
+          ctx.fillStyle = r() > 0.5 ? 'rgba(255,255,255,0.18)' : 'rgba(120,100,70,0.08)'
+          ctx.fillRect(x, y, 2, 1)
         }
     },
-    { repeat: [6, 3] },
+    { repeat: [4, 4] },
   )
-}
-
-/** A sunflower's face: seeds laid out on the golden angle. */
-export function seedTexture() {
-  return canvasTexture(512, 512, (ctx, w) => {
-    const c = w / 2
-    const g = ctx.createRadialGradient(c, c, 0, c, c, c)
-    g.addColorStop(0, '#3a2412')
-    g.addColorStop(0.7, '#5a3615')
-    g.addColorStop(1, '#7a4c17')
-    ctx.fillStyle = g
-    ctx.fillRect(0, 0, w, w)
-    const golden = Math.PI * (3 - Math.sqrt(5))
-    for (let i = 0; i < 900; i++) {
-      const rr = Math.sqrt(i / 900) * c * 0.98
-      const a = i * golden
-      ctx.fillStyle = i % 3 ? '#21140a' : '#6d4a1f'
-      ctx.beginPath()
-      ctx.ellipse(c + Math.cos(a) * rr, c + Math.sin(a) * rr, 4.2, 3, a, 0, Math.PI * 2)
-      ctx.fill()
-    }
-  })
-}
-
-/** A petal: lemon at the tip, warmer at the base, with fine veins. */
-export function petalTexture() {
-  return canvasTexture(128, 256, (ctx, w, h) => {
-    const g = ctx.createLinearGradient(0, h, 0, 0)
-    g.addColorStop(0, '#e59a12')
-    g.addColorStop(0.35, '#f7c51e')
-    g.addColorStop(1, '#ffe14d')
-    ctx.fillStyle = g
-    ctx.fillRect(0, 0, w, h)
-    ctx.strokeStyle = 'rgba(190,120,10,0.35)'
-    ctx.lineWidth = 1.2
-    for (let i = -3; i <= 3; i++) {
-      ctx.beginPath()
-      ctx.moveTo(w / 2, h)
-      ctx.quadraticCurveTo(w / 2 + i * 9, h * 0.5, w / 2 + i * 12, 0)
-      ctx.stroke()
-    }
-  })
-}
-
-/** The can's print: brushed silver with a red ribbon (no brand marks). */
-export function canTexture() {
-  return canvasTexture(1024, 512, (ctx, w, h) => {
-    const g = ctx.createLinearGradient(0, 0, w, 0)
-    for (let i = 0; i <= 8; i++) g.addColorStop(i / 8, i % 2 ? '#e9ecef' : '#c7ccd2')
-    ctx.fillStyle = g
-    ctx.fillRect(0, 0, w, h)
-    ctx.globalAlpha = 0.25
-    const r = rng(3)
-    for (let y = 0; y < h; y += 2) {
-      ctx.fillStyle = r() > 0.5 ? '#ffffff' : '#9aa1a8'
-      ctx.fillRect(0, y, w, 1)
-    }
-    ctx.globalAlpha = 1
-    ctx.fillStyle = '#d7192a'
-    ctx.beginPath()
-    ctx.moveTo(0, h * 0.58)
-    for (let x = 0; x <= w; x += 8) ctx.lineTo(x, h * 0.58 + Math.sin((x / w) * Math.PI * 2) * h * 0.07)
-    for (let x = w; x >= 0; x -= 8) ctx.lineTo(x, h * 0.7 + Math.sin((x / w) * Math.PI * 2 + 0.6) * h * 0.06)
-    ctx.fill()
-    ctx.fillStyle = '#1d1b17'
-    ctx.fillRect(0, h * 0.08, w, 6)
-    ctx.fillRect(0, h * 0.92, w, 6)
-  })
 }
 
 /** Leatherette for the camera body. */
@@ -240,42 +200,7 @@ export async function fontsReady() {
   }
 }
 
-/** The iPad's screen: a sketch in progress. */
-export function sketchTexture() {
-  return canvasTexture(512, 700, (ctx, w, h) => {
-    ctx.fillStyle = '#fbf7ea'
-    ctx.fillRect(0, 0, w, h)
-    ctx.fillStyle = '#d6efeb'
-    ctx.fillRect(0, 0, w, 64)
-    ctx.fillStyle = '#3cc4bf'
-    for (let i = 0; i < 5; i++) ctx.fillRect(24 + i * 44, 22, 26, 20)
-    ctx.fillStyle = '#f7e34b'
-    ctx.beginPath()
-    ctx.arc(w * 0.68, h * 0.34, 80, 0, Math.PI * 2)
-    ctx.fill()
-    ctx.strokeStyle = '#1d1b17'
-    ctx.lineWidth = 5
-    ctx.lineCap = 'round'
-    for (let i = 0; i < 10; i++) {
-      const a = (i / 10) * Math.PI * 2
-      ctx.beginPath()
-      ctx.moveTo(w * 0.68 + Math.cos(a) * 100, h * 0.34 + Math.sin(a) * 100)
-      ctx.lineTo(w * 0.68 + Math.cos(a) * 130, h * 0.34 + Math.sin(a) * 130)
-      ctx.stroke()
-    }
-    ctx.strokeStyle = '#0d6b68'
-    ctx.lineWidth = 6
-    ctx.beginPath()
-    ctx.moveTo(60, h * 0.7)
-    ctx.bezierCurveTo(140, h * 0.5, 220, h * 0.85, 320, h * 0.62)
-    ctx.stroke()
-    ctx.fillStyle = '#1d1b17'
-    ctx.font = `700 76px ${FONT_HAND}`
-    ctx.fillText('idea!', 60, h * 0.2)
-  })
-}
-
-/** Painted words: the speech bubble, the notebook's sticky note, the tote's tag. */
+/** Painted words: the passport's cover. */
 export function wordsTexture(lines: string[], opts: { w: number; h: number; font: 'display' | 'hand'; size: number; color: string; lineHeight?: number }) {
   return canvasTexture(opts.w, opts.h, (ctx, w, h) => {
     ctx.clearRect(0, 0, w, h)

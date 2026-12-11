@@ -59,3 +59,11 @@ html.lenis body {
   overflow: hidden;
 }
 
+
+/* SplitText's letter/word masks clip at the line box, which slices the tails
+   off g, p, y (and Fraunces' tight leading makes it worse). Give each mask
+   room below the baseline without changing the layout. */
+:is(h1, h2, h3) div[style*='overflow: clip'] {
+  padding-bottom: 0.2em;
+  margin-bottom: -0.2em;
+}

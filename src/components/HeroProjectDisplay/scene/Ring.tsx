@@ -60,13 +60,21 @@ function useShadowTexture() {
   }, [])
 }
 
-/** Rails that draw themselves outward from the front as the ring assembles. */
-function railMaterial(color: string) {
+/**
+ * Rails that draw themselves outward from the front as the ring assembles.
+ * `frontOnly` fades the far half out: the lower rail's far side only shows
+ * through the gaps between cards, where it reads as a broken dashed line.
+ */
+function railMaterial(color: string, frontOnly = false) {
   return new THREE.ShaderMaterial({
     transparent: true,
     depthWrite: false,
     toneMapped: false,
-    uniforms: { uReveal: { value: 0 }, uColor: { value: new THREE.Color(color) } },
+    uniforms: {
+      uReveal: { value: 0 },
+      uColor: { value: new THREE.Color(color) },
+      uFrontOnly: { value: frontOnly ? 1 : 0 },
+    },
     vertexShader: /* glsl */ `
       varying float vAng;
       void main() {
@@ -74,13 +82,17 @@ function railMaterial(color: string) {
         gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
       }`,
     fragmentShader: /* glsl */ `
-      uniform float uReveal; uniform vec3 uColor; varying float vAng;
+      uniform float uReveal; uniform vec3 uColor; uniform float uFrontOnly; varying float vAng;
       void main() {
         float edge = uReveal * 3.14159;
         float a = abs(vAng);
         if (a > edge) discard;
-        float head = smoothstep(edge - 0.25, edge, a);
-        gl_FragColor = vec4(mix(uColor, vec3(1.0), head * 0.6), 1.0);
+        // the bright drawing head, gone once the rail has closed (it used to
+        // stay parked at the back as a pale gap)
+        float head = smoothstep(edge - 0.25, edge, a) * (1.0 - smoothstep(0.85, 1.0, uReveal));
+        float alpha = 1.0 - uFrontOnly * smoothstep(1.5, 1.8, a);
+        if (alpha <= 0.0) discard;
+        gl_FragColor = vec4(mix(uColor, vec3(1.0), head * 0.6), alpha);
       }`,
   })
 }
@@ -113,7 +125,7 @@ export function Ring({ projects, config, floorY }: { projects: HeroProject[]; co
     () => Array.from({ length: slots }, () => new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false, opacity: 0 })),
     [slots, shadowTex],
   )
-  const rails = useMemo(() => [railMaterial('#0d6b68'), railMaterial('#f5c518')], [])
+  const rails = useMemo(() => [railMaterial('#0d6b68'), railMaterial('#f5c518', true)], [])
   useEffect(() => () => materials.forEach((m) => m.dispose()), [materials])
   useEffect(() => () => shadowMats.forEach((m) => m.dispose()), [shadowMats])
   useEffect(() => () => geometry.dispose(), [geometry])
@@ -237,7 +249,7 @@ export function Ring({ projects, config, floorY }: { projects: HeroProject[]; co
       {/* rails: fixed to the room, drawing out from the front */}
       {[railY, -railY].map((y, k) => (
         <mesh key={y} position={[0, y, 0]} rotation-x={Math.PI / 2} material={rails[k]}>
-          <torusGeometry args={[radius + 0.02, 0.014, 6, 320]} />
+          <torusGeometry args={[radius + 0.02, 0.018, 12, 512]} />
         </mesh>
       ))}
       <group ref={group}>

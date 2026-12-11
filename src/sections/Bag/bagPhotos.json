@@ -1,1 +1,9 @@
-{}
+{
+  "tote": {
+    "src": "/media/bag/tote.webp",
+    "w": 806,
+    "h": 1010,
+    "depth": "/media/bag/tote-depth.png",
+    "relief": 0.2304
+  }
+}

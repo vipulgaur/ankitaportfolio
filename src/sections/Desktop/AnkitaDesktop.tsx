@@ -35,13 +35,14 @@ export function AnkitaDesktop() {
   const reduce = useReducedMotion()
   const section = useRef<HTMLElement>(null)
 
-  // the headline rolls in word by word and the hand note writes itself in,
-  // once, as the desktop arrives (it never hides itself again)
+  // her name writes itself in, the headline rolls in word by word and the line
+  // under it fades up, once, as the desktop arrives (it never hides again)
   useGSAP(
     (_ctx, contextSafe) => {
       if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
       const title = section.current!.querySelector('#world-title')!
       const note = section.current!.querySelector('[data-hand]')!
+      const sub = section.current!.querySelector('[data-sub]')!
       let split: SplitText | undefined
       // split only after the fonts load, or the word boxes come out wrong;
       // contextSafe keeps these tweens in this hook's cleanup
@@ -49,8 +50,9 @@ export function AnkitaDesktop() {
         split = SplitText.create(title, { type: 'words', mask: 'words' })
         gsap
           .timeline({ scrollTrigger: { trigger: section.current, start: 'top 85%', once: true } })
-          .from(split.words, { yPercent: 110, duration: 1.1, ease: 'expo.out', stagger: 0.07 })
-          .from(note, { clipPath: 'inset(0 100% 0 0)', duration: 1.2, ease: 'power2.inOut' }, 0.45)
+          .from(note, { clipPath: 'inset(0 100% 0 0)', duration: 1, ease: 'power2.inOut' })
+          .from(split.words, { yPercent: 110, duration: 1.1, ease: 'expo.out', stagger: 0.07 }, 0.25)
+          .from(sub, { opacity: 0, y: 10, duration: 0.8, ease: 'power2.out' }, 0.8)
       })
       let live = true
       document.fonts.ready.then(() => live && build())
@@ -130,10 +132,13 @@ export function AnkitaDesktop() {
 
       <div ref={bounds} className="absolute inset-x-0 bottom-0 top-9">
         <div className="pointer-events-none relative px-6 pt-10 md:px-14 md:pt-16">
-          <h2 id="world-title" className="max-w-[12ch] font-display text-[clamp(2.4rem,6vw,5.5rem)] leading-[0.95] tracking-[-0.02em]" style={{ fontVariationSettings: "'wght' 520, 'SOFT' 60, 'opsz' 144" }}>
-            Everything going on in my head.
+          <p data-hand className="font-hand text-[clamp(1.5rem,2.4vw,2.2rem)] leading-none text-aqua-deep">Ankita Pahwa</p>
+          <h2 id="world-title" className="mt-2 max-w-[15ch] font-display text-[clamp(2rem,4.8vw,4.6rem)] uppercase leading-[0.95] tracking-[-0.01em]" style={{ fontVariationSettings: "'wght' 560, 'SOFT' 60, 'opsz' 144" }}>
+            She lives, breathe &amp; build stories.
           </h2>
-          <p data-hand className="mt-3 font-hand text-[clamp(1.4rem,2.4vw,2.2rem)] text-aqua-deep">…and everything I carry in my bag</p>
+          <p data-sub className="mt-4 max-w-[44ch] text-[clamp(0.95rem,1.2vw,1.15rem)] leading-snug text-ink/70">
+            A creative mind with a strategic head. Building brands, shaping narratives and making ideas happen.
+          </p>
         </div>
 
         <motion.div

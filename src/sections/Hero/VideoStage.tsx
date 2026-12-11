@@ -294,6 +294,10 @@ const VideoFrost = forwardRef<
   useLayoutEffect(() => {
     useVideoRef.current = useVideo
   })
+  // the canvas is opaque: keep it hidden until it holds a frame that knows
+  // where she is (no black flash, no blurred Ankita before the video starts)
+  const [shown, setShown] = useState(false)
+  const shownRef = useRef(false)
 
   const uploadMask = (g: GlQuad, m: HTMLImageElement) => {
     const { gl } = g
@@ -339,8 +343,10 @@ const VideoFrost = forwardRef<
       maskMode = 1
     } else if (img && img.complete && img.naturalWidth) {
       if (!upload(g, img)) return
+      // without her cut-out the blur would smear her too: keep the last frame
       const m = maskImgRef.current
-      if (m && m.complete && m.naturalWidth && uploadMask(g, m)) maskMode = 2
+      if (!(m && m.complete && m.naturalWidth && uploadMask(g, m))) return
+      maskMode = 2
     } else return
     gl.uniform1i(gl.getUniformLocation(prog, 'tex'), 0)
     gl.uniform1i(gl.getUniformLocation(prog, 'maskTex'), 1)
@@ -348,6 +354,10 @@ const VideoFrost = forwardRef<
     gl.uniform1f(gl.getUniformLocation(prog, 'colorH'), colorH)
     gl.uniform2f(gl.getUniformLocation(prog, 'radius'), FROST_RADIUS / STAGE_W, FROST_RADIUS / STAGE_H)
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
+    if (!shownRef.current) {
+      shownRef.current = true
+      setShown(true)
+    }
   }
 
   useEffect(() => {
@@ -371,7 +381,14 @@ const VideoFrost = forwardRef<
   }, [scale, useVideo])
 
   useImperativeHandle(ref, () => ({ draw }))
-  return <canvas ref={canvasRef} aria-hidden className="pointer-events-none absolute inset-0 h-full w-full" />
+  return (
+    <canvas
+      ref={canvasRef}
+      aria-hidden
+      className="pointer-events-none absolute inset-0 h-full w-full transition-opacity duration-500"
+      style={{ opacity: shown ? 1 : 0 }}
+    />
+  )
 })
 
 export const VideoForeground = forwardRef<
