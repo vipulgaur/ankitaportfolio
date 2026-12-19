@@ -1,6 +1,9 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, Flower2, Heart, Lightbulb, Sparkles, RotateCcw } from 'lucide-react'
-import '../Hero/BookPopup.css'
+import { goToSection } from '../../lib/goTo'
+import { PaperTurn } from '../../components/reading/PaperTurn'
+import { useWheelTurn } from '../../components/reading/useWheelTurn'
+import '../../components/reading/BookFrame.css'
 import './AboutBook.css'
 
 const SKILLS = [
@@ -58,16 +61,6 @@ function StoryPage({ index }: { index: number }) {
   </article>
 }
 
-/** The turning sheet is cut into strips, each hinged on the one before, so it bends like paper. */
-const STRIPS = 10
-function Strip({ at, front, back }: { at: number; front: number; back: number }) {
-  return <div className="about-book-strip">
-    <div className="about-book-face"><div style={{ left: `calc(${-100 * at}% + ${0.7 * at}px)` }}><StoryPage index={front} /></div></div>
-    <div className="about-book-face about-book-face-back"><div style={{ left: `calc(${-100 * (STRIPS - 1 - at)}% + ${0.7 * (STRIPS - 1 - at)}px)` }}><PicturePage index={back} /></div></div>
-    {at < STRIPS - 1 && <Strip at={at + 1} front={front} back={back} />}
-  </div>
-}
-
 function FittedPage({ children }: { children: React.ReactNode }) {
   const viewport = useRef<HTMLDivElement>(null)
   const content = useRef<HTMLDivElement>(null)
@@ -98,22 +91,7 @@ export function AboutBook() {
   const go = (next: number) => {
     if (!busy && next >= 0 && next < ABOUT_PAGES.length && next !== page) setTurn(next)
   }
-  // scrolling turns the pages, one per gesture: a trackpad keeps sending wheel
-  // events after the fingers lift, and that must not flip through the whole book
-  const wheel = useRef({ sum: 0, last: 0, turned: 0 })
-  const onWheel = (event: React.WheelEvent) => {
-    const w = wheel.current
-    const now = performance.now()
-    const paused = now - w.last > 160
-    w.last = now
-    if (paused) { w.sum = 0; w.turned = 0 }
-    if (busy || now - w.turned < 1700) return
-    w.sum += event.deltaMode === 1 ? event.deltaY * 30 : event.deltaY
-    if (Math.abs(w.sum) < 40) return
-    go(page + Math.sign(w.sum))
-    w.sum = 0
-    w.turned = now
-  }
+  const onWheel = useWheelTurn((by) => go(page + by), busy)
   // have the neighbouring pictures ready before their page turns
   useEffect(() => {
     if (!opened) return
@@ -140,17 +118,20 @@ export function AboutBook() {
         <div className="about-book-cover-back"><PicturePage index={page} /></div>
       </div>}
       {/* going back is the same sheet, played in reverse */}
-      {turn !== null && <div key={`${page}-${turn}`} className={`about-book-turn ${turn < page ? 'about-book-backwards' : ''}`} data-testid="about-book-turn" aria-hidden="true" onAnimationEnd={(event) => { if (event.target === event.currentTarget) { setPage(turn); setTurn(null) } }}>
-        <Strip at={0} front={Math.min(page, turn)} back={Math.max(page, turn)} />
-      </div>}
+      {turn !== null && <PaperTurn key={`${page}-${turn}`} backwards={turn < page} testId="about-book-turn"
+        front={<StoryPage index={Math.min(page, turn)} />} back={<PicturePage index={Math.max(page, turn)} />}
+        onDone={() => { setPage(turn); setTurn(null) }} />}
     </div>
     </FittedPage>
-    <p className="about-book-status" role="status" aria-live="polite">Page {page + 1} of {ABOUT_PAGES.length} · {ABOUT_PAGES[page]!.title}</p>
+    <p className="book-status" role="status" aria-live="polite">Page {page + 1} of {ABOUT_PAGES.length} · {ABOUT_PAGES[page]!.title}</p>
     <div className="little-book-footer">
       <button type="button" aria-label="Previous biography page" disabled={busy || page === 0} onClick={() => go(page - 1)}><ArrowLeft size={18} /></button>
-      <span className="about-book-scribble">scroll or tap to turn the page</span>
+      <span className="book-hint">scroll or tap to turn the page</span>
       <button type="button" aria-label="Next biography page" disabled={busy || page === ABOUT_PAGES.length - 1} onClick={() => go(page + 1)}><ArrowRight size={18} /></button>
     </div>
-    <button type="button" className="book-reopen" disabled={busy} onClick={() => { setPage(0); setOpening(true) }}><RotateCcw size={15} /> Read from the beginning</button>
+    <div className="about-book-more">
+      <button type="button" className="book-reopen" disabled={busy} onClick={() => { setPage(0); setOpening(true) }}><RotateCcw size={15} /> Read from the beginning</button>
+      <button type="button" className="book-reopen" onClick={() => goToSection('bag')}>A little detour <ArrowRight size={15} /></button>
+    </div>
   </div>
 }

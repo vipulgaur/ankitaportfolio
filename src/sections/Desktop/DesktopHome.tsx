@@ -21,9 +21,9 @@ export function DesktopHome({ open = () => {}, wins = [], narrow = false, previe
       <DesktopMenuBar>
         <nav aria-label="Desktop menu" className="hidden items-center gap-4 sm:flex">
           {[
-            ['Work', 'brand-strategy'],
+            ['Work', 'strategy'],
             ['About', 'about'],
-            ['Playground', 'playground'],
+            ['Playground', 'lore'],
             ['Let’s talk', 'contact'],
           ].map(([label, id]) => (
             <button key={id} type="button" onClick={() => open(id)} className="rounded px-1.5 py-0.5 hover:bg-ink/5 focus-visible:outline-2 focus-visible:outline-aqua-deep">
@@ -51,7 +51,7 @@ export function DesktopHome({ open = () => {}, wins = [], narrow = false, previe
         {/* folders */}
         <ul
           aria-label="Folders"
-          className="relative mx-3 mb-[max(1.5rem,env(safe-area-inset-bottom))] mt-auto grid shrink-0 grid-cols-3 gap-x-1 gap-y-3 pt-6 sm:grid-cols-4 sm:mx-10 sm:mb-32 sm:gap-y-5 lg:m-0 lg:grid-cols-5 lg:gap-x-[clamp(1rem,2.6vw,4rem)] lg:gap-y-[clamp(0.25rem,1.4svh,1.25rem)] lg:p-0"
+          className="relative mx-3 mb-[max(1.5rem,env(safe-area-inset-bottom))] mt-auto grid shrink-0 grid-cols-3 gap-x-1 gap-y-3 pt-6 sm:grid-cols-4 sm:mx-10 sm:mb-32 sm:gap-y-5 lg:m-0 lg:flex lg:flex-wrap lg:justify-center lg:[--gap:clamp(1rem,2.6vw,4rem)] lg:max-w-[calc(6*var(--folder-col)+5*var(--gap)+2px)] lg:gap-x-(--gap) lg:gap-y-[clamp(0.25rem,1.4svh,1.25rem)] lg:p-0"
         >
           {DESKTOP_APPS.map((a, i) => (
             <motion.li
@@ -66,14 +66,15 @@ export function DesktopHome({ open = () => {}, wins = [], narrow = false, previe
               <button
                 type="button"
                 onClick={() => open(a.id)}
+                data-folder={a.id}
                 className="group flex w-full flex-col items-center gap-1 rounded-xl p-1.5 outline-none focus-visible:bg-aqua/20 lg:w-(--folder-col)"
                 aria-label={`Open ${a.title}`}
               >
                 <motion.span whileHover={{ y: -4, rotate: -3 }} whileTap={{ scale: 0.94 }} className="block lg:[&>svg]:h-auto lg:[&>svg]:w-[clamp(64px,min(3.9vw,7.6svh),84px)]">
                   <FolderIcon app={a} size={narrow ? 48 : 64} />
                 </motion.span>
-                <span className="max-w-full break-words text-center leading-tight rounded px-0.5 text-[11px] lg:break-normal sm:text-[12px] lg:text-[length:clamp(12px,min(0.8vw,1.55svh),16px)] font-medium group-hover:bg-aqua-deep group-hover:text-cream group-focus-visible:bg-aqua-deep group-focus-visible:text-cream">
-                  {a.file}
+                <span className="max-w-full break-words text-center leading-tight rounded px-0.5 text-[12px] lg:break-normal lg:text-[length:clamp(12px,min(0.8vw,1.55svh),16px)] font-medium group-hover:bg-aqua-deep group-hover:text-cream group-focus-visible:bg-aqua-deep group-focus-visible:text-cream">
+                  {a.title}
                 </span>
               </button>
             </motion.li>

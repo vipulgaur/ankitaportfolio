@@ -1,22 +1,42 @@
 // Ankita Desktop: the portfolio the laptop in the hero opens into.
-// Folders on the desktop and in the dock open real windows (Motion): focus
-// order, drag by the title bar, minimise to the dock, maximise, close, Esc.
-// On small screens windows open as full-screen sheets instead.
+// Every folder floats in the same frame as About Ankita, on a sheet or in a book,
+// with the desktop soft behind it. The Ankita Lore has no sheet: its jar comes out
+// of the folder and opens exactly as the one in the tote bag does (JarOverlay).
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { createPortal } from 'react-dom'
-import { AnimatePresence, motion, useDragControls } from 'motion/react'
+import { createPortal, flushSync } from 'react-dom'
+import { AnimatePresence, motion } from 'motion/react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { PROFILE, appById, type DesktopApp } from './desktopApps'
+import { appById, type DesktopApp } from './desktopApps'
 import { AboutBook } from './AboutBook'
-import { BookPopup } from '../Hero/BookPopup'
+import { FolderContent } from './FolderContent'
+import { RESUME } from '../../content/site'
+import type { NoteId } from '../../content/projects'
+import { journey } from '../Projects/journey'
+import { JarOverlay } from '../Jar/JarOverlay'
+import '../../components/reading/BookFrame.css'
+import { cutTo, jumpTo } from '../../lib/goTo'
+import { useLayer } from '../../lib/layers'
 import { DesktopHome } from './DesktopHome'
 import { getLenis, layoutTop, setScrollNow, smoothScrollTo } from '../../lib/useSmoothScroll'
 import { stopFilm } from '../../experience/film'
 
 gsap.registerPlugin(ScrollTrigger)
 
-type Win = { id: string; minimized: boolean; maximized: boolean; z: number }
+/** Folders that are a note, with or without a deck behind it. */
+const NOTE_FOLDERS: Partial<Record<string, NoteId>> = { social: 'social-media', creator: 'creator-portfolio', hosting: 'hosting', podcasts: 'podcasts' }
+
+type Win = { id: string; z: number }
+
+/** The Ankita Lore's folder, when it's in sight: where its jar comes from. */
+function loreFolder() {
+  const icon = document.querySelector('[data-testid=desktop-mode] [data-folder=lore] svg')
+  const r = icon?.getBoundingClientRect()
+  if (!r?.width || r.bottom < 0 || r.top > innerHeight) return undefined
+  // the jar is taller than it is wide: it starts in the middle of the icon
+  const w = r.height * 0.6
+  return { x: r.left + (r.width - w) / 2, y: r.top + (r.height - (w * 4) / 3) / 2, w }
+}
 
 function useIsNarrow() {
   const [narrow, setNarrow] = useState(() => typeof window !== 'undefined' && window.matchMedia('(max-width: 1023px)').matches)
@@ -31,11 +51,16 @@ function useIsNarrow() {
 
 export function AnkitaDesktop() {
   const [wins, setWins] = useState<Win[]>([])
+  const [jar, setJar] = useState(false)
   const [active, setActive] = useState(false)
   const activeRef = useRef(false)
   /** Scrolled clear of the spot where the laptop's copy and this one swap. */
   const [clear, setClear] = useState(false)
   const dismissed = useRef(false)
+  /** The visitor left the desktop for a section below, and can come straight back
+   *  to the folder they left from. */
+  const [away, setAway] = useState(false)
+  const leftFrom = useRef<string | null>(null)
   /** Where a chapter button is taking the visitor, past the desktop without stopping. */
   const passingTo = useRef<number | null>(null)
   const zTop = useRef(10)
@@ -55,6 +80,7 @@ export function AnkitaDesktop() {
     stopFilm()
     activeRef.current = true
     window.dispatchEvent(new CustomEvent('desktop:mode', { detail: true }))
+    setAway(false)
     setActive(true)
   }, [])
 
@@ -116,6 +142,7 @@ export function AnkitaDesktop() {
         dismissed.current = true
       }
       setClear(window.scrollY > top() + 24)
+      if (window.scrollY < top() + el.offsetHeight) setAway(false)
       if (window.scrollY < top() - innerHeight * 0.5) dismissed.current = false
     }
     window.addEventListener('desktop:enter', onEnter)
@@ -177,30 +204,90 @@ export function AnkitaDesktop() {
   const focus = useCallback((id: string) => {
     zTop.current += 1
     const z = zTop.current
-    setWins((ws) => ws.map((w) => (w.id === id ? { ...w, z, minimized: false } : w)))
+    setWins((ws) => ws.map((w) => (w.id === id ? { ...w, z } : w)))
   }, [])
+
+  /** Leave for a section further down (the gallery, the tote bag, the contact desk). */
+  const leave = useCallback((id: string) => {
+    const fromDesktop = activeRef.current
+    // the folder just opened, or the one whose window the visitor was in
+    const at = document.activeElement
+    leftFrom.current = at?.closest<HTMLElement>('[data-folder]')?.dataset.folder ?? at?.closest('[role=dialog]')?.getAttribute('aria-labelledby')?.replace(/^win-/, '') ?? null
+    cutTo(() => {
+      dismissed.current = true
+      if (fromDesktop) {
+        activeRef.current = false
+        window.dispatchEvent(new CustomEvent('desktop:mode', { detail: false }))
+        // the page must be unlocked before it can be moved
+        flushSync(() => {
+          setWins([])
+          setActive(false)
+        })
+        dismissed.current = true
+      } else {
+        const target = document.getElementById(id)
+        if (target) window.dispatchEvent(new CustomEvent('desktop:pass', { detail: layoutTop(target) }))
+      }
+      jumpTo(id)
+      document.getElementById(id)?.focus({ preventScroll: true })
+      setAway(fromDesktop)
+    })
+  }, [])
+  useEffect(() => {
+    const onLeave = (e: Event) => leave((e as CustomEvent<string>).detail)
+    window.addEventListener('desktop:leave', onLeave)
+    return () => window.removeEventListener('desktop:leave', onLeave)
+  }, [leave])
+
+  const comeBack = () =>
+    cutTo(() => {
+      dismissed.current = false
+      flushSync(enter)
+      bounds.current?.querySelector<HTMLElement>(`[data-folder='${leftFrom.current ?? ''}']`)?.focus({ preventScroll: true })
+    })
+  // the browser's Back button does the same as the button on screen
+  useLayer(away, comeBack)
 
   const open = useCallback(
     (id: string) => {
+      // these two live on the page itself, not in a window
+      if (id === 'roll') return leave('photos')
+      if (id === 'contact') return leave('contact')
       if (!appById(id)) return
       dismissed.current = false
       enter()
+      // a folder that is one note opens straight onto it
+      const note = NOTE_FOLDERS[id]
+      if (note) return journey.openNote(note)
+      if (id === 'resume') {
+        const link = document.createElement('a')
+        link.href = RESUME.href
+        link.download = RESUME.filename
+        link.click()
+        return journey.openDeck('resume')
+      }
       openers.current.set(id, document.activeElement as HTMLElement | null)
+      if (id === 'lore') return setJar(true)
       zTop.current += 1
       const z = zTop.current
-      setWins((ws) => (ws.some((w) => w.id === id) ? ws.map((w) => (w.id === id ? { ...w, z, minimized: false } : w)) : [...ws, { id, minimized: false, maximized: false, z }]))
+      setWins((ws) => (ws.some((w) => w.id === id) ? ws.map((w) => (w.id === id ? { ...w, z } : w)) : [...ws, { id, z }]))
     },
-    [enter],
+    [enter, leave],
   )
 
-  const close = useCallback((id: string) => {
-    setWins((ws) => ws.filter((w) => w.id !== id))
+  const refocus = (id: string) => {
     const back = openers.current.get(id)
     if (back && document.contains(back)) back.focus({ preventScroll: true })
+  }
+  const close = useCallback((id: string) => {
+    setWins((ws) => ws.filter((w) => w.id !== id))
+    refocus(id)
   }, [])
-
-  const toggle = (id: string, key: 'minimized' | 'maximized') =>
-    setWins((ws) => ws.map((w) => (w.id === id ? { ...w, [key]: !w[key] } : w)))
+  const closeJar = () => {
+    setJar(false)
+    // once its dialog has let go of the focus
+    requestAnimationFrame(() => refocus('lore'))
+  }
 
   // the hero, the nav and the laptop preview open apps through this event
   useEffect(() => {
@@ -212,10 +299,10 @@ export function AnkitaDesktop() {
   // Esc closes the front-most window
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return
-      const visible = wins.filter((w) => !w.minimized)
-      if (!visible.length) return
-      const front = visible.reduce((a, b) => (a.z > b.z ? a : b))
+      // a dialog above the desktop has already used this Escape
+      if (e.key !== 'Escape' || e.defaultPrevented) return
+      if (!wins.length) return
+      const front = wins.reduce((a, b) => (a.z > b.z ? a : b))
       close(front.id)
     }
     window.addEventListener('keydown', onKey)
@@ -223,36 +310,16 @@ export function AnkitaDesktop() {
   }, [wins, close])
 
   const windows = (
-        <AnimatePresence>
-          {wins.map((w) => {
-            const app = appById(w.id)!
-            return w.minimized ? null : (
-              <DesktopWindow
-                key={w.id}
-                app={app}
-                viewportSheet={narrow}
-                index={wins.indexOf(w)}
-                z={w.z}
-                maximized={w.maximized || narrow}
-                draggable={!narrow && !w.maximized}
-                bounds={bounds}
-                onFocus={() => focus(w.id)}
-                onClose={() => close(w.id)}
-                onMinimize={() => toggle(w.id, 'minimized')}
-                onMaximize={() => toggle(w.id, 'maximized')}
-              />
-            )
-          })}
-        </AnimatePresence>
-
+    <AnimatePresence>
+      {wins.map((w) => <FolderSheet key={w.id} app={appById(w.id)!} z={w.z} onFocus={() => focus(w.id)} onClose={() => close(w.id)} />)}
+    </AnimatePresence>
   )
 
-  const bookOpen = wins.some((w) => w.id === 'about' && !w.minimized)
   const content = (
     <div ref={bounds} data-testid="desktop-mode" data-active={active} className={active ? 'fixed inset-0 z-[1000] overflow-hidden text-ink' : 'relative h-full overflow-hidden text-ink'}>
       <DesktopHome open={open} wins={wins} narrow={narrow} locked={active} />
       <AnimatePresence>
-        {bookOpen && <motion.div key="book-backdrop" data-testid="desktop-book-blur" aria-hidden initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }} className="absolute inset-0 z-[550] bg-cream/15 backdrop-blur-[8px]" />}
+        {wins.length > 0 && <motion.div key="book-backdrop" data-testid="desktop-book-blur" aria-hidden initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }} className="absolute inset-0 z-[550] bg-cream/15 backdrop-blur-[8px]" />}
       </AnimatePresence>
       {windows}
       <button type="button" onClick={active ? exit : () => { dismissed.current = false; enter() }} style={{ opacity: active || clear ? 1 : 0 }} className="absolute right-3 top-1 z-[950] transition-opacity duration-300 starting:opacity-0 rounded-full bg-aqua-deep px-3 py-1.5 text-[12px] font-medium text-cream shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cream">
@@ -263,185 +330,48 @@ export function AnkitaDesktop() {
   return (
     <section ref={section} id="world" aria-label="Ankita Desktop" className="relative h-svh motion-safe:-mt-[max(100svh,640px)]">
       {active ? createPortal(content, document.body) : content}
+      {jar && <JarOverlay entry="lore" spot={loreFolder} onClosed={closeJar} />}
+      {away && createPortal(
+        <button type="button" className="desktop-return" onClick={comeBack}>
+          <span aria-hidden>←</span> Back to my desktop
+        </button>,
+        document.body,
+      )}
     </section>
   )
 }
 
-function DesktopWindow({
-  app,
-  viewportSheet,
-  index,
-  z,
-  maximized,
-  draggable,
-  bounds,
-  onFocus,
-  onClose,
-  onMinimize,
-  onMaximize,
-}: {
-  app: DesktopApp
-  viewportSheet: boolean
-  index: number
-  z: number
-  maximized: boolean
-  draggable: boolean
-  bounds: React.RefObject<HTMLDivElement | null>
-  onFocus: () => void
-  onClose: () => void
-  onMinimize: () => void
-  onMaximize: () => void
-}) {
-  const drag = useDragControls()
+/** A folder, floating over the desktop in the About book's frame. */
+function FolderSheet({ app, z, onFocus, onClose }: { app: DesktopApp; z: number; onFocus: () => void; onClose: () => void }) {
   const titleRef = useRef<HTMLHeadingElement>(null)
   // preventScroll: a plain focus() would jump the page to the window, fighting
   // the smooth scroll that brings the visitor here from the hero or the ring
   useEffect(() => titleRef.current?.focus({ preventScroll: true }), [])
-  const offset = (index % 5) * 28
+  // the browser's Back button closes the front window
+  useLayer(true, onClose)
 
-  if (app.id === 'about') return (
+  const closer = <button type="button" onClick={onClose} aria-label={`Close ${app.title}`} className="book-close">×</button>
+  return (
     <motion.div
       role="dialog"
       aria-modal="false"
       aria-labelledby={`win-${app.id}`}
-      data-testid="about-book-cutout"
+      data-testid={`${app.id}-cutout`}
       onPointerDown={onFocus}
       initial={{ opacity: 0, scale: 0.92, y: 24 }}
       animate={{ opacity: 1, scale: 1, y: 0 }}
       exit={{ opacity: 0, scale: 0.96, y: 16 }}
       transition={{ type: 'spring', stiffness: 320, damping: 30 }}
       style={{ zIndex: 1000 + z }}
-      className="about-book-cutout"
+      className={`book-frame absolute ${app.id === 'about' ? '' : 'desk-sheet'}`}
     >
       <h3 ref={titleRef} tabIndex={-1} id={`win-${app.id}`} className="sr-only">{app.title}</h3>
-      <button type="button" onClick={onClose} aria-label={`Close ${app.title}`} className="about-book-close">×</button>
-      <div className="about-book-window min-h-0 flex-1" data-lenis-prevent><AboutBook /></div>
+      {app.id === 'about' ? (
+        <>
+          {closer}
+          <div className="book-window" data-lenis-prevent><AboutBook /></div>
+        </>
+      ) : <FolderContent id={app.id} close={closer} />}
     </motion.div>
-  )
-
-  return (
-    <motion.div
-      role="dialog"
-      aria-modal="false"
-      aria-labelledby={`win-${app.id}`}
-      drag={draggable}
-      dragControls={drag}
-      dragListener={false}
-      dragConstraints={bounds}
-      dragMomentum={false}
-      onPointerDown={onFocus}
-      initial={{ opacity: 0, scale: 0.86, y: 30 }}
-      animate={{ opacity: 1, scale: 1, y: 0 }}
-      exit={{ opacity: 0, scale: 0.9, y: 20, transition: { duration: 0.18 } }}
-      transition={{ type: 'spring', stiffness: 320, damping: 30 }}
-      style={{ zIndex: viewportSheet ? 1000 + z : app.id === 'about' ? 600 + z : z }}
-      className={
-        viewportSheet
-          ? 'fixed inset-x-2 bottom-2 top-10 flex flex-col overflow-hidden rounded-2xl border border-white/70 bg-cream shadow-[0_30px_80px_rgba(13,60,58,0.28)]'
-          : maximized
-          ? 'absolute inset-2 flex flex-col overflow-hidden rounded-2xl border border-white/70 bg-cream shadow-[0_30px_80px_rgba(13,60,58,0.28)] md:inset-4'
-          : `absolute flex ${app.id === 'about' ? 'h-[86%]' : 'max-h-[72%]'} w-[min(820px,90vw)] flex-col overflow-hidden rounded-2xl border border-white/70 bg-cream shadow-[0_30px_80px_rgba(13,60,58,0.28)]`
-      }
-      {...(!maximized && { style: { zIndex: app.id === 'about' ? 600 + z : z, left: `calc(18% + ${offset}px)`, top: `calc(10% + ${offset}px)` } })}
-    >
-      <div
-        onPointerDown={(e) => draggable && drag.start(e)}
-        className={`flex h-11 shrink-0 items-center gap-3 border-b border-ink/10 bg-white/50 px-4 ${draggable ? 'cursor-grab active:cursor-grabbing' : ''}`}
-      >
-        <div className="flex gap-2">
-          <button type="button" onClick={onClose} aria-label={`Close ${app.title}`} className="size-3.5 rounded-full bg-[#ff6159] outline-none ring-offset-1 focus-visible:ring-2 focus-visible:ring-aqua-deep" />
-          <button type="button" onClick={onMinimize} aria-label={`Minimise ${app.title}`} className="size-3.5 rounded-full bg-[#ffbd2e] outline-none ring-offset-1 focus-visible:ring-2 focus-visible:ring-aqua-deep" />
-          <button type="button" onClick={onMaximize} aria-label={`${maximized ? 'Restore' : 'Maximise'} ${app.title}`} className="hidden size-3.5 rounded-full bg-[#28c941] outline-none ring-offset-1 focus-visible:ring-2 focus-visible:ring-aqua-deep md:block" />
-        </div>
-        <span className="truncate text-[13px] font-medium text-ink/60">{app.file}</span>
-      </div>
-      <div className={app.id === 'about' ? 'about-book-window min-h-0 flex-1' : 'min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 pb-8 pt-6 md:px-8'} data-lenis-prevent>
-        <p className={app.id === 'about' ? 'sr-only' : 'text-[11px] font-medium uppercase tracking-[0.2em] text-aqua-deep'}>{app.kicker}</p>
-        <h3 ref={titleRef} tabIndex={-1} id={`win-${app.id}`} className={app.id === 'about' ? 'sr-only' : 'mt-1 font-display text-[clamp(1.8rem,3vw,2.6rem)] leading-[1] tracking-[-0.01em] outline-none'}>
-          {app.title}
-        </h3>
-        {app.id === 'contact' && <p className="mt-4 max-w-[38ch] text-[15px] leading-relaxed text-ink/75">{PROFILE.closingLine}</p>}
-        {app.id === 'about' && <AboutBook />}
-        {app.id === 'social' && <div className="mt-6"><BookPopup /></div>}
-        {app.sections.map((s) => (
-          <section key={s.title} className="mt-7">
-            <h4 className="font-display text-xl font-semibold">{s.title}</h4>
-            {s.intro && <p className="mt-1 text-[14px] text-ink/60">{s.intro}</p>}
-            <ul className={app.id === 'brain' || app.id === 'random-things' ? 'mt-3 grid grid-cols-2 gap-3' : 'mt-3 space-y-2'}>
-              {s.items.map((it) =>
-                app.id === 'brain' || app.id === 'random-things' ? (
-                  <li key={it.title} className="rotate-[-1deg] bg-lemon p-4 font-hand text-[1.45rem] leading-[1.05] shadow-[0_8px_18px_rgba(0,0,0,0.1)] even:rotate-[1.5deg]">
-                    {it.title}
-                  </li>
-                ) : (
-                  <li key={it.title} className="flex items-start justify-between gap-4 rounded-xl bg-white/70 px-4 py-3 ring-1 ring-ink/5">
-                    <div>
-                      <p className="font-medium">{it.title}</p>
-                      {it.note && <p className="text-[13px] text-ink/60">{it.note}</p>}
-                    </div>
-                    {it.needsInput && (
-                      <span className="shrink-0 rounded-full border border-dashed border-aqua-deep/50 px-2 py-0.5 text-[11px] text-aqua-deep">content from Ankita</span>
-                    )}
-                  </li>
-                ),
-              )}
-            </ul>
-          </section>
-        ))}
-        {(app.id === 'contact' || app.id === 'online') && <ContactBlock onlineOnly={app.id === 'online'} />}
-      </div>
-    </motion.div>
-  )
-}
-
-function ContactBlock({ onlineOnly = false }: { onlineOnly?: boolean }) {
-  const links = [
-    ['Email', PROFILE.email && `mailto:${PROFILE.email}`],
-    ['LinkedIn', PROFILE.linkedin],
-    ['Instagram', PROFILE.instagram],
-    ['Resume', PROFILE.resumeUrl],
-  ] as const
-  return (
-    <section className="mt-7">
-      <h4 className="font-display text-xl font-semibold">Find me</h4>
-      <ul className="mt-3 flex flex-wrap gap-2">
-        {links.map(([label, href]) =>
-          href ? (
-            <li key={label}>
-              <a href={href} className="inline-block rounded-full bg-ink px-4 py-2 text-[14px] text-cream" target={label === 'Email' ? undefined : '_blank'} rel="noreferrer">
-                {label}
-              </a>
-            </li>
-          ) : (
-            <li key={label} className="rounded-full border border-dashed border-aqua-deep/50 px-4 py-2 text-[14px] text-aqua-deep">
-              {label} · content from Ankita
-            </li>
-          ),
-        )}
-      </ul>
-      {!onlineOnly && <form
-        className="mt-6 grid gap-3"
-        onSubmit={(e) => {
-          e.preventDefault()
-          if (!PROFILE.email) return
-          const f = new FormData(e.currentTarget)
-          const body = `${f.get('message') ?? ''}\n\n— ${f.get('name') ?? ''}`
-          window.location.href = `mailto:${PROFILE.email}?subject=${encodeURIComponent(`Hello from ${f.get('name') ?? 'your website'}`)}&body=${encodeURIComponent(body)}`
-        }}
-      >
-        <label className="grid gap-1 text-[13px] font-medium">
-          Your name
-          <input name="name" required className="rounded-lg bg-white/80 px-3 py-2 text-[15px] font-normal ring-1 ring-ink/10 focus:outline-2 focus:outline-aqua-deep" />
-        </label>
-        <label className="grid gap-1 text-[13px] font-medium">
-          What should we make?
-          <textarea name="message" required rows={3} className="rounded-lg bg-white/80 px-3 py-2 text-[15px] font-normal ring-1 ring-ink/10 focus:outline-2 focus:outline-aqua-deep" />
-        </label>
-        <button type="submit" disabled={!PROFILE.email} className="justify-self-start rounded-full bg-aqua-deep px-5 py-2.5 text-[14px] font-medium text-cream disabled:opacity-50">
-          Send it
-        </button>
-        {!PROFILE.email && <p className="text-[12px] text-ink/55">The form goes live once Ankita’s email address is added.</p>}
-      </form>}
-    </section>
   )
 }

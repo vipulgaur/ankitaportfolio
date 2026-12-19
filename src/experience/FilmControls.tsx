@@ -53,7 +53,7 @@ export function PlayFilmButton({ compact }: { compact: boolean }) {
   )
 }
 
-type Mark = { label: string; at: number; y: number }
+type Mark = { label: string; at: number; y: number; /** Below the desktop: go straight there instead of locking into it. */ passes?: boolean }
 
 export function FilmTimeline() {
   const { playing } = useFilm()
@@ -71,8 +71,8 @@ export function FilmTimeline() {
       setMarks([
         { label: 'Hello', at: 0, y: 0 },
         { label: 'Desktop', at: m.desktop / m.max, y: m.desktop },
-        { label: 'Work', at: m.workTop / m.max, y: m.workTop },
-        { label: 'Bag', at: m.bagTop / m.max, y: m.bagTop },
+        { label: 'Work', at: m.workTop / m.max, y: m.workTop, passes: true },
+        ...m.below.map((c) => ({ label: c.label, at: c.top / m.max, y: c.top, passes: true })),
       ])
     }
     measure()
@@ -149,9 +149,7 @@ export function FilmTimeline() {
               type="button"
               onClick={() => {
                 stopFilm()
-                // Work and Bag go straight there instead of locking into the desktop
-                const passes = m.label === 'Work' || m.label === 'Bag'
-                window.dispatchEvent(new CustomEvent<number | null>('desktop:pass', { detail: passes ? m.y : null }))
+                window.dispatchEvent(new CustomEvent<number | null>('desktop:pass', { detail: m.passes ? m.y : null }))
                 smoothScrollTo(m.y, 2.2)
               }}
               aria-current={i === active ? 'step' : undefined}

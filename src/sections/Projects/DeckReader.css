@@ -1,0 +1,85 @@
+/* the frame, its place and size come from BookFrame.css */
+.deck-reader { position: fixed; z-index: 2101; color: var(--color-ink); animation: book-arrive 300ms cubic-bezier(.2, .8, .2, 1); }
+.deck-window { justify-content: center; }
+/* as wide as the About book, as tall as the page's own shape needs, so the
+   buttons sit right under it; shorter when the screen is */
+.deck-stage { position: relative; flex: 0 1 auto; min-height: 0; width: calc(100% - 12px); margin: 0 6px; display: grid; place-items: center; container-type: size; touch-action: none; }
+/* zoomed in: the window onto the page takes what room there is */
+.deck-stage-zoomed { flex-grow: 1; overflow: hidden; border-radius: 10px; cursor: grab; }
+.deck-stage-zoomed:active { cursor: grabbing; }
+.deck-fit { position: relative; perspective: 3200px; user-select: none; -webkit-user-select: none; }
+.deck-half { position: absolute; top: 0; width: 50%; height: 100%; overflow: hidden; background: #fff; }
+.paper-face .deck-half, .deck-cover-back .deck-half { left: 0; width: 100%; }
+.deck-half-right { left: 50%; }
+.deck-half img { position: absolute; top: 0; width: 200%; max-width: none; height: 100%; }
+.deck-half-right img { left: -100%; }
+.deck-half-whole img { left: 0; width: 100%; }
+.deck-half-left { border-radius: 10px 0 0 10px; }
+.deck-half-right { border-radius: 0 10px 10px 0; }
+/* the dip into the spine, kept light so the slide stays readable */
+.deck-half::after { content: ''; position: absolute; inset: 0; }
+.deck-half-left::after { background: linear-gradient(270deg, rgba(29, 27, 23, .2), rgba(29, 27, 23, .05) 3%, transparent 8%); }
+.deck-half-right::after { background: linear-gradient(90deg, rgba(29, 27, 23, .2), rgba(29, 27, 23, .05) 3%, transparent 8%); }
+.deck-edges { position: absolute; inset: 5px -6px -6px; border-radius: 10px; background: repeating-linear-gradient(90deg, color-mix(in srgb, var(--color-ink) 12%, var(--color-cream)) 0 1px, var(--color-cream) 1px 3px); box-shadow: 0 18px 44px color-mix(in srgb, var(--color-ink) 24%, transparent); }
+.deck-fit:has(.deck-cover) .deck-edges { left: 50%; }
+.deck-hidden { visibility: hidden; }
+.deck-cover { position: absolute; z-index: 3; left: 50%; top: 0; width: 50%; height: 100%; transform-style: preserve-3d; transform-origin: left; animation: deck-open 1350ms cubic-bezier(.3, .05, .2, 1) both; }
+.deck-cover-front, .deck-cover-back { position: absolute; inset: 0; overflow: hidden; backface-visibility: hidden; transform: translateZ(.1px); border-radius: 4px 12px 12px 4px; }
+.deck-cover-front { display: flex; flex-direction: column; justify-content: space-between; padding: 11%; container-type: inline-size; }
+.deck-cover-front strong { font: 560 13cqw/.98 var(--font-display); letter-spacing: -.02em; }
+.deck-cover-front span { font: 6cqw var(--font-hand); }
+.deck-cover-back { transform: rotateY(180deg) translateZ(.1px); border-radius: 10px 0 0 10px; background: #fff; }
+.deck-flat { display: block; width: 100%; height: 100%; border-radius: 8px; background: #fff; box-shadow: 0 16px 36px color-mix(in srgb, var(--color-ink) 24%, transparent); }
+.deck-from-right { animation: deck-right 260ms cubic-bezier(.2, .8, .2, 1); }
+.deck-from-left { animation: deck-left 260ms cubic-bezier(.2, .8, .2, 1); }
+.deck-link { position: absolute; z-index: 4; border-radius: 4px; }
+.deck-link:hover { background: rgba(247, 227, 75, .3); }
+.deck-wait { position: absolute; font: 24px var(--font-hand); color: var(--color-ink); pointer-events: none; animation: book-fade 300ms 400ms both; }
+.deck-failed { position: absolute; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 12px; padding: 20px; border-radius: 12px; background: var(--color-cream); }
+.deck-failed a, .deck-failed button { min-height: 44px; text-decoration: underline; cursor: pointer; }
+
+/* under the book: turn, then everything else in one small bar */
+.deck-window .book-status { margin: 14px 0 8px; }
+.deck-controls { flex-shrink: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.deck-hint-touch, .deck-hint-turn { display: none; }
+.deck-tools { display: flex; align-items: center; gap: 2px; height: 46px; padding: 0 8px; border: 1px solid color-mix(in srgb, var(--color-aqua-deep) 16%, transparent); border-radius: 999px; background: var(--color-cream); box-shadow: 0 6px 18px -8px color-mix(in srgb, var(--color-ink) 30%, transparent); }
+.deck-tools button, .deck-tools a { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 44px; height: 44px; border: 0; border-radius: 999px; background: transparent; color: var(--color-aqua-deep); font-size: 13px; font-weight: 500; cursor: pointer; }
+.deck-tools a { padding: 0 12px; }
+.deck-tools button:hover:not(:disabled), .deck-tools a:hover { background: color-mix(in srgb, var(--color-aqua-deep) 9%, transparent); }
+.deck-tools button:disabled { opacity: .35; cursor: default; }
+.deck-tools :is(button, a, select):focus-visible, .deck-link:focus-visible, .deck-failed :is(a, button):focus-visible { outline: 2px solid var(--color-aqua-deep); outline-offset: 1px; }
+.deck-zoom { min-width: 42px; text-align: center; font: 12px var(--font-mono); }
+.deck-picker { display: flex; align-items: center; gap: 6px; padding: 0 8px 0 2px; font-size: 14px; white-space: nowrap; }
+.deck-picker select { height: 36px; padding: 0 4px; border: 1px solid color-mix(in srgb, var(--color-aqua-deep) 25%, transparent); border-radius: 10px; background: #fff; color: inherit; font-size: 16px; }
+
+/* the note and the folder it was opened from step aside, as if the deck had been
+   picked up off the page */
+html:has(.deck-reader) :is(.note-window, .note-backdrop, .desk-sheet) { visibility: hidden; }
+
+@keyframes deck-open { from { transform: rotateY(0); } to { transform: rotateY(-180deg); } }
+@keyframes deck-right { from { opacity: .2; transform: translateX(36px); } }
+@keyframes deck-left { from { opacity: .2; transform: translateX(-36px); } }
+
+@media (pointer: coarse) {
+  .deck-hint-mouse { display: none; }
+  .deck-hint-touch { display: block; }
+}
+@media (pointer: coarse) and (orientation: portrait) and (max-width: 760px) { .deck-hint-turn { display: block; } }
+@media (max-width: 480px) {
+  .deck-tools { padding: 0 4px; gap: 0; }
+  .deck-tools a { padding: 0 6px; }
+  .deck-tools a > span { display: none; }
+  .deck-picker { padding-right: 2px; }
+}
+@media (max-width: 350px) { .deck-zoom { display: none; } }
+/* a phone on its side: nearly all of the height goes to the page */
+@media (max-height: 480px) {
+  .deck-reader { inset: 8px 12px 6px; }
+  .deck-reader .book-close { top: 0; right: 0; }
+  .deck-window { padding: 0; }
+  .deck-window .book-status { position: absolute; clip-path: inset(50%); }
+  .deck-controls { flex-direction: row; justify-content: center; gap: 12px; margin-top: 6px; }
+  .deck-controls .little-book-footer { margin: 0; gap: 6px; }
+  .deck-controls .book-hint { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .deck-reader, .deck-wait { animation: none; } }

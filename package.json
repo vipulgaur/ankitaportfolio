@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "lint": "oxlint",
     "bag:photos": "node scripts/bag-photos.mjs",
-    "test": "vitest run"
+    "test": "vitest run",
+    "check:content": "vitest run src/content"
   },
   "devDependencies": {
     "@gltf-transform/cli": "^4.5.1",

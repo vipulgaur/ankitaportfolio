@@ -31,11 +31,16 @@ The assistant intro (Chapter 00) and all of its media (`studio-intro*.mp4`, `stu
 
 Downloaded on request and read before installing: the `web-animation-skills`, `webgl-animation-skills`, `motion-design-skills` and `kinetic-typography-skills` packs (22 skills, each with its LICENSE). Guidance for Claude Code only; nothing from them ships with the site.
 
-## Mood board and project covers (`public/media/moodboard`, `public/media/work`)
+## Mood board (`public/media/moodboard`)
 
 - `moodboard/*.webp`: the client-supplied, AI-generated mood board photos. On request, the printed name "Ankita Pahwa" was removed from `studio-phone`, `studio-brush`, `desk-travel`, `mics-folders`, `collage-maroon` and `desktop-collage` (colour masks plus surrounding-texture fill, no generative model). `cosy-illustrated`, `cosy-lineart` and `apps-couch` had no name and are unchanged. `apps-couch` is not used in any cover, because it carries generated text and e-mail addresses.
-- `work/<slug>.webp`: nine covers composited from those photos with the site's fonts (Fraunces, DM Sans, Caveat) and palette. They are collage stand-ins, not real project work. The generator scripts were kept outside the project.
 - Any generator watermark was left as it is. Confirm the generator's terms allow commercial use before launch.
+
+## Portfolio files supplied by Ankita (`public/media/decks`, `camera-roll`, `reels`, `resume`)
+
+- `decks/<id>/NN.webp` and `decks/<id>/<id>.pdf`: every page of the ten supplied decks, in order. Editing links and a private mailbox link found inside two of the PDFs were taken out; nothing on the pages was changed.
+- `camera-roll`, `reels`, `resume`: the supplied photos, reels and resume, resized for the web where needed.
+- Written content lives in `src/content`; `npm run check:content` checks that every file it names exists.
 
 ## Libraries added on request
 

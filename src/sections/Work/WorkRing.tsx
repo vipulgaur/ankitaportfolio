@@ -1,6 +1,6 @@
 // Chapter 05: selected work on the project ring (the Hero-Project-Display).
 // Loaded lazily after the hero story. Scrolling turns the ring; clicking a card
-// opens that project's window on Ankita Desktop.
+// opens that project's note over it, so closing the note is back at the ring.
 import { useEffect, useMemo, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
@@ -9,18 +9,11 @@ import { ScrambleTextPlugin } from 'gsap/ScrambleTextPlugin'
 import { useGSAP } from '@gsap/react'
 import { HeroProjectDisplay, type HeroProject } from '../../components/HeroProjectDisplay'
 import { heroStore, useActiveProject } from '../../components/HeroProjectDisplay/store'
-import { openDesktopApp } from '../Desktop/desktopApps'
-import { smoothScrollTo } from '../../lib/useSmoothScroll'
+import { journey, useJourney } from '../Projects/journey'
 import { SCROLL_LENGTH, WORK } from './projects'
 import { buildCovers } from './covers'
 
 gsap.registerPlugin(ScrollTrigger, SplitText, ScrambleTextPlugin, useGSAP)
-
-function openProject(app: string) {
-  openDesktopApp(app)
-  const world = document.getElementById('world')
-  if (world) smoothScrollTo(world, 2.4)
-}
 
 /** Heading, counter and progress line over the ring. */
 function RingOverlay({ count }: { count: number }) {
@@ -63,10 +56,10 @@ function RingOverlay({ count }: { count: number }) {
     <div ref={root} className="pointer-events-none absolute inset-0 z-10 text-ink">
       <div className="absolute left-[4vw] top-[7svh] max-w-[80vw]">
         <p data-kicker className="font-mono text-[11px] uppercase tracking-[0.2em] text-aqua-deep">
-          05 · Selected work
+          05 · The work, up close
         </p>
         <h2 className="mt-3 font-display text-[clamp(2rem,4.2vw,4rem)] leading-[0.95] tracking-[-0.02em]" style={{ fontVariationSettings: "'SOFT' 80, 'opsz' 144" }}>
-          The work, up close.
+          Featured highlights
         </h2>
         <p data-hint className="mt-2 font-hand text-[1.15rem] leading-tight text-ink/60 md:hidden">
           scroll to turn · tap a card to open it
@@ -89,6 +82,8 @@ function RingOverlay({ count }: { count: number }) {
 
 export default function WorkRing() {
   const [covers, setCovers] = useState<string[] | null>(null)
+  // the ring holds still behind an open note or deck, so the pages turn smoothly
+  const { note, deck } = useJourney()
   useEffect(() => {
     let live = true
     buildCovers(WORK).then((c) => live && setCovers(c))
@@ -105,7 +100,7 @@ export default function WorkRing() {
         subtitle: w.subtitle,
         image: covers[i],
         accent: w.accent,
-        onOpen: () => openProject(w.app),
+        onOpen: () => journey.openNote(w.note),
       })),
     [covers],
   )
@@ -132,7 +127,7 @@ export default function WorkRing() {
   if (!projects) return <div id="work" aria-hidden style={{ height: `calc(100svh + ${SCROLL_LENGTH}svh)`, background: '#d6efeb' }} />
 
   return (
-    <HeroProjectDisplay id="work" projects={projects} scrollLength={SCROLL_LENGTH}>
+    <HeroProjectDisplay id="work" projects={projects} scrollLength={SCROLL_LENGTH} paused={!!(note || deck)}>
       <RingOverlay count={projects.length} />
     </HeroProjectDisplay>
   )

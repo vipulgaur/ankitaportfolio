@@ -6,6 +6,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, type ReactNode } from 'rea
 import { RoundedBox } from '@react-three/drei'
 import * as THREE from 'three'
 import type { BagItemId } from '../bagItems'
+import { buildLunchbox, disposeLunchbox } from './lunchbox'
 import { fontsReady, leatherBump, pagesTexture, wordsTexture } from '../textures'
 
 function useTex<T extends THREE.Texture>(make: () => T) {
@@ -232,47 +233,11 @@ function Passport() {
 
 /* ----------------------------------------------------------- lunchbox */
 
-/** A steel tiffin: three tiers, a domed lid, side bars and a carry handle. */
+/** An open bento, packed (lunchbox.ts). */
 function Lunchbox() {
-  const steel = { color: '#e4e8eb', metalness: 0.55, roughness: 0.28 } as const
-  const tiers = [-0.27, 0, 0.27]
-  return (
-    <group>
-      {tiers.map((y) => (
-        <group key={y} position={[0, y, 0]}>
-          <mesh>
-            <cylinderGeometry args={[0.3, 0.29, 0.24, 64]} />
-            <meshStandardMaterial {...steel} />
-          </mesh>
-          <mesh position={[0, 0.12, 0]} rotation={[Math.PI / 2, 0, 0]}>
-            <torusGeometry args={[0.3, 0.012, 10, 64]} />
-            <meshStandardMaterial {...steel} roughness={0.15} />
-          </mesh>
-        </group>
-      ))}
-      {/* lid */}
-      <mesh position={[0, 0.39, 0]} scale={[1, 0.28, 1]}>
-        <sphereGeometry args={[0.3, 48, 16, 0, Math.PI * 2, 0, Math.PI / 2]} />
-        <meshStandardMaterial {...steel} />
-      </mesh>
-      {/* side bars that lock the tiers, with a lemon clip each */}
-      {[-1, 1].map((s) => (
-        <group key={s} position={[s * 0.32, 0.02, 0]}>
-          <RoundedBox args={[0.03, 0.86, 0.06]} radius={0.012}>
-            <meshStandardMaterial {...steel} />
-          </RoundedBox>
-          <RoundedBox args={[0.045, 0.08, 0.08]} radius={0.015} position={[s * 0.01, 0.3, 0]}>
-            <meshStandardMaterial color="#f7e34b" roughness={0.4} />
-          </RoundedBox>
-        </group>
-      ))}
-      {/* carry handle */}
-      <mesh position={[0, 0.45, 0]}>
-        <torusGeometry args={[0.32, 0.016, 12, 48, Math.PI]} />
-        <meshStandardMaterial {...steel} />
-      </mesh>
-    </group>
-  )
+  const box = useMemo(buildLunchbox, [])
+  useEffect(() => () => disposeLunchbox(box), [box])
+  return <primitive object={box} />
 }
 
 /* ----------------------------------------------------------- water bottle */

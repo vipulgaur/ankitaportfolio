@@ -1,0 +1,3 @@
+.doodle { display: block; flex-shrink: 0; overflow: visible; fill: none; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+/* the colour misses the lines a little, like a felt pen */
+.doodle-dab { opacity: .6; transform: translate(1.9px, 1.7px); }

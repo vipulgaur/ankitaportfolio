@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { useSmoothScroll, smoothScrollTo } from './lib/useSmoothScroll'
+import { goToSection } from './lib/goTo'
 import { ExperienceProvider, useExperience } from './experience/ExperienceProvider'
 import { FilmButton } from './experience/FilmButton'
 import { FilmTimeline } from './experience/FilmControls'
@@ -7,13 +8,18 @@ import { Hero } from './sections/Hero/Hero'
 import { AnkitaDesktop } from './sections/Desktop/AnkitaDesktop'
 import { openDesktopApp } from './sections/Desktop/desktopApps'
 import { SelectedWork } from './sections/Work/SelectedWork'
+import { ByTheNumbers } from './sections/Numbers/ByTheNumbers'
+import { NeverDeleted } from './sections/Photos/NeverDeleted'
+import { IdeaWall } from './sections/Ideas/IdeaWall'
 import { InMyBag } from './sections/Bag/InMyBag'
+import { WorkWithAnkita } from './sections/Contact/WorkWithAnkita'
+import { ProjectLayer } from './sections/Projects/ProjectLayer'
 
 /** Site navigation: each entry opens the matching app on Ankita Desktop. */
 const NAV: { label: string; app: string }[] = [
   { label: 'Work', app: 'work' },
   { label: 'About', app: 'about' },
-  { label: 'Playground', app: 'playground' },
+  { label: 'Playground', app: 'lore' },
 ]
 
 function go(app: string) {
@@ -22,6 +28,7 @@ function go(app: string) {
     if (work) smoothScrollTo(work, 2.8)
     return
   }
+  if (app === 'contact') return goToSection('contact')
   openDesktopApp(app)
   const world = document.getElementById('world')
   if (world) smoothScrollTo(world, 2.4)
@@ -89,8 +96,13 @@ function Site() {
           <AnkitaDesktop />
           <SelectedWork />
         </div>
+        <ByTheNumbers />
+        <NeverDeleted />
+        <IdeaWall />
         <InMyBag />
+        <WorkWithAnkita />
       </main>
+      <ProjectLayer />
     </div>
   )
 }

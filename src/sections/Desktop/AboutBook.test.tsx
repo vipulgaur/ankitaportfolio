@@ -1,7 +1,6 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { AboutBook, ABOUT_PAGES } from './AboutBook'
-import { DESKTOP_APPS, appById } from './desktopApps'
 beforeEach(() => vi.stubGlobal('ResizeObserver', class {
   observe() {}
   disconnect() {}
@@ -44,10 +43,12 @@ describe('About Ankita book', () => {
     fireEvent.animationEnd(screen.getByTestId('about-book-cover'))
     expect(screen.getByRole('status')).toHaveTextContent('Page 1 of 6')
   })
-  it('exposes exactly the ten requested folders and preserves legacy entry points', () => {
-    expect(DESKTOP_APPS.map((app) => app.title)).toEqual(['About Ankita', 'Brand Thinking', 'Social Media Strategy & Management', 'Communication & Creative Strategy', 'Hosting & Interviews', 'Creator Portfolio', 'Podcast Production', 'Hire me', 'Find me online', 'TMI *wink*'])
-    expect(appById('timeline')?.id).toBe('about')
-    expect(appById('random-things')?.id).toBe('playground')
-    expect(appById('brain')?.id).toBe('playground')
+  it('has a way down to the tote bag', () => {
+    const left = vi.fn()
+    window.addEventListener('desktop:leave', left)
+    openBook()
+    fireEvent.click(screen.getByRole('button', { name: 'A little detour' }))
+    expect((left.mock.calls[0]![0] as CustomEvent).detail).toBe('bag')
+    window.removeEventListener('desktop:leave', left)
   })
 })

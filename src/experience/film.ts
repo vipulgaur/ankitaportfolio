@@ -22,6 +22,15 @@ let tl: gsap.core.Timeline | null = null
 let waitTimer = 0
 let detach: (() => void) | null = null
 
+/** The sections below the project ring, in page order. */
+const BELOW = [
+  ['numbers', 'Numbers'],
+  ['photos', 'Photos'],
+  ['ideas', 'Ideas'],
+  ['bag', 'Bag'],
+  ['contact', 'Contact'],
+] as const
+
 /** Where the chapters start, in page px (layout positions, unaffected by transforms). */
 export function chapterMarks() {
   const world = document.getElementById('world')
@@ -30,9 +39,13 @@ export function chapterMarks() {
   const desktop = world ? layoutTop(world) : max
   const workTop = work ? layoutTop(work) : max
   const workEnd = work ? Math.min(max, workTop + work.offsetHeight - window.innerHeight) : max
-  const bag = document.getElementById('bag')
-  const bagTop = bag ? Math.min(max, layoutTop(bag)) : max
-  return { max, hero: 0, desktop, workTop, workEnd, bagTop }
+  const below = BELOW.flatMap(([id, label]) => {
+    const el = document.getElementById(id)
+    if (!el) return []
+    const top = Math.min(max, layoutTop(el))
+    return [{ id, label, top, end: Math.min(max, Math.max(top, top + el.offsetHeight - window.innerHeight)) }]
+  })
+  return { max, hero: 0, desktop, workTop, workEnd, below }
 }
 
 type Shot = { to: number; dur: number; ease: string; hold: number }
@@ -50,9 +63,11 @@ function shotList(projects: number): Shot[] {
     const to = m.workTop + (m.workEnd - m.workTop) * (k / projects)
     shots.push({ to, dur: 1.5, ease: 'power2.inOut', hold: k === projects ? 0.6 : 1.7 })
   }
-  // last scene: down into her bag, where the speech bubble is waiting
-  shots.push({ to: Math.min(m.max, m.bagTop + window.innerHeight * 0.15), dur: 3.2, ease: 'power2.inOut', hold: 0.8 })
-  shots.push({ to: m.max, dur: 4.5, ease: 'sine.inOut', hold: 0 })
+  // then down through the rest, panning the sections taller than the screen
+  for (const c of m.below) {
+    shots.push({ to: c.top, dur: 2.8, ease: 'power2.inOut', hold: c.id === 'bag' ? 2.4 : 1.4 })
+    if (c.end - c.top > window.innerHeight * 0.12) shots.push({ to: c.end, dur: Math.min(6, 1.5 + (2.4 * (c.end - c.top)) / window.innerHeight), ease: 'sine.inOut', hold: 0.8 })
+  }
   return shots
 }
 

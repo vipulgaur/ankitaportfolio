@@ -176,6 +176,9 @@ export function Ring({ projects, config, floorY }: { projects: HeroProject[]; co
     easing.damp(r, 'vel', raw, 0.18, dt)
     heroStore.velocity = r.vel
 
+    // a resting mouse doesn't hold on to a card that is being turned away
+    if (Math.abs(r.vel) > 0.04) heroStore.hovered = null
+
     // 3. Featured project: hovered wins, else the card nearest the front.
     const centred = ((Math.round(-r.value / step) % slots) + slots) % slots
     const featuredSlot = heroStore.hovered ?? centred
@@ -271,6 +274,10 @@ export function Ring({ projects, config, floorY }: { projects: HeroProject[]; co
                   e.stopPropagation()
                   heroStore.hovered = i
                   document.body.style.cursor = project.href || project.onOpen ? 'pointer' : 'default'
+                }}
+                onPointerMove={(e) => {
+                  e.stopPropagation()
+                  heroStore.hovered = i
                 }}
                 onPointerOut={() => {
                   if (heroStore.hovered === i) heroStore.hovered = null

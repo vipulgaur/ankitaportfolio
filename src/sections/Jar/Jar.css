@@ -1,0 +1,103 @@
+/* ---- the jar itself, the same wherever it stands (MagicJar) */
+.magic-jar { position: absolute; inset: 0; display: block; pointer-events: none; }
+.jar-tremble { position: absolute; inset: 0; display: block; transform-origin: 50% 94%; }
+.jar-art { position: relative; display: block; width: 100%; height: 100%; overflow: visible; }
+.jar-label { font: 700 37px var(--font-hand); fill: var(--color-ink); }
+.jar-inside { transition: opacity 300ms; }
+.jar-lid { transform-box: fill-box; transform-origin: 92% 100%; transition: transform 420ms cubic-bezier(.2, 1.3, .4, 1), translate 200ms; }
+.jar-art-open .jar-lid { transform: translate(34%, -60%) rotate(38deg); }
+
+/* light: a halo that breathes, a hotter one for the pointer, and slow rays */
+.jar-glow, .jar-glow::after { position: absolute; border-radius: 50%; }
+.jar-glow { inset: -30% -52%; background: radial-gradient(closest-side, rgba(255, 246, 186, .95), rgba(255, 221, 84, .74) 32%, rgba(255, 224, 110, .28) 64%, transparent); animation: jar-breathe 1.9s ease-in-out infinite alternate; }
+.jar-glow::after { content: ''; inset: -6%; background: radial-gradient(closest-side, rgba(255, 250, 206, .95), rgba(255, 208, 44, .62) 36%, rgba(255, 216, 84, .24) 68%, transparent); opacity: 0; transition: opacity 260ms; }
+.jar-rays { position: absolute; left: 50%; top: 53%; width: 190%; aspect-ratio: 1; margin: -95% 0 0 -95%; opacity: .6; background: repeating-conic-gradient(transparent 0deg, rgba(255, 202, 34, .62) 6deg, transparent 12deg 22.5deg); mask: radial-gradient(closest-side, #000 34%, transparent 94%); transition: opacity 320ms, scale 520ms cubic-bezier(.2, 1.2, .4, 1); animation: jar-turn 30s linear infinite; }
+.jar-light { animation: jar-breathe-light 1.9s ease-in-out infinite alternate; }
+.jar-shine { animation: jar-shine 3.4s ease-in-out infinite; }
+.jar-shine-hot { opacity: 0; }
+.jar-spark { position: absolute; display: block; fill: #ffc21c; filter: drop-shadow(0 0 3px rgba(255, 240, 160, .9)); animation: jar-twinkle 2.3s ease-in-out infinite; transition: scale 260ms; }
+@keyframes jar-breathe { from { opacity: .66; transform: scale(.93); } to { opacity: 1; transform: scale(1.07); } }
+@keyframes jar-breathe-light { from { opacity: .7; } to { opacity: 1; } }
+@keyframes jar-turn { to { rotate: 360deg; } }
+@keyframes jar-shine { 0%, 46% { transform: translateX(0); } 82%, 100% { transform: translateX(390px); } }
+@keyframes jar-twinkle { 0%, 100% { transform: scale(0) rotate(-30deg); } 45%, 60% { transform: scale(1) rotate(12deg); } }
+
+/* waiting: a fast, tiny buzz all the time, and every few seconds a proper rattle,
+   the letters hopping and the lid nearly going */
+.magic-jar[data-state='closed'] .jar-tremble { animation: jar-buzz 150ms linear infinite, jar-rattle 3s linear infinite; }
+.magic-jar[data-state='closed'] .jar-inside { animation: jar-hop 3s ease-out infinite; }
+.magic-jar[data-state='closed'] .jar-lid { animation: jar-lid 3s linear infinite; }
+@keyframes jar-buzz { 0%, 100% { translate: -.5px .2px; rotate: -.35deg; } 25% { translate: .5px -.4px; rotate: .3deg; } 50% { translate: -.3px .4px; rotate: -.2deg; } 75% { translate: .5px .1px; rotate: .4deg; } }
+@keyframes jar-rattle { 0%, 60%, 80%, 100% { transform: none; } 62% { transform: rotate(-1.8deg); } 64% { transform: rotate(2deg) translateY(-1%); } 66% { transform: rotate(-2.3deg) translateY(-1.6%); } 68% { transform: rotate(2.4deg) translateY(-2%); } 70% { transform: rotate(-2.3deg) translateY(-1.6%); } 72% { transform: rotate(2deg) translateY(-1%); } 74% { transform: rotate(-1.4deg); } 77% { transform: rotate(.8deg); } }
+@keyframes jar-hop { 0%, 60%, 80%, 100% { transform: none; } 64% { transform: translateY(-9px); } 68% { transform: translateY(-2px); } 72% { transform: translateY(-11px); } }
+@keyframes jar-lid { 0%, 60%, 80%, 100% { transform: none; } 63% { transform: translateY(-9%) rotate(1.5deg); } 66% { transform: translateY(-2%); } 69% { transform: translateY(-16%) rotate(3.5deg); } 72% { transform: translateY(-3%); } 75% { transform: translateY(-8%) rotate(1.5deg); } }
+
+/* it goes off, then rests */
+.magic-jar[data-state='opening'] .jar-tremble { animation: jar-pop 620ms cubic-bezier(.3, 0, .3, 1); }
+.magic-jar[data-state='opening'] .jar-glow::after { opacity: 1; }
+.magic-jar[data-state='opening'] .jar-rays { opacity: 1; scale: 1.45; }
+.magic-jar[data-state='open'] .jar-rays { opacity: .34; }
+.magic-jar[data-state='open'] .jar-shine { animation: none; }
+@keyframes jar-pop { 0% { transform: none; } 28% { transform: scale(1.09, .86); } 52% { transform: scale(.93, 1.11) translateY(-3%); } 74% { transform: scale(1.03, .97); } 100% { transform: none; } }
+
+/* the button around it */
+.jar-tap { -webkit-tap-highlight-color: transparent; cursor: pointer; }
+.jar-tap:disabled { cursor: default; }
+.jar-tap:enabled:focus-visible .jar-glow::after { opacity: 1; }
+@media (hover: hover) {
+  .jar-tap:enabled:hover .jar-glow::after { opacity: 1; }
+  .jar-tap:enabled:hover .jar-rays { opacity: 1; scale: 1.16; }
+  .jar-tap:enabled:hover .jar-spark { scale: 1.45; }
+  .jar-tap:enabled:hover .jar-lid { translate: 0 -5px; }
+  .jar-tap:enabled:hover .jar-shine-hot { opacity: 1; animation: jar-shine-hot 1s ease-in-out infinite; }
+  @keyframes jar-shine-hot { from { transform: translateX(0); } 70%, to { transform: translateX(390px); } }
+}
+
+/* ---- up close, over the soft page (JarOverlay) */
+.jar-overlay { position: fixed; inset: 0; z-index: 2000; outline: none; }
+.jar-scene { position: relative; width: 100%; height: 100%; overflow: hidden; color: var(--color-ink); }
+/* soft while it waits, softer still once it goes off; only the jar stays sharp */
+.jar-veil { position: absolute; inset: 0; background: radial-gradient(circle at 50% 46%, rgba(255, 240, 170, .4), rgba(214, 239, 235, .3) 38%, rgba(13, 79, 76, .34)); backdrop-filter: blur(16px) saturate(1.1); transition: opacity 400ms, backdrop-filter 500ms; }
+.jar-scene[data-phase='closed'] .jar-veil { backdrop-filter: blur(9px) saturate(1.05); }
+.jar-scene[data-leaving='true'] .jar-veil { opacity: 0; }
+@starting-style { .jar-veil { opacity: 0; } }
+.jar-scroll { position: absolute; inset: 0; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: none; }
+.jar-stage { position: relative; }
+.jar-button { position: absolute; left: 0; top: 0; padding: 0; border: 0; background: none; transform-origin: 0 0; }
+.jar-button:focus-visible { outline: 3px solid var(--color-aqua-deep); outline-offset: 4px; border-radius: 26px; }
+.jar-letters { transition: opacity 220ms; }
+.jar-scene[data-leaving='true'] :is(.jar-letters, .jar-foot) { opacity: 0; pointer-events: none; }
+
+.jar-letter { position: absolute; left: 0; top: 0; padding: 0; border: 1px solid rgba(160, 136, 70, .34); border-radius: 4px; box-shadow: 0 10px 18px -8px rgba(13, 60, 58, .42); cursor: pointer; }
+.jar-letter:focus-visible { outline: 3px solid var(--color-aqua-deep); outline-offset: 3px; }
+/* folded in three: two creases and the flap's shadow */
+.jar-letter-fold { position: absolute; inset: 0; border-radius: 3px; background: linear-gradient(180deg, rgba(255, 255, 255, .55) 0 33%, rgba(120, 96, 30, .26) 33.2%, rgba(120, 96, 30, .07) 37%, transparent 52% 66%, rgba(120, 96, 30, .2) 66.2%, transparent 70%); }
+.jar-letter-no { position: absolute; right: 9px; bottom: 3px; font: 700 20px var(--font-hand); color: var(--color-aqua-deep); }
+
+.jar-foot { transition: opacity 220ms; position: absolute; left: 0; right: 0; bottom: 14px; display: flex; justify-content: center; gap: 10px; pointer-events: none; }
+.jar-foot button { pointer-events: auto; display: flex; align-items: center; gap: 8px; min-height: 46px; padding: 0 20px; border-radius: 999px; background: var(--color-aqua-deep); color: var(--color-cream); font-size: 15px; font-weight: 500; box-shadow: 0 10px 24px -12px rgba(0, 0, 0, .6); cursor: pointer; }
+.jar-foot button:hover { background: var(--color-ink); }
+.jar-foot button:focus-visible { outline: 3px solid var(--color-lemon); outline-offset: 2px; }
+
+.letter-scrim { position: absolute; inset: 0; z-index: 5; display: grid; place-items: center; padding: 16px; background: rgba(16, 32, 31, .46); }
+.letter-open { position: relative; width: min(460px, 100%); max-height: 100%; overflow: auto; padding: 30px 30px 36px; border-radius: 6px; background-image: linear-gradient(180deg, transparent 33%, rgba(120, 96, 30, .16) 33.3%, transparent 35% 66%, rgba(120, 96, 30, .16) 66.3%, transparent 68%); box-shadow: 0 40px 80px -24px rgba(0, 0, 0, .55); }
+.letter-no { font: 500 13px var(--font-mono); color: var(--color-aqua-deep); }
+.letter-text { margin-top: 12px; padding-right: 20px; font: 500 clamp(27px, 7vw, 36px)/1.18 var(--font-hand); overflow-wrap: break-word; }
+.letter-close { position: absolute; right: 8px; top: 8px; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; cursor: pointer; }
+.letter-close:hover { background: rgba(29, 27, 23, .08); }
+.letter-close:focus-visible { outline: 3px solid var(--color-aqua-deep); }
+
+/* ---- in the tote: the bag's scene moves this button (carryJar) */
+.tote-jar { position: absolute; z-index: 20; padding: 0; border: 0; background: none; will-change: transform; }
+.tote-jar:disabled { pointer-events: none; }
+.tote-jar:focus-visible { outline: 3px solid var(--color-aqua-deep); outline-offset: 6px; border-radius: 18px; }
+.tote-jar .magic-jar { transition: opacity 300ms; }
+/* something else is being looked at */
+.tote-jar[data-aside='true'] .magic-jar { opacity: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .magic-jar *, .magic-jar .jar-glow, .magic-jar[data-state] :is(.jar-tremble, .jar-inside, .jar-lid) { animation: none; transition: none; }
+  .jar-spark { transform: scale(.8); }
+  .jar-shine, .jar-shine-hot { display: none; }
+  .jar-veil, .jar-letters { transition: none; }
+}

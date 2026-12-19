@@ -1,22 +1,22 @@
-// Chapter 06: "A little detour" (a little bit of everything that makes her, her)
+// Chapter 09: "A little detour" (a little bit of everything that makes her, her)
 //
 //   01 curiosity  Ankita's photo sticker, doodled around, asks the visitor in
 //   02 the drop   click: she pops into confetti, her denim jhola falls in
 //                 (Rapier), bounces, settles; the camera leans in
 //   03 emergence  the tote opens and her six things fly out on curved 3D
-//                 paths into an orbit around it (GSAP); "Please explore.
-//                 Judgement is allowed." pops up, and ten folded notes land
-//                 around the bag
+//                 paths into an arch around it (GSAP), and with them, to its
+//                 middle, a glowing jar marked "Do not open"; "Please explore.
+//                 Judgement is allowed." pops up
 //   04 discovery  hover lifts and spins an object; click brings it to the
 //                 camera, the rest recede, and a card gives her words about
-//                 it. Click an envelope and its note slides out. Drag sideways
+//                 it. The jar opens over the bag (sections/Jar). Drag sideways
 //                 to turn the whole composition. "Pack my bag again" sends
 //                 everything home.
 //
 // This file is the DOM half: heading, doodles, keyboard access, the object
-// chips, the card, the notes. The 3D half (BagScene) loads only as the
+// chips, the card, the jar. The 3D half (BagScene) loads only as the
 // section nears.
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { SplitText } from 'gsap/SplitText'
@@ -27,7 +27,9 @@ import { BAG_ITEMS, bagItem } from './bagItems'
 import { bag, bagCommands, useBag } from './bagStore'
 import { ItemPanel } from './ItemPanel'
 import { HelloAnkita } from './HelloAnkita'
-import { Envelopes, LetterView } from './Letters'
+import { ToteJar } from '../Jar/ToteJar'
+import { layoutBag } from './bagLayout'
+import type { Layout } from './sceneShared'
 import { usePortrait } from './usePortrait'
 
 gsap.registerPlugin(ScrollTrigger, SplitText, useGSAP)
@@ -41,21 +43,11 @@ export function InMyBag() {
   const { stage, focused, hovered } = useBag()
   const [near, setNear] = useState(false)
   const [inView, setInView] = useState(false)
+  /** The same arrangement the 3D scene uses, for what stands in it on the page. */
+  const [layout, setLayout] = useState<Layout | null>(null)
+  const [paused, setPaused] = useState(false)
   const label = useRef<HTMLParagraphElement>(null)
   const chips = useRef(new Map<string, HTMLButtonElement>())
-  const [letter, setLetter] = useState<number | null>(null)
-  const [opened, setOpened] = useState<Set<number>>(() => new Set())
-  const envelopes = useRef(new Map<number, HTMLButtonElement>())
-  const openLetter = (i: number) => {
-    setLetter(i)
-    setOpened((o) => new Set(o).add(i))
-  }
-  const closeLetter = useCallback(() => {
-    setLetter((i) => {
-      if (i !== null) requestAnimationFrame(() => envelopes.current.get(i)?.focus({ preventScroll: true }))
-      return null
-    })
-  }, [])
 
   // mount the 3D scene a screen early; only render it while on screen
   useEffect(() => {
@@ -68,6 +60,15 @@ export function InMyBag() {
       nearIo.disconnect()
       viewIo.disconnect()
     }
+  }, [])
+
+  useLayoutEffect(() => {
+    const el = section.current!
+    const measure = () => el.clientWidth && el.clientHeight && setLayout(layoutBag(el.clientWidth, el.clientHeight))
+    measure()
+    const watch = new ResizeObserver(measure)
+    watch.observe(el)
+    return () => watch.disconnect()
   }, [])
 
   useGSAP(
@@ -137,21 +138,22 @@ export function InMyBag() {
     <section
       ref={section}
       id="bag"
+      tabIndex={-1}
       aria-labelledby="bag-title"
-      className="relative h-[max(100svh,640px)] overflow-hidden bg-[linear-gradient(180deg,#d6efeb_0%,#e7f5f0_45%,#fbf7ea_100%)] text-ink"
+      className="relative h-[max(100svh,640px)] overflow-hidden outline-none bg-[linear-gradient(180deg,#d6efeb_0%,#e7f5f0_45%,#fbf7ea_100%)] text-ink"
     >
       {/* the 3D stage */}
       <div className="absolute inset-0">
         {near && webgl && (
           <Suspense fallback={null}>
-            <BagScene active={inView} reduced={caps.reducedMotion} lowPower={caps.lowPower} />
+            <BagScene active={inView && !paused} reduced={caps.reducedMotion} lowPower={caps.lowPower} />
           </Suspense>
         )}
       </div>
 
       <div className={`pointer-events-none relative z-10 px-[4vw] pt-[12svh] transition-opacity duration-500 md:pt-[13svh] ${focused ? 'opacity-0' : ''}`}>
         <p data-kicker className="font-mono text-[11px] uppercase tracking-[0.2em] text-aqua-deep">
-          06 · In my bag
+          09 · In my bag
         </p>
         <h2 id="bag-title" className="mt-3 max-w-[13ch] font-display text-[clamp(2rem,4.2vw,4rem)] uppercase leading-[0.95] tracking-[-0.01em]" style={{ fontVariationSettings: "'SOFT' 80, 'opsz' 144" }}>
           A little detour
@@ -166,12 +168,23 @@ export function InMyBag() {
         {stage === 'idle' && <HelloAnkita key="hello" portrait={portrait} onOpen={() => (webgl ? bagCommands.send('open') : bag.set({ stage: 'settled' }))} />}
       </AnimatePresence>
 
-      {/* her line, popping out of the bag once everything is out */}
+      {layout && (
+        <ToteJar
+          home={layout.jarPx}
+          out={stage === 'opening' || stage === 'settled' || stage === 'packing'}
+          settled={settled}
+          aside={!!focused}
+          onPause={setPaused}
+        />
+      )}
+
+      {/* her line, popping out of the bag once everything is out, under the jar */}
       <AnimatePresence>
-        {settled && !focused && (
+        {settled && !focused && layout && (
           <motion.p
             key="explore"
-            className={`pointer-events-none absolute left-1/2 z-20 -translate-x-1/2 whitespace-nowrap ${portrait ? 'top-[45.5%]' : 'top-[36%]'}`}
+            className="pointer-events-none absolute left-1/2 z-20 -translate-x-1/2 whitespace-nowrap"
+            style={{ top: layout.bubbleTopPx }}
             initial={{ opacity: 0, scale: 0.4, y: 40 }}
             animate={{ opacity: 1, scale: 1, y: 0, transition: { type: 'spring', stiffness: 300, damping: 14, delay: 0.2 } }}
             exit={{ opacity: 0, scale: 0.8, transition: { duration: 0.15 } }}
@@ -185,17 +198,6 @@ export function InMyBag() {
           </motion.p>
         )}
       </AnimatePresence>
-
-      <Envelopes
-        show={settled && !focused}
-        opened={opened}
-        onOpen={openLetter}
-        register={(i, el) => {
-          if (el) envelopes.current.set(i, el)
-          else envelopes.current.delete(i)
-        }}
-      />
-      <AnimatePresence>{letter !== null && <LetterView key={letter} index={letter} onClose={closeLetter} />}</AnimatePresence>
 
       {/* what the cursor is over */}
       <p

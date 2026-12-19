@@ -1,0 +1,73 @@
+/* ---- the note's words. Sizes hang off --type, which the sheet picks (PagedSheet) */
+.note-text { font-size: var(--type, 17px); line-height: 1.6; color: var(--color-ink); }
+/* the note's own drawing, with the title wrapping beside it */
+.note-mark { float: right; width: 4.7em; height: 4.7em; margin: -2px 0 .3em .8em; transform: rotate(7deg); }
+.note-title { font: 560 2.5em/1.04 var(--font-display); letter-spacing: -.01em; overflow-wrap: break-word; break-after: avoid; }
+.note-hello { font: 2.8em/1 var(--font-hand); color: var(--color-aqua-deep); break-after: avoid; }
+.note-sub { margin-top: .35em; font: 1.5em/1.15 var(--font-hand); color: var(--color-aqua-deep); break-after: avoid; }
+.note-heading { display: flex; align-items: center; gap: 9px; margin-top: 1.5em; break-after: avoid; break-inside: avoid; color: var(--color-aqua-deep); }
+.note-heading .doodle { width: 28px; height: 28px; transform: rotate(-7deg); }
+.note-heading span { padding: 0 5px; background: linear-gradient(transparent 52%, color-mix(in srgb, var(--color-lemon) 70%, transparent) 52% 92%, transparent 92%); font: 600 13px/1.5 var(--font-sans); letter-spacing: .14em; }
+.note-text > p:not(.note-sub, .note-love, .note-shout) { margin-top: .85em; }
+.note-text > .note-heading + p:not(.note-sub, .note-love, .note-shout) { margin-top: .45em; }
+.note-text > p.note-shout { margin: 1.1em 0; padding-left: 14px; border-left: 4px solid var(--color-lemon); font: 560 1.2em/1.3 var(--font-display); break-inside: avoid; }
+.note-text > p.note-love { display: flex; align-items: center; gap: 10px; margin-top: .5em; font: 1.9em/1.1 var(--font-hand); color: var(--color-aqua-deep); break-before: avoid; }
+.note-love .doodle { width: 30px; height: 30px; transform: rotate(8deg); }
+/* a block, so that it never lands on a page without the words before it */
+.note-cta { display: flex; align-items: center; gap: 12px; width: fit-content; min-height: 46px; margin-top: 1.35em; padding: 0 26px; border: 0; border-radius: 999px; background: var(--color-aqua-deep); color: var(--color-cream); font: 500 16px var(--font-sans); cursor: pointer; transition: background 160ms, transform 160ms; break-before: avoid; break-inside: avoid; }
+.note-cta:hover { background: var(--color-ink); transform: translateY(-1px); }
+.note-cta:focus-visible, .note-window button:focus-visible, .series-card:focus-visible, .episodes a:focus-visible, .project-cover:focus-visible { outline: 3px solid var(--color-aqua-deep); outline-offset: 3px; }
+
+/* an open spread is set a little closer, so that a whole note is on show at once */
+[data-shape='landscape'] .note-text { line-height: 1.52; }
+[data-shape='landscape'] .note-title { font-size: 2.3em; }
+[data-shape='landscape'] .note-hello { font-size: 2.4em; }
+[data-shape='landscape'] .note-mark { width: 4.2em; height: 4.2em; }
+[data-shape='landscape'] .note-heading { margin-top: 1.2em; }
+[data-shape='landscape'] .note-heading .doodle { width: 26px; height: 26px; }
+[data-shape='landscape'] .note-text > p:not(.note-sub, .note-love, .note-shout) { margin-top: .7em; }
+[data-shape='landscape'] .note-text > .note-heading + p:not(.note-sub, .note-love, .note-shout) { margin-top: .3em; }
+[data-shape='landscape'] .note-cta { min-height: 44px; margin-top: 1.1em; }
+
+/* ---- the note on its sheet, floating over the softened page like the About book */
+.note-window { position: fixed; z-index: 2001; animation: book-arrive 300ms cubic-bezier(.2, .8, .2, 1); }
+.note-back { position: absolute; left: 10px; top: 8px; display: flex; align-items: center; gap: 5px; min-height: 44px; padding: 0 12px; border-radius: 10px; color: var(--color-aqua-deep); font-size: 15px; cursor: pointer; }
+.note-back span { font-size: 24px; line-height: 1; translate: 0 -2px; }
+.note-back:hover { background: color-mix(in srgb, var(--color-ink) 6%, transparent); }
+.deck-backdrop { z-index: 2100; }
+.deck-loading { position: fixed; inset: 0; z-index: 2101; display: grid; place-items: center; font: 26px var(--font-hand); color: var(--color-aqua-deep); pointer-events: none; }
+
+/* ---- project covers */
+.project-cover { position: relative; display: flex; flex-direction: column; width: 100%; aspect-ratio: 4 / 5; overflow: hidden; padding: 8cqw; border: 0; border-radius: 14px; text-align: left; cursor: pointer; container-type: inline-size; box-shadow: 0 12px 26px -12px rgba(13, 60, 58, .5); transition: transform 260ms cubic-bezier(.2, .8, .2, 1), box-shadow 260ms; }
+.project-cover:hover { transform: translateY(-5px) rotate(-.6deg); box-shadow: 0 24px 40px -16px rgba(13, 60, 58, .55); }
+.project-cover > * { position: relative; }
+.project-cover-top { font: 500 13px var(--font-mono); opacity: .8; }
+.project-cover-name { margin-top: auto; font: 560 var(--name)/.98 var(--font-display); letter-spacing: -.02em; }
+.project-cover-category { margin-top: 12px; font: 500 clamp(12px, 5.4cqw, 15px)/1.35 var(--font-sans); }
+.project-cover-open { margin-top: 14px; padding-top: 10px; border-top: 1px solid currentColor; font: 500 13px var(--font-sans); }
+.project-cover > .project-cover-ghost { position: absolute; right: -8cqw; top: -22cqw; font: 600 118cqw/1 var(--font-display); opacity: .11; pointer-events: none; }
+/* a small cover keeps its name and its line; the prompt to open it goes */
+@container (max-width: 165px) { .project-cover-open { display: none; } .project-cover-category { margin-top: 8px; } }
+@container (max-width: 105px) { .project-cover-top { display: none; } }
+
+/* ---- Hosting & Interviews */
+.series-card { display: flex; flex-direction: column; gap: 14px; margin-top: 1.2em; padding: 18px 20px; border-radius: 14px; background: var(--color-aqua-deep); color: var(--color-cream); transition: background 160ms; break-inside: avoid; }
+.series-card:hover { background: var(--color-ink); }
+.series-name { font: 560 1.6em/1 var(--font-display); }
+.series-cta { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: var(--color-lemon); font-size: 15px; font-weight: 500; line-height: 1.3; }
+.episodes { margin-top: 10px; }
+.episodes li { break-inside: avoid; }
+.episodes a { display: grid; grid-template-columns: 24px 1fr auto; align-items: center; gap: 10px; min-height: 46px; padding: 6px; border-bottom: 1px solid color-mix(in srgb, var(--color-ink) 14%, transparent); }
+.episodes a:hover { background: color-mix(in srgb, var(--color-lemon) 28%, transparent); }
+.episode-no { font: 12px var(--font-mono); color: var(--color-aqua-deep); }
+.episode-title { font-size: 14.5px; font-weight: 500; line-height: 1.3; }
+.episode-title small { margin-left: 7px; font-size: 13px; font-weight: 400; color: color-mix(in srgb, var(--color-ink) 68%, transparent); }
+.episode-go { display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 500; color: var(--color-aqua-deep); }
+
+@media (max-width: 760px) {
+  .note-mark { width: 3.9em; height: 3.9em; }
+  .note-title { font-size: 2.1em; }
+  .note-hello { font-size: 2.4em; }
+}
+@media (max-height: 480px) { .note-back { top: 2px; } [data-shape] .note-title { font-size: 1.9em; } }
+@media (prefers-reduced-motion: reduce) { .note-window { animation: none; } .project-cover, .note-cta { transition: none; } .project-cover:hover, .note-cta:hover { transform: none; } }

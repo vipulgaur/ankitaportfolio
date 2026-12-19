@@ -1,0 +1,72 @@
+/* A sheet that takes the shape its words need and never scrolls (PagedSheet.tsx).
+   --accent is its spine and shadow, --type its body size. */
+.paged { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0 8px 8px 0; touch-action: pinch-zoom; }
+.paged-sheet { --pad: 48px; --head: 50px; --foot: 44px; --gap: 88px; position: relative; flex-shrink: 0; box-sizing: border-box; padding: var(--head) var(--pad) var(--foot); border-left: 8px solid var(--accent, var(--color-aqua-deep)); border-radius: 4px 18px 18px 4px; background: #fffdf5; color: var(--color-ink); box-shadow: 4px 5px 0 var(--color-cream), 6px 7px 0 var(--accent, var(--color-aqua-deep)), 0 26px 60px color-mix(in srgb, var(--color-ink) 22%, transparent); }
+.paged-sheet[data-back] { --head: 56px; }
+[data-kind='text'][data-shape='landscape'] { --pad: 44px; }
+.paged-sheet > .book-close { right: -8px; }
+
+/* the window onto the writing; its margins leave room for focus rings and shadows */
+.paged-view { position: relative; margin: -8px -14px -26px; padding: 8px 14px 26px; overflow: hidden; overflow: clip; }
+.paged-box { container: sheet / inline-size; }
+[data-kind='sheet'] .paged-box { container-type: size; }
+.paged-flow { height: 100%; column-count: 1; column-gap: var(--gap); column-fill: auto; orphans: 2; widows: 2; }
+[data-kind='text'][data-shape='landscape'] .paged-flow { column-count: 2; }
+
+/* the dip where two pages meet */
+.paged-paper { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; }
+[data-spine] > .paged-paper { background: linear-gradient(90deg, transparent 43%, rgba(29, 27, 23, .03) 47%, rgba(29, 27, 23, .15) calc(50% - 4px), rgba(29, 27, 23, .03) calc(53% - 4px), transparent 57%); }
+
+/* drawings live in the margins, where no words go */
+.paged-doodle { position: absolute; width: 30px; height: 30px; }
+.paged-doodle:nth-child(1) { right: 54px; top: 15px; transform: rotate(10deg); }
+.paged-doodle:nth-child(2) { left: 20px; bottom: 10px; transform: rotate(-12deg); }
+.paged-doodle:nth-child(3) { right: 22px; bottom: 11px; transform: rotate(9deg); }
+.paged-doodle:nth-child(4) { display: none; left: calc(50% + 42px); top: 15px; transform: rotate(-7deg); }
+.paged-doodle:nth-child(5) { display: none; right: calc(50% + 50px); bottom: 11px; transform: rotate(-5deg); }
+[data-shape='landscape'] .paged-doodle { display: block; }
+.paged-sheet:not(.paged-copy) > .paged-paper > .paged-doodle { animation: paged-pop 420ms cubic-bezier(.2, 1.5, .4, 1) backwards; }
+.paged-doodle:nth-child(1) { animation-delay: 260ms !important; }
+.paged-doodle:nth-child(2) { animation-delay: 340ms !important; }
+.paged-doodle:nth-child(3) { animation-delay: 420ms !important; }
+.paged-doodle:nth-child(4) { animation-delay: 500ms !important; }
+.paged-doodle:nth-child(5) { animation-delay: 580ms !important; }
+@keyframes paged-pop { from { opacity: 0; scale: .3; } }
+/* stuck on with the same tape as the pictures in the About book */
+.paged-tape { position: absolute; z-index: 6; left: 50%; top: -13px; width: 104px; height: 26px; margin-left: -52px; background: color-mix(in srgb, var(--color-lemon) 82%, transparent); box-shadow: 0 2px 5px color-mix(in srgb, var(--color-ink) 10%, transparent); transform: rotate(-3deg); pointer-events: none; }
+[data-shape='landscape'] > .paged-tape { left: 25%; }
+
+/* a page on its way over: still copies of the sheet, above the real one */
+.paged-turning { position: absolute; z-index: 5; inset: 0 0 0 -8px; perspective: 3200px; }
+.paged-window { position: relative; width: 100%; height: 100%; overflow: hidden; }
+.paged-turning > .paged-window { position: absolute; inset: 0; }
+.paged-turning > .paged-window-left { right: 50%; width: auto; }
+.paged-turning > .paged-window-right { left: 50%; width: auto; }
+.paged-sheet.paged-copy { position: absolute; top: 0; box-shadow: none; }
+.paged-blank { width: 100%; height: 100%; background: #fffdf5; }
+.paged-turning[data-flat] .paper-turn { left: 0; width: 100%; }
+
+.paged-footer { height: 44px; margin-top: 16px; }
+.paged-footer button[aria-disabled='true'] { cursor: default; opacity: .35; }
+.paged-footer .book-hint { display: flex; align-items: baseline; gap: 14px; }
+.paged-footer [role='status'] { font: 500 13px var(--font-sans); font-variant-numeric: tabular-nums; }
+.paged-hint-touch { display: none; }
+@media (pointer: coarse) { .paged-hint-mouse { display: none; } .paged-hint-touch { display: inline; } }
+
+@media (max-width: 760px) {
+  .paged-sheet[data-kind] { --pad: 20px; --gap: 48px; }
+  .paged-sheet > .book-close { right: -4px; }
+  .paged-doodle { width: 26px; height: 26px; }
+  .paged-doodle:nth-child(1) { right: 52px; }
+  .paged-doodle:nth-child(2) { left: 14px; }
+  .paged-doodle:nth-child(3) { right: 16px; }
+}
+/* a phone on its side: the height goes to the words */
+@media (max-height: 480px) {
+  .book-frame:has(> .paged) { top: 28px; bottom: 8px; }
+  .paged-sheet[data-kind] { --head: 26px; --foot: 36px; --pad: 32px; --gap: 72px; }
+  .paged-sheet[data-kind][data-back] { --head: 48px; }
+  .paged-doodle { width: 22px; height: 22px; }
+  .paged-footer { margin-top: 14px; }
+}
+@media (prefers-reduced-motion: reduce) { .paged-sheet .paged-doodle { animation: none !important; } }

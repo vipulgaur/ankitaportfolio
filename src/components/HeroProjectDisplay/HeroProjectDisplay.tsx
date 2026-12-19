@@ -43,11 +43,14 @@ export function HeroProjectDisplay({
   scrollLength = 300,
   config,
   id,
+  paused = false,
   children,
 }: {
   projects: HeroProject[]
   /** Section id, for in-page links. */
   id?: string
+  /** Hold the last picture instead of drawing on, while something covers the ring. */
+  paused?: boolean
   /** Extra overlay on the sticky stage (a heading, a hint). */
   children?: ReactNode
   /** Extra scroll distance (in vh) the hero stays pinned for. */
@@ -124,7 +127,7 @@ export function HeroProjectDisplay({
     >
       <div className="sticky top-0 h-svh w-full overflow-hidden" style={{ background: ROOM }}>
         <Canvas
-          frameloop={inView || warming ? 'always' : 'never'}
+          frameloop={(inView && !paused) || warming ? 'always' : 'never'}
           dpr={dpr}
           gl={{ antialias: false, powerPreference: 'high-performance', stencil: false }}
           camera={{ near: 0.1, far: 100 }}

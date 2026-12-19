@@ -1,33 +1,41 @@
-// The projects on the ring. Every name and category comes from Ankita's brief
-// (the same items the desktop apps list); nothing here is invented. Covers are
-// collages made from her mood board photos (public/media/work, built by the
-// cover script described in docs/hero-prompt.md); swap in real project art by
-// changing `cover`. Without a cover, `covers.ts` draws a typographic stand-in.
+// Featured highlights: the nine projects on the ring. The ones with a deck take
+// their name, line and cover colour from content/projects, so they look the same
+// here and in the project index; every card opens a note first.
+import { projectById, type NoteId } from '../../content/projects'
+
 /** Extra scroll (svh) the ring stays pinned for. */
 export const SCROLL_LENGTH = 320
 
 export type WorkProject = {
   title: string
-  /** Category line, shown in mono under the title. */
+  /** Category line, shown in mono under the title and on the cover. */
   subtitle: string
-  /** Small label on the generated cover. */
-  kicker: string
+  /** Cover colour and the text colour that reads on it. */
+  cover: { background: string; ink: string }
   /** Aqua or lemon: the room's light re-tints to it when the card is featured. */
   accent: string
-  /** Desktop app that holds this project; clicking the card opens it. */
-  app: string
-  /** Real cover art, portrait about 4:5. Leave out to use the generated cover. */
-  cover?: string
+  /** The note its card opens. */
+  note: NoteId
+}
+
+const AQUA = '#3cc4bf'
+const LEMON = '#f5c518'
+const CREAM = '#fbf7ea'
+const INK = '#1d1b17'
+
+const strategy = (id: string, accent: string): WorkProject => {
+  const p = projectById(id)!
+  return { title: p.name, subtitle: p.category, cover: { background: p.accent, ink: p.ink }, accent, note: p.id }
 }
 
 export const WORK: WorkProject[] = [
-  { title: 'ReUpyog', subtitle: 'Brand building · from zero', kicker: 'Brand strategy', accent: '#3cc4bf', app: 'brand-strategy', cover: '/media/work/reupyog.webp' },
-  { title: 'Doodlage', subtitle: 'Independent campaign idea', kicker: 'Campaign idea', accent: '#f5c518', app: 'brand-strategy', cover: '/media/work/doodlage.webp' },
-  { title: 'Uppercase', subtitle: 'Independent campaign idea', kicker: 'Campaign idea', accent: '#3cc4bf', app: 'brand-strategy', cover: '/media/work/uppercase.webp' },
-  { title: 'Air India', subtitle: 'Independent campaign idea', kicker: 'Campaign idea', accent: '#f5c518', app: 'brand-strategy', cover: '/media/work/air-india.webp' },
-  { title: 'Rendvo', subtitle: 'Social media case study', kicker: 'Social & content', accent: '#3cc4bf', app: 'social', cover: '/media/work/rendvo.webp' },
-  { title: 'That Hit Different', subtitle: 'Podcast', kicker: 'Podcasts & audio', accent: '#f5c518', app: 'podcasts', cover: '/media/work/that-hit-different.webp' },
-  { title: 'A Circular Revolution', subtitle: 'Podcast · executed end to end and hosted', kicker: 'Podcasts & audio', accent: '#3cc4bf', app: 'podcasts', cover: '/media/work/a-circular-revolution.webp' },
-  { title: 'Shopping Therapist', subtitle: 'Creator series · sustainable fashion', kicker: 'Creator world', accent: '#f5c518', app: 'creator', cover: '/media/work/shopping-therapist.webp' },
-  { title: 'Clean Beauty Shelf', subtitle: 'Creator series · clean beauty', kicker: 'Creator world', accent: '#3cc4bf', app: 'creator', cover: '/media/work/clean-beauty-shelf.webp' },
+  strategy('reupyog', AQUA),
+  strategy('doodlage', LEMON),
+  strategy('uppercase', AQUA),
+  strategy('air-india', LEMON),
+  strategy('rendvo', AQUA),
+  { title: 'That Hit Different', subtitle: 'Podcast', cover: { background: '#f7e34b', ink: INK }, accent: LEMON, note: 'hosting' },
+  { title: 'A Circular Revolution', subtitle: 'Podcast · executed end to end and hosted', cover: { background: '#0d6b68', ink: CREAM }, accent: AQUA, note: 'hosting' },
+  { title: 'Shopping Therapist', subtitle: 'Creator series · sustainable fashion', cover: { background: '#ef8064', ink: INK }, accent: LEMON, note: 'creator-portfolio' },
+  { title: 'Clean Beauty Shelf', subtitle: 'Creator series · clean beauty', cover: { background: '#c9ebe6', ink: INK }, accent: AQUA, note: 'creator-portfolio' },
 ]
