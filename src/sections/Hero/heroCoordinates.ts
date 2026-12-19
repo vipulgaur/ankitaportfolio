@@ -164,11 +164,17 @@ export function mixQuad(a: ScreenQuad, b: ScreenQuad, k: number): ScreenQuad {
  * phone layout) the whole frame shows, like object-fit: contain.
  */
 const CROP_MAX = 1.2
-export function fitStage(containerW: number, containerH: number, fill = false) {
+/** Portrait phones/iPads: zoom in this far and centre on Ankita + her name, cropping the room's edges. */
+const PORTRAIT_ZOOM = 1.32
+const PORTRAIT_FOCUS_X = 890
+export function fitStage(containerW: number, containerH: number, fill = false, portrait = false) {
   const contain = Math.min(containerW / STAGE_W, containerH / STAGE_H)
   const cover = Math.max(containerW / STAGE_W, containerH / STAGE_H)
-  const scale = fill ? Math.min(cover, contain * CROP_MAX) : contain
+  const scale = portrait ? Math.min(cover, contain * PORTRAIT_ZOOM) : fill ? Math.min(cover, contain * CROP_MAX) : contain
   const width = STAGE_W * scale
   const height = STAGE_H * scale
-  return { scale, width, height, left: (containerW - width) / 2, top: (containerH - height) / 2 }
+  const left = portrait
+    ? Math.min(0, Math.max(containerW - width, containerW / 2 - PORTRAIT_FOCUS_X * scale))
+    : (containerW - width) / 2
+  return { scale, width, height, left, top: (containerH - height) / 2 }
 }

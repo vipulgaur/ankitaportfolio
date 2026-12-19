@@ -35,7 +35,7 @@ export const PROFILE = {
 
 const needs = (title: string, note?: string): AppItem => ({ title, note, needsInput: true })
 
-export const DESKTOP_APPS: DesktopApp[] = [
+const ORIGINAL_APPS: DesktopApp[] = [
   {
     id: 'about',
     file: 'about_me',
@@ -240,7 +240,25 @@ export const DESKTOP_APPS: DesktopApp[] = [
   },
 ]
 
-export const appById = (id: string) => DESKTOP_APPS.find((a) => a.id === id)
+// Preserve supplied folder material while presenting the owner's new taxonomy.
+const original = (id: string) => ORIGINAL_APPS.find((app) => app.id === id)!
+const renamed = (id: string, title: string, number: number): DesktopApp => ({
+  ...original(id), title, file: title, kicker: `${String(number).padStart(2, '0')} · ${title}`,
+})
+export const DESKTOP_APPS: DesktopApp[] = [
+  { ...renamed('about', 'About Ankita', 1), sections: [] },
+  renamed('brand-strategy', 'Brand Thinking', 2),
+  renamed('social', 'Social Media Strategy & Management', 3),
+  renamed('campaigns', 'Communication & Creative Strategy', 4),
+  renamed('interviews', 'Hosting & Interviews', 5),
+  renamed('creator', 'Creator Portfolio', 6),
+  renamed('podcasts', 'Podcast Production', 7),
+  renamed('contact', 'Hire me', 8),
+  { id: 'online', file: 'Find me online', title: 'Find me online', kicker: '09 · Find me online', icon: 'phone', tint: 'aqua', sections: [] },
+  { ...renamed('playground', 'TMI *wink*', 10), sections: [...original('playground').sections, ...original('random-things').sections, ...original('brain').sections] },
+]
+
+export const appById = (id: string) => DESKTOP_APPS.find((a) => a.id === ({ timeline: 'about', 'random-things': 'playground', brain: 'playground' }[id] ?? id))
 
 /** The four role pills in the hero are entry points into the matching folder. */
 export const ROLE_TO_APP: Record<string, string> = {

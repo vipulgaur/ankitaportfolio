@@ -15,6 +15,20 @@
 [data-dive='deep'] [data-dive-deep] * {
   visibility: hidden !important;
 }
+/* Once the real desktop is in place, the hero under it is not drawn (the desktop
+   shrinks back as the project ring rises, and must show the room behind it). */
+[data-at-desktop] [data-hero],
+[data-at-desktop] [data-hero] * {
+  visibility: hidden !important;
+}
+/* the play button and timeline step aside while the laptop becomes the desktop */
+[data-landing]:not([data-at-desktop]) [data-steps-aside] {
+  opacity: 0;
+  pointer-events: none;
+}
+[data-landing]:not([data-at-desktop]) [data-steps-aside] * {
+  pointer-events: none;
+}
 /* a filter makes an element an offscreen surface at its zoomed size */
 [data-dive] [data-screen] {
   filter: none !important;
@@ -41,6 +55,8 @@
 }
 
 html {
+  /* locking the desktop hides the scrollbar: keep its room so nothing shifts */
+  scrollbar-gutter: stable;
   background: var(--color-cream);
   color: var(--color-ink);
   font-family: var(--font-sans);

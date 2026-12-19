@@ -32,7 +32,7 @@ export function FilmButton() {
   }, [])
 
   return (
-    <div className={`fixed right-[4vw] z-[70] flex flex-col items-end transition-[top] duration-300 ${inMenuBar ? 'top-[4px]' : 'top-[2.4svh]'}`}>
+    <div data-steps-aside className={`fixed right-[4vw] z-[70] flex flex-col items-end transition-[top,opacity] duration-300 ${inMenuBar ? 'top-[4px]' : 'top-[2.4svh]'}`}>
       <PlayFilmButton compact={inMenuBar} />
     </div>
   )

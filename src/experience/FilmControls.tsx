@@ -135,7 +135,7 @@ export function FilmTimeline() {
   }
 
   return (
-    <div data-film-controls className="group pointer-events-none fixed inset-x-0 bottom-0 z-[65]">
+    <div data-film-controls data-steps-aside className="group pointer-events-none fixed inset-x-0 bottom-0 z-[65] transition-opacity duration-300">
       {/* chapter labels: shown on hover, and while the film plays */}
       <ol
         aria-label="Chapters"
@@ -149,6 +149,9 @@ export function FilmTimeline() {
               type="button"
               onClick={() => {
                 stopFilm()
+                // Work and Bag go straight there instead of locking into the desktop
+                const passes = m.label === 'Work' || m.label === 'Bag'
+                window.dispatchEvent(new CustomEvent<number | null>('desktop:pass', { detail: passes ? m.y : null }))
                 smoothScrollTo(m.y, 2.2)
               }}
               aria-current={i === active ? 'step' : undefined}

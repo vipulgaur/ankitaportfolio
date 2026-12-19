@@ -26,8 +26,8 @@ import { useDeviceCapabilities } from '../../hooks/useDeviceCapabilities'
 import { useVideoTimeline } from '../../hooks/useVideoTimeline'
 import { quadToMatrix3d } from '../../lib/perspectiveMapping'
 import { smoothScrollTo } from '../../lib/useSmoothScroll'
-import { DesktopPreview, PREVIEW_H, PREVIEW_W } from '../Desktop/DesktopPreview'
-import { PROFILE, ROLE_TO_APP, openDesktopApp } from '../Desktop/desktopApps'
+import { DesktopPreview } from '../Desktop/DesktopPreview'
+import { PROFILE } from '../Desktop/desktopApps'
 import { HERO_CUES, VIDEO } from './heroCues'
 import {
   BOOK_PATH,
@@ -41,6 +41,7 @@ import {
   quadCenter,
   screenQuadAt,
   TRIPOD_PATH,
+  type Point,
   type ScreenQuad,
 } from './heroCoordinates'
 import { FLOWERS, DOT_LAUNCH } from './flowers'
@@ -56,14 +57,24 @@ const SCATTER_END = 0.42
 
 const HeroScene3D = lazy(() => import('./HeroScene3D'))
 
-/** The screen straightened into its bounding rectangle (used when diving in). */
+/** Scroll-timeline time at which the laptop screen has become the whole window. */
+const LANDED = 0.96
+
+/** The screen's bounding rectangle (what the dive aims at). */
 const SCREEN_BOX = (() => {
   const xs = [FINAL_SCREEN.topLeft.x, FINAL_SCREEN.topRight.x, FINAL_SCREEN.bottomRight.x, FINAL_SCREEN.bottomLeft.x]
   const ys = [FINAL_SCREEN.topLeft.y, FINAL_SCREEN.topRight.y, FINAL_SCREEN.bottomRight.y, FINAL_SCREEN.bottomLeft.y]
   const [l, r, t, b] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)]
-  const quad: ScreenQuad = { topLeft: { x: l, y: t }, topRight: { x: r, y: t }, bottomRight: { x: r, y: b }, bottomLeft: { x: l, y: b } }
-  return { quad, w: r - l, h: b - t, center: quadCenter(quad) }
+  return { w: r - l, h: b - t, center: quadCenter(rectQuad(l, t, r, b)) }
 })()
+
+function rectQuad(l: number, t: number, r: number, b: number): ScreenQuad {
+  return { topLeft: { x: l, y: t }, topRight: { x: r, y: t }, bottomRight: { x: r, y: b }, bottomLeft: { x: l, y: b } }
+}
+
+/** Height over width of a quad. */
+const quadRatio = (q: ScreenQuad) =>
+  (q.bottomLeft.y + q.bottomRight.y - q.topLeft.y - q.topRight.y) / (q.topRight.x + q.bottomRight.x - q.topLeft.x - q.bottomLeft.x)
 
 /** Must match the `wide` variant in index.css. */
 const WIDE_QUERY = '(min-width: 768px) and (min-aspect-ratio: 6/5)'
@@ -78,7 +89,8 @@ function useStageFit(frameRef: React.RefObject<HTMLDivElement | null>) {
     if (!el) return
     const measure = () => {
       const narrow = !window.matchMedia(WIDE_QUERY).matches
-      const f = fitStage(el.clientWidth, el.clientHeight, !narrow)
+      const portrait = narrow && window.matchMedia('(max-aspect-ratio: 1/1)').matches
+      const f = fitStage(el.clientWidth, el.clientHeight, !narrow, portrait)
       setFit({
         ...f,
         frameX: el.offsetLeft,
@@ -136,7 +148,7 @@ function StageLayer({
       className="pointer-events-none absolute inset-0"
     >
       {/* the area the 16:9 stage is fitted into */}
-      <div ref={frameRef} className="absolute inset-x-0 top-[15svh] aspect-video max-h-[50svh] wide:inset-0 wide:aspect-auto wide:max-h-none">
+      <div ref={frameRef} className="absolute inset-x-0 top-[12svh] aspect-video max-h-[50svh] portrait:aspect-auto portrait:h-[min(50svh,calc(100vw*0.82))] wide:inset-0 wide:aspect-auto wide:max-h-none">
         {fit && (
           <div className="absolute" style={{ left: fit.left, top: fit.top, width: fit.width, height: fit.height }}>
             <div
@@ -163,9 +175,11 @@ export function Hero() {
   const videoRef = useRef<HTMLVideoElement>(null)
   const fgRef = useRef<ForegroundHandle>(null)
   const frostRef = useRef<FrostHandle>(null)
-  const screenRef = useRef<HTMLButtonElement>(null)
+  const screenRef = useRef<HTMLDivElement>(null)
   const tlRef = useRef<gsap.core.Timeline | null>(null)
   const unwarpRef = useRef(0)
+  /** The laptop screen covers the whole window. */
+  const coveredRef = useRef(false)
   const pointerRef = useRef<{ x: number; y: number } | null>(null)
   const [fontsReady, setFontsReady] = useState(false)
   const [built, setBuilt] = useState(false)
@@ -194,11 +208,45 @@ export function Hero() {
   }, [fitKey])
 
   // ---- the live laptop screen follows the tracked screen corners ----------
+  // and, in the dive, opens out until its corners are exactly the window's. It
+  // sits outside the zoomed stage, placed in window px: blending from where the
+  // glass is on screen right now to the window never leaves a gap inside the
+  // glass, and once landed it has no transform left, so it is drawn exactly like
+  // the real desktop that takes its place.
   const updateScreen = useCallback((t: number) => {
     const el = screenRef.current
-    if (!el) return
-    const tracked = screenQuadAt(Math.max(t, HERO_CUES.desktopReveal))
-    el.style.transform = quadToMatrix3d(PREVIEW_W, PREVIEW_H, mixQuad(tracked, SCREEN_BOX.quad, unwarpRef.current))
+    const f = fitRef.current
+    const zoom = stageRef.current?.closest<HTMLElement>('[data-zoom]')
+    if (!el || !f || !zoom) return
+    const k = unwarpRef.current
+    const m = new DOMMatrixReadOnly(zoom.style.transform)
+    const place = (p: Point): Point => ({
+      x: m.e + m.a * (f.frameX + f.left + p.x * f.scale),
+      y: m.f + m.a * (f.frameY + f.top + p.y * f.scale),
+    })
+    const onGlass = ({ topLeft, topRight, bottomRight, bottomLeft }: ScreenQuad): ScreenQuad => ({
+      topLeft: place(topLeft),
+      topRight: place(topRight),
+      bottomRight: place(bottomRight),
+      bottomLeft: place(bottomLeft),
+    })
+    const [w, h] = [f.vw, window.innerHeight]
+    const view = rectQuad(0, 0, w, h)
+    const landed = k > 0.9999
+    const quad = landed ? view : mixQuad(onGlass(screenQuadAt(Math.max(t, HERO_CUES.desktopReveal))), view, k)
+    coveredRef.current =
+      k > 0 &&
+      Math.max(quad.topLeft.x, quad.bottomLeft.x) <= 0.5 &&
+      Math.min(quad.topRight.x, quad.bottomRight.x) >= w - 0.5 &&
+      Math.max(quad.topLeft.y, quad.topRight.y) <= 0.5 &&
+      Math.min(quad.bottomLeft.y, quad.bottomRight.y) >= h - 0.5
+    // laid out as wide as the window; only the height follows the shape of the
+    // screen, so nothing is stretched and the headline and folders stay put
+    const boxH = landed ? h : w * quadRatio(k > 0 ? mixQuad(onGlass(FINAL_SCREEN), view, k) : FINAL_SCREEN)
+    el.style.width = `${w}px`
+    el.style.height = `${boxH}px`
+    el.style.borderRadius = landed ? '' : `${((1 - k) * w) / 128}px`
+    el.style.transform = landed ? 'none' : quadToMatrix3d(w, boxH, quad)
   }, [])
 
   const onFrame = useCallback(
@@ -215,11 +263,16 @@ export function Hero() {
     timelineRef: tlRef,
     onFrame,
     enabled: built,
-    startFinished: caps.reducedMotion || exp.heroStartFinished,
+    startFinished: caps.reducedMotion || caps.slowNetwork || exp.heroStartFinished,
   })
 
   // her film plays silently
   useEffect(() => bindMedia(videoRef.current), [])
+
+  // a new window size changes the screen's layout, not only its place
+  useLayoutEffect(() => {
+    if (fit) updateScreen(timeRef.current)
+  }, [fit, updateScreen, timeRef])
 
   // tell the story controller when her film has played out
   const { setPhase: setExperiencePhase } = exp
@@ -227,6 +280,7 @@ export function Hero() {
     if (phase === 'ready') setExperiencePhase('hero-ready')
   }, [phase, setExperiencePhase])
   const phaseRef = useRef(phase)
+  const leftTopRef = useRef(false)
   useLayoutEffect(() => {
     phaseRef.current = phase
   })
@@ -323,8 +377,8 @@ export function Hero() {
         .to(dot, { y: 0, duration: 0.42, ease: 'bounce.out' }, DOT_LAUNCH + 0.82)
 
       // ACT IV: who she is
-      tl.from(q('[data-id-item]'), { opacity: 0, y: 22, duration: 0.6, stagger: 0.12 }, HERO_CUES.identityReveal)
-        .from(q('[data-id-pill]'), { opacity: 0, y: 12, scale: 0.8, duration: 0.4, stagger: 0.1, ease: 'back.out(2)' }, HERO_CUES.identityReveal + 0.35)
+      tl.from(q('[data-id-item]'), { opacity: 0, y: 22, duration: 0.6, stagger: 0.12 }, HERO_CUES.nameSettled)
+        .from(q('[data-laptop-note]'), { opacity: 0, y: 12, duration: 0.45 }, HERO_CUES.laptopFound - 0.55)
         .to(q('[data-note]'), { opacity: 0, duration: 0.4 }, HERO_CUES.laptopFound - 0.1)
         .to(q('[data-draw="note"]'), { opacity: 0, duration: 0.4 }, HERO_CUES.laptopFound - 0.1)
 
@@ -432,19 +486,19 @@ export function Hero() {
         const Y = f.frameY + f.top + SCREEN_BOX.center.y * s
         const fill = Math.max(f.vw / (SCREEN_BOX.w * s), f.vh / (SCREEN_BOX.h * s)) * 1.04
         // portrait phones would need ~12x to fill the tall screen with the wide
-        // laptop screen; repainting at that scale can flash blank, so stop at 7x
-        // and let the wallpaper veil (which comes in earlier there) finish the move
+        // laptop screen; repainting at that scale can flash blank, so stop at 7x:
+        // the live screen opens out to the window by itself
         const Z = f.narrow ? Math.min(fill, 7) : fill
         return { X, Y, Z, vw: f.vw, vh: f.vh }
       }
       // How far into the laptop, in timeline time: 'far' once the name, flower and
       // doodle layers have faded to nothing (hiding them then can't be seen),
-      // 'deep' once the screen covers everything else. On phones the zoom stops
-      // short, so 'deep' waits for the veil to be opaque.
+      // 'deep' once the live screen covers everything else.
       const el = root.current!
+      const html = document.documentElement
       const setDive = (t: number) => {
-        const deep = fitRef.current?.narrow ? 0.955 : 0.92
-        const dive = t >= deep ? 'deep' : t >= SCATTER_END + 0.02 ? 'far' : t > 0.04 ? 'on' : ''
+        html.toggleAttribute('data-landing', t > 0.72)
+        const dive = coveredRef.current ? 'deep' : t >= SCATTER_END + 0.02 ? 'far' : t > 0.04 ? 'on' : ''
         if ((el.dataset.dive ?? '') === dive) return
         if (dive) el.dataset.dive = dive
         else delete el.dataset.dive
@@ -455,17 +509,32 @@ export function Hero() {
         scrollTrigger: {
           trigger: root.current,
           start: 'top top',
-          end: 'bottom bottom',
+          // where the sticky stage lets go, and where the real desktop begins
+          end: () => `+=${el.offsetHeight - fitRef.current!.vh}`,
           scrub: 0.9,
           invalidateOnRefresh: true,
           onUpdate: (self) => {
             // scrolling during the story skips straight to the finished hero
             if (self.progress > 0.01 && phaseRef.current !== 'ready') skip()
             setDiving(self.progress > 0.34)
+            // scrolled away and came back to the very top: play the intro again
+            if (self.progress > 0.08) leftTopRef.current = true
+            // (desktop mode pins the body, which reads as scroll 0: that isn't the top)
+            else if (self.progress < 0.002 && self.direction < 0 && leftTopRef.current && phaseRef.current === 'ready' && document.body.style.position !== 'fixed') {
+              leftTopRef.current = false
+              requestAnimationFrame(() => replay())
+            }
           },
         },
         // the scrubbed time, not the scroll position, which runs up to 0.9 s ahead
-        onUpdate: () => setDive(tl.time()),
+        onUpdate: () => {
+          unwarpRef.current = unwarp.k
+          updateScreen(timeRef.current)
+          setDive(tl.time())
+          // only while the page itself is past the dive: on the way back up the first
+          // scrubbed frame has still landed and would pull the visitor in again
+          if (tl.time() >= LANDED + 0.01 && tl.scrollTrigger?.progress === 1) window.dispatchEvent(new Event('desktop:enter'))
+        },
       })
       tl.to(q('[data-scroll-fade]'), { opacity: 0, duration: 0.14 }, 0)
         // the particles are drawn at screen resolution: fade them before the zoom blows them up
@@ -514,27 +583,42 @@ export function Hero() {
           },
           scale: () => zoomTo().Z,
           transformOrigin: '0 0',
-          duration: 0.72,
+          duration: LANDED - 0.18,
           ease: 'power2.inOut',
         },
         0.18,
       )
-        .to(
-          unwarp,
-          {
-            k: 1,
-            duration: 0.42,
-            ease: 'power1.inOut',
-            onUpdate: () => {
-              unwarpRef.current = unwarp.k
-              updateScreen(timeRef.current)
-            },
-          },
-          0.48,
-        )
-        .to(q('[data-veil]'), { opacity: 1, duration: fitRef.current?.narrow ? 0.16 : 0.1 }, fitRef.current?.narrow ? 0.8 : 0.9)
+        // the screen straightens and opens out to the window over the same stretch
+        .to(unwarp, { k: 1, duration: LANDED - 0.46, ease: 'power2.inOut' }, 0.46)
+        .to({}, { duration: 1 - LANDED }, LANDED)
+
+      // Desktop mode pins the page, which reads as scroll 0: hold the dive where it
+      // is meanwhile, and be fully landed again the moment the page is let go.
+      let heldAt: Fit | null = null
+      const onMode = (e: Event) => {
+        if (!(e as CustomEvent<boolean>).detail) return
+        heldAt = fitRef.current
+        tl.scrollTrigger?.disable(false)
+      }
+      const onUnlocked = () => {
+        const st = tl.scrollTrigger
+        if (!st) return
+        // no refresh here: it would rewind the dive for a frame. Only a window
+        // resized meanwhile needs measuring again.
+        st.enable(false, false)
+        if (heldAt && heldAt !== fitRef.current) ScrollTrigger.refresh()
+        st.update()
+        st.getTween()?.progress(1)
+        if (tl.progress() < st.progress) tl.progress(st.progress)
+      }
+      window.addEventListener('desktop:mode', onMode)
+      window.addEventListener('desktop:unlocked', onUnlocked)
       return () => {
+        window.removeEventListener('desktop:mode', onMode)
+        window.removeEventListener('desktop:unlocked', onUnlocked)
         delete el.dataset.dive
+        html.removeAttribute('data-landing')
+        unwarpRef.current = 0
       }
     },
     { scope: root, dependencies: [animated, fontsReady, !!fit], revertOnUpdate: true },
@@ -557,11 +641,6 @@ export function Hero() {
     if (!ready) skip()
     goToWorld()
   }
-  const openRole = (role: string) => {
-    if (!ready) skip()
-    openDesktopApp(ROLE_TO_APP[role])
-    goToWorld()
-  }
   const playIntro = () => {
     setStaticMode(false)
     window.scrollTo({ top: 0 })
@@ -580,6 +659,7 @@ export function Hero() {
   return (
     <section
       ref={root}
+      data-hero
       aria-label="Introduction"
       className={`relative ${animated ? 'h-[300svh]' : 'h-svh'} min-h-[640px]`}
       style={{ background: narrow ? STAGE_BACKDROP_STACKED : STAGE_BACKDROP }}
@@ -629,7 +709,7 @@ export function Hero() {
             </div>
           </div>
         </StageLayer>
-        {/* the laptop: its glow and the live screen the dive lands in */}
+        {/* the laptop: its glow, then the live screen the dive lands in */}
         <StageLayer fit={fit}>
           <div className="absolute inset-0" style={layerStyle}>
             <div
@@ -647,20 +727,13 @@ export function Hero() {
                 background: 'radial-gradient(closest-side, rgba(190,248,242,0.5), rgba(143,240,232,0.16) 55%, transparent)',
               }}
             />
-            <button
-              ref={screenRef}
-              data-screen
-              type="button"
-              onClick={explore}
-              tabIndex={ready ? 0 : -1}
-              aria-label="Open Ankita Desktop, her portfolio, on the laptop"
-              className={`absolute left-0 top-0 origin-top-left cursor-pointer overflow-hidden rounded-[10px] text-left outline-none transition-[filter] duration-300 hover:brightness-105 focus-visible:ring-[6px] focus-visible:ring-lemon ${ready ? 'pointer-events-auto' : 'pointer-events-none'}`}
-              style={{ width: PREVIEW_W, height: PREVIEW_H, transform: quadToMatrix3d(PREVIEW_W, PREVIEW_H, FINAL_SCREEN) }}
-            >
-              <DesktopPreview />
-            </button>
           </div>
         </StageLayer>
+        <div className="pointer-events-none absolute inset-0" style={layerStyle}>
+          <div ref={screenRef} data-screen aria-hidden className="absolute left-0 top-0 origin-top-left overflow-hidden text-left">
+            <DesktopPreview />
+          </div>
+        </div>
 
         {/* who she is: real, selectable HTML in the frame's quiet corner */}
         <div data-scroll-fade className="absolute z-20" style={{ ...identityStyle, ...overlayStyle }}>
@@ -668,29 +741,19 @@ export function Hero() {
           <h1 className="sr-only">{PROFILE.name}</h1>
           <p
             data-id-item
-            className="max-w-[30rem] font-display text-[clamp(1.25rem,1.75vw,2.1rem)] font-medium leading-[1.05] tracking-[-0.015em] text-ink"
+            className={`${narrow ? 'max-w-[34rem] text-[clamp(1.35rem,4.2vw,2.2rem)]' : 'max-w-[30rem] text-[clamp(1.25rem,1.75vw,2.1rem)]'} font-display font-medium leading-[1.05] tracking-[-0.015em] text-ink`}
           >
-            An internet home for everything going on in my head.
+            I MAKE IDEAS HAPPEN. AND STORIES MATTER.
           </p>
-          <div className="mt-3 flex flex-wrap items-center gap-2">
-            <ul className="flex flex-wrap gap-1.5" aria-label="What I do">
-              {PROFILE.roles.map((r) => (
-                <li key={r} data-id-pill>
-                  <button
-                    type="button"
-                    onClick={() => openRole(r)}
-                    className="rounded-full bg-lemon px-3 py-1 text-[12px] font-medium text-ink transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-aqua-deep"
-                  >
-                    {r}
-                  </button>
-                </li>
-              ))}
-            </ul>
+          <p data-laptop-note className={`${narrow ? 'mt-3 text-[clamp(1.2rem,4vw,1.65rem)]' : 'mt-3 text-[clamp(1.1rem,1.5vw,1.65rem)]'} font-hand leading-tight text-aqua-deep`}>
+            WAIT, let me find my laptop &amp; show you
+          </p>
+          <div className={`flex flex-wrap items-center ${narrow ? 'mt-4 gap-3' : 'mt-3 gap-2'}`}>
             <button
               data-id-cta
               type="button"
               onClick={explore}
-              className="rounded-full bg-ink px-4 py-1.5 text-[13px] font-medium text-cream shadow-[0_10px_24px_rgba(13,107,104,0.3)] transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aqua-deep"
+              className={`rounded-full bg-ink font-medium ${narrow ? 'px-5 py-2.5 text-[15px]' : 'px-4 py-1.5 text-[13px]'} text-cream shadow-[0_10px_24px_rgba(13,107,104,0.3)] transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aqua-deep`}
             >
               Explore my world →
             </button>
@@ -720,13 +783,6 @@ export function Hero() {
             </button>
           )}
         </div>
-
-        {/* the dive ends on the desktop's wallpaper, where the next section begins */}
-        <div
-          data-veil
-          aria-hidden
-          className="pointer-events-none absolute inset-0 z-40 bg-[linear-gradient(135deg,#fbf7ea_0%,#eaf3ea_45%,#bfe8e3_100%)] opacity-0"
-        />
       </div>
     </section>
   )

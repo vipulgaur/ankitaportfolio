@@ -65,7 +65,14 @@ function usePointerParallax(root: React.RefObject<HTMLDivElement | null>, enable
       })
     }
     window.addEventListener('pointermove', onMove, { passive: true })
-    return () => window.removeEventListener('pointermove', onMove)
+    return () => {
+      window.removeEventListener('pointermove', onMove)
+      // back to rest, where it matches the laptop screen's copy
+      layers.forEach((l) => {
+        l.x(0)
+        l.y(0)
+      })
+    }
   }, [root, enabled])
 }
 
@@ -79,7 +86,7 @@ export function DesktopWallpaper({ parallax = false }: { parallax?: boolean }) {
       <div data-depth="30" className="absolute -bottom-[30%] -left-[10%] aspect-square w-[55%] rounded-full bg-[radial-gradient(closest-side,rgba(60,196,191,0.35),transparent)]" />
       <svg data-depth="18" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" className="absolute -inset-[3%] h-[106%] w-[106%] opacity-60" fill="none">
         <path d="M120 820c60-40 120-40 180 0s120 40 180 0" stroke="#0d6b68" strokeWidth="3" strokeLinecap="round" />
-        <path d="M1380 180l9 22 22 9-22 9-9 22-9-22-22-9 22-9Z" fill="#f7e34b" />
+        <path d="M1450 600l9 22 22 9-22 9-9 22-9-22-22-9 22-9Z" fill="#f7e34b" />
         <path d="M1250 860a40 40 0 1 0 80 0 40 40 0 1 0-80 0" stroke="#3cc4bf" strokeWidth="3" strokeDasharray="6 10" />
       </svg>
     </div>
@@ -108,7 +115,7 @@ export function DesktopMenuBar({ compact = false, children }: { compact?: boolea
         </span>
         {children}
       </div>
-      <span className={`tabular-nums text-ink/70 ${compact ? '' : 'mr-[calc(4vw+56px)]'}`}>
+      <span className={`tabular-nums text-ink/70 ${compact ? '' : 'mr-[170px] max-sm:hidden'}`}>
         {now.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' })}{' '}
         {now.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}
       </span>
