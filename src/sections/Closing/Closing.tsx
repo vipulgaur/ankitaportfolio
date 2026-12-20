@@ -93,7 +93,10 @@ export function Closing() {
           </>
         ))}
       </div>
-      <p className="closing-bar">Copyright © {YEAR} {PROFILE.name}. All rights reserved.</p>
+      <div className="closing-bar">
+        <p>Copyright © {YEAR} {PROFILE.name}. All rights reserved.</p>
+        <p>Built with <span role="img" aria-label="love">❤️</span> by <a href="https://www.instagram.com/beingdheet" target="_blank" rel="noreferrer">@beingdheet</a></p>
+      </div>
     </footer>
   )
 }

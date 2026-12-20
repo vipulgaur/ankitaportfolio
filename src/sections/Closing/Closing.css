@@ -42,8 +42,13 @@
 .closing-talk:hover { background: var(--color-aqua-deep); color: var(--color-cream); }
 .closing :is(button, a):focus-visible { outline: 3px solid var(--color-aqua-deep); outline-offset: -3px; border-radius: 10px; }
 .closing .closing-talk:focus-visible { border-radius: 999px; }
-/* the film's timeline runs along the very bottom */
-.closing-bar { padding: 18px 4vw 22px; background: var(--color-ink); color: var(--color-cream); font-size: 14px; text-align: center; }
+/* the copyright on the left, who built it on the right; one under the other where they
+   don't both fit. The film's timeline runs along the very bottom */
+.closing-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 32px; padding: 18px 4vw 22px; background: var(--color-ink); color: var(--color-cream); font-size: 14px; text-align: left; }
+/* padded so it is easy to tap, without making the bar any taller */
+.closing-bar a { display: inline-block; margin: -10px -6px; padding: 10px 6px; color: var(--color-lemon); text-decoration: underline; text-underline-offset: 3px; }
+.closing-bar a:hover { color: var(--color-cream); }
+.closing .closing-bar a:focus-visible { outline-color: var(--color-lemon); }
 
 @media (min-width: 900px) {
   .closing-groups { display: grid; grid-template-columns: minmax(170px, 1fr) minmax(0, 2.6fr) minmax(220px, 1.25fr); gap: clamp(32px, 4vw, 72px); }

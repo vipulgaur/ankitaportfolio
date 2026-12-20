@@ -188,7 +188,12 @@ describe('shortcuts at the end of the page', () => {
     const end = screen.getByRole('contentinfo')
     expect(end.querySelector('.closing-mark')).toHaveTextContent('Ankita Pahwa')
     expect(end.querySelector('.closing-mark [data-logo]')).not.toBeNull()
-    expect(end).toHaveTextContent(/Copyright © \d{4} Ankita Pahwa\. All rights reserved\./)
+    const [copyright, credit] = end.querySelectorAll('.closing-bar > p')
+    expect(copyright).toHaveTextContent(/^Copyright © \d{4} Ankita Pahwa\. All rights reserved\.$/)
+    expect(credit).toHaveTextContent('Built with ❤️ by @beingdheet')
+    const maker = screen.getByRole('link', { name: '@beingdheet' })
+    expect(maker).toHaveAttribute('href', 'https://www.instagram.com/beingdheet')
+    expect(maker).toHaveAttribute('target', '_blank')
   })
   it('leads to every section, and opens every folder right there', async () => {
     const plain = window.matchMedia
