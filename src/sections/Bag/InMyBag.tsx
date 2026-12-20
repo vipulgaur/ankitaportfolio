@@ -159,10 +159,26 @@ export function InMyBag() {
     const id = window.setTimeout(openFlat, PATIENCE)
     return () => window.clearTimeout(id)
   }, [asked, webgl, stage, openFlat])
-  const onOpen = () => {
+  const onOpen = useCallback(() => {
     setAsked(true)
     bagCommands.send('open')
-  }
+  }, [])
+  // the Playground's tote brought the visitor here: one look at the sticker, and it opens by itself
+  const [wanted, setWanted] = useState(false)
+  useEffect(() => {
+    const want = () => setWanted(true)
+    window.addEventListener('bag:wanted', want)
+    return () => window.removeEventListener('bag:wanted', want)
+  }, [])
+  useEffect(() => {
+    if (!wanted || !inView || stage === 'hidden') return
+    const id = window.setTimeout(() => {
+      setWanted(false)
+      if (stage === 'idle' && !asked) onOpen()
+      else if (stage === 'packed') bagCommands.send('unpack')
+    }, 900)
+    return () => window.clearTimeout(id)
+  }, [wanted, inView, stage, asked, onOpen])
   const settled = stage === 'settled'
   const item = focused ? bagItem(focused) : null
 

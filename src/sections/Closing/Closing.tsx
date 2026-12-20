@@ -5,6 +5,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { ChevronDown } from 'lucide-react'
 import { CHANNELS, EMAIL, NUMBERS_TITLE, PHOTOS_TITLE } from '../../content/site'
 import { BreakableAddress } from '../../components/BreakableAddress'
+import { Logo } from '../../components/Logo'
 import { Doodle } from '../../components/doodles/Doodle'
 import { goToSection } from '../../lib/goTo'
 import { DESKTOP_APPS, PROFILE, openDesktopApp } from '../Desktop/desktopApps'
@@ -57,7 +58,11 @@ export function Closing() {
       <svg className="closing-wave" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden><path d="M0 120V78C190 8 420 -8 700 34S1210 112 1440 40V120Z" /></svg>
       <div className="closing-head">
         <h2 id="shortcuts-title" className="sr-only">Shortcuts</h2>
-        <p className="closing-mark">ankita<span>.</span><Doodle name="heart" /><Doodle name="star" /></p>
+        <div className="closing-mark">
+          <span className="closing-logo"><Logo label="" /></span>
+          <p>{PROFILE.name}</p>
+          <Doodle name="heart" /><Doodle name="star" />
+        </div>
         <p className="closing-roles">Brand &amp; Content Strategist | Creative Producer | Storyteller</p>
       </div>
       <div className="closing-groups">

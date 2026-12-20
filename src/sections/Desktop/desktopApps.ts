@@ -12,7 +12,7 @@ export const DESKTOP_APPS: DesktopApp[] = [
   { id: 'social', title: 'Social Media Strategy & Management', icon: 'phone', tint: 'lemon' },
   { id: 'strategy', title: 'Communication & Creative Strategy', icon: 'star', tint: 'aqua' },
   { id: 'hosting', title: 'Hosting & Interviews', icon: 'chat', tint: 'cream' },
-  { id: 'creator', title: 'Creator Portfolio', icon: 'heart', tint: 'aqua' },
+  { id: 'creator', title: 'UGC, With Strategy', icon: 'heart', tint: 'aqua' },
   { id: 'podcasts', title: 'Podcast Production', icon: 'mic', tint: 'ink' },
   { id: 'resume', title: 'My Resume', icon: 'page', tint: 'cream' },
   { id: 'online', title: 'Find me online', icon: 'globe', tint: 'aqua' },

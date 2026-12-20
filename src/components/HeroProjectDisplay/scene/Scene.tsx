@@ -10,7 +10,7 @@ import { easing } from 'maath'
 import * as THREE from 'three'
 import type { HeroProject } from '../types'
 import { heroStore } from '../store'
-import { Ring, ringRadius, type RingConfig } from './Ring'
+import { FEATURED, STEP_OUT, Ring, ringRadius, type RingConfig } from './Ring'
 import { Room, SKY_HORIZON } from './Room'
 import { Floaters } from './Floaters'
 
@@ -31,10 +31,14 @@ export function Scene({
   const camera = useThree((s) => s.camera) as THREE.PerspectiveCamera
   const aspect = useThree((s) => s.size.width / s.size.height)
 
-  // Portrait screens: step back and widen the lens so the arc still reads.
+  // Portrait screens: a wider lens, as near as the featured card fits.
+  // It may take three quarters of the width, and half of the height.
   const portrait = aspect < 1
-  const camZ = radius * config.cameraDistance * (portrait ? 1.55 : 1)
   const fov = config.fov * (portrait ? 1.3 : 1)
+  const tall = 2 * Math.tan((fov * Math.PI) / 360)
+  const camZ = portrait
+    ? Math.max((config.cardSize[0] * FEATURED) / (0.74 * tall * aspect), (config.cardSize[1] * FEATURED) / (0.5 * tall)) + STEP_OUT
+    : radius * config.cameraDistance
   const camY = portrait ? 1.9 : 1.55
   const look = useMemo(() => new THREE.Vector3(0, -0.35, -radius * 0.3), [radius])
 

@@ -53,6 +53,9 @@ export function useBagField<K extends keyof BagState>(key: K): BagState[K] {
   return useSyncExternalStore(bag.subscribe, read, read)
 }
 
+/** From elsewhere on the page (the Playground): the bag unpacks itself once it is in sight. */
+export const askForBag = () => window.dispatchEvent(new Event('bag:wanted'))
+
 /** Requests the DOM makes of the scene (the scene owns the animation). A visitor who
  *  jumps straight to the bag can ask before the scene has loaded: the request waits. */
 export type BagCommand = 'open' | 'pack' | 'unpack'

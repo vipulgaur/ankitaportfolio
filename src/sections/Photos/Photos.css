@@ -1,13 +1,18 @@
-/* ---- Behind the Frames: loose prints on an aqua table, sliding past. Everything is in
-   units of one print (--s), so the length of the section needs no measuring: 100svh
-   to stand in, and --pace px of page for every px the row travels. */
-.frames { --s: min(56svh, 31vw, 640px); --pad: 6vw; --pace: .6; --row: calc(var(--span) * var(--s) + 2 * var(--pad)); position: relative; height: calc(100svh + max(0px, var(--row) - 100vw) * var(--pace)); background: #8fd8d3; color: var(--color-ink); outline: none; }
+/* ---- Behind the Frames: loose prints on an aqua table, one screen high. Everything in
+   the row is in units of one print (--s). */
+.frames { --s: min(56svh, 31vw, 640px); --pad: 6vw; --row: calc(var(--span) * var(--s) + 2 * var(--pad)); position: relative; height: 100svh; background: #8fd8d3; color: var(--color-ink); outline: none; }
 @media (max-aspect-ratio: 1/1) { .frames { --s: min(46svh, 72vw); } }
 /* clip, not hidden: a print given the focus must not scroll the stage by itself */
-.frames-stage { position: sticky; top: 0; height: 100svh; overflow: clip; touch-action: pan-y pinch-zoom; cursor: grab; user-select: none; -webkit-user-select: none; }
+.frames-stage { position: relative; height: 100%; overflow: clip; touch-action: pan-y pinch-zoom; cursor: grab; user-select: none; -webkit-user-select: none; }
 .frames-stage[data-dragging], .frames-stage[data-dragging] * { cursor: grabbing; }
 .frames-head { position: absolute; z-index: 40; inset: clamp(28px, 8svh, 84px) 4vw auto; display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; pointer-events: none; }
-.frames-head > p { flex-shrink: 0; font: clamp(1.3rem, 1.7vw, 1.7rem)/1 var(--font-hand); color: var(--color-aqua-deep); }
+.frames-arrows { flex-shrink: 0; display: flex; align-items: center; gap: 10px; }
+.frames-arrows p { margin-right: 8px; font: clamp(1.3rem, 1.7vw, 1.7rem)/1 var(--font-hand); color: var(--color-aqua-deep); }
+.frames-arrows button { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: var(--color-cream); color: var(--color-aqua-deep); box-shadow: 0 8px 20px -10px rgba(13, 60, 58, .5); cursor: pointer; pointer-events: auto; transition: background-color 180ms, color 180ms, opacity 180ms; }
+.frames-arrows button:hover:enabled { background: var(--color-aqua-deep); color: var(--color-cream); }
+.frames-arrows button:disabled { opacity: .45; cursor: default; }
+.frames-arrows button:focus-visible { outline: 3px solid var(--color-aqua-deep); outline-offset: 3px; }
+@media (max-width: 599px) { .frames-arrows p { display: none; } .frames-arrows button { width: 46px; height: 46px; } }
 .frames-track { position: absolute; left: 0; top: clamp(110px, 25svh, 260px); bottom: 5svh; width: var(--row); will-change: transform; }
 .frames-track li { --w: calc(var(--k) * var(--s)); position: absolute; left: calc(var(--pad) + var(--c) * var(--s) - var(--w) / 2); top: calc(var(--drop) * (100% - var(--w))); width: var(--w); rotate: var(--tilt); z-index: var(--z, 0); transition: rotate 320ms cubic-bezier(.2, 1.2, .4, 1), translate 620ms cubic-bezier(.2, .9, .3, 1), opacity 420ms; }
 .frames-track button { display: block; width: 100%; aspect-ratio: 1; transform-origin: 50% -10%; cursor: inherit; outline: none; }
@@ -32,7 +37,7 @@
 @media (prefers-reduced-motion: reduce) {
   .frames { height: auto; padding: clamp(64px, 11vh, 120px) 4vw; }
   .frames-stage, .frames-head, .frames-track { position: static; height: auto; width: auto; overflow: visible; cursor: default; }
-  .frames-head > p, .frames-track .frames-doodle { display: none; }
+  .frames-arrows, .frames-track .frames-doodle { display: none; }
   .frames-track { display: flex; flex-wrap: wrap; justify-content: center; gap: 18px 0; margin-top: 32px; }
   .frames-track li { --w: min(44vw, 270px); position: relative; left: auto; top: auto; margin: 0 -6px; transition: none; }
   .frames-track button { cursor: zoom-in; }

@@ -20,6 +20,8 @@ type Props = {
   /** It has started to go back. */
   onLeave?: () => void
   onClosed: () => void
+  /** Whoever opened it takes the focus back, once this has really let go of it. */
+  takeFocus: () => void
 }
 
 function Inside({ entry, spot, onClosed, leaving, leave }: Props & { leaving: JarBox | true | null; leave: () => void }) {
@@ -59,8 +61,10 @@ export function JarOverlay(props: Props) {
             const all = e.currentTarget as HTMLElement
             ;(all.querySelector<HTMLElement>('.jar-button:enabled') ?? all).focus({ preventScroll: true })
           }}
-          // whoever opened it takes the focus back
-          onCloseAutoFocus={(e) => e.preventDefault()}
+          onCloseAutoFocus={(e) => {
+            e.preventDefault()
+            props.takeFocus()
+          }}
         >
           <Dialog.Title className="sr-only">Do not open</Dialog.Title>
           <Inside {...props} leaving={leaving} leave={leave} />

@@ -46,7 +46,7 @@ export const PROJECTS: Project[] = [
 /** Everything the shared reader can open. */
 export const DECK_INFO: Record<DeckId, { title: string; accent: string; ink: string }> = {
   ...(Object.fromEntries(PROJECTS.map((p) => [p.id, { title: p.name, accent: p.accent, ink: p.ink }])) as Record<DeckId, { title: string; accent: string; ink: string }>),
-  'creator-portfolio': { title: 'Creator Portfolio', accent: '#3cc4bf', ink: INK },
+  'creator-portfolio': { title: 'UGC, With Strategy', accent: '#3cc4bf', ink: INK },
   // her second ReUpyog deck: the brand case study, not the pitch in the index
   'brand-thinking': { title: 'ReUpyog x Ankita', accent: '#312c80', ink: CREAM },
   'social-media': { title: 'Social Media Strategy & Management', accent: '#f7e34b', ink: '#0d6b68' },

@@ -17,7 +17,7 @@ type DesktopHomeProps = {
 const MENU = [
   ['Work', 'strategy'],
   ['About', 'about'],
-  ['Playground', 'lore'],
+  ['Playground', 'playground'],
   ['Let’s talk', 'contact'],
 ] as const
 
@@ -36,9 +36,9 @@ export function DesktopHome({ open = () => {}, onExplore, preview = false }: Des
       </DesktopMenuBar>
       <div className="desk-body">
         <div className="desk-intro">
-          <h2 id={preview ? undefined : 'world-title'}>She lives, breathe &amp; build stories.</h2>
-          <p className="desk-roles">Brand &amp; Content Strategist | Creative Producer | Storyteller</p>
-          <p className="desk-line">I'm Ankita Pahwa, a strategist, creator, producer and storyteller building brands, shaping narratives and turning ideas into things people connect with.</p>
+          {/* a line can only end after a divider, never inside a role */}
+          <h2 id={preview ? undefined : 'world-title'}><span>Brand &amp; Content Strategist |</span> <span>Creative Producer |</span> <span>Storyteller</span></h2>
+          <p className="desk-line">I'm Ankita Pahwa. I work at the intersection of strategy, creativity and culture — building brands, developing content and bringing ideas to life across platforms and formats.</p>
         </div>
         <ul aria-label="Folders" className="desk-folders">
           {DESKTOP_APPS.map((app) => (

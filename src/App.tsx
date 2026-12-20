@@ -14,13 +14,14 @@ import { IdeaWall } from './sections/Ideas/IdeaWall'
 import { InMyBag } from './sections/Bag/InMyBag'
 import { WorkWithAnkita } from './sections/Contact/WorkWithAnkita'
 import { Closing } from './sections/Closing/Closing'
+import { Logo } from './components/Logo'
 import { ProjectLayer } from './sections/Projects/ProjectLayer'
 
 /** Site navigation: a section of the page, or a folder opened right where you are. */
 const NAV: { label: string; app: string }[] = [
   { label: 'Work', app: 'work' },
   { label: 'About', app: 'about' },
-  { label: 'Playground', app: 'lore' },
+  { label: 'Playground', app: 'playground' },
 ]
 
 function go(app: string) {
@@ -38,13 +39,15 @@ function SiteHeader() {
     <header className="pointer-events-none absolute inset-x-0 top-0 z-50 flex items-center justify-between px-[4vw] pt-[2.4svh]">
       <a
         href="#top"
-        className="pointer-events-auto font-display text-[22px] font-semibold tracking-[-0.02em] text-ink"
+        aria-label="Ankita Pahwa, back to the top"
+        className="pointer-events-auto rounded-full bg-cream/90 px-4 py-1.5 shadow-[0_6px_20px_rgba(29,27,23,0.08)] hover:bg-cream focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aqua-deep"
         onClick={(e) => {
           e.preventDefault()
           smoothScrollTo(0)
         }}
       >
-        ankita<span className="text-aqua-deep">.</span>
+        {/* on the same paper as the menu: her teal would be lost on the aqua wall */}
+        <Logo label="" className="block h-7 w-auto" />
       </a>
       {/* room on the right for the play button */}
       <nav aria-label="Main" className="pointer-events-auto mr-[52px]">

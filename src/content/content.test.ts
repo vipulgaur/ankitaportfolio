@@ -21,7 +21,7 @@ const PAGES: Record<DeckId, number> = { reupyog: 22, doodlage: 21, uppercase: 12
 describe('desktop', () => {
   it('has the written folder list, in order, without the four page sections', () => {
     expect(DESKTOP_APPS.map((a) => a.title)).toEqual([
-      'About Ankita', 'Brand Thinking', 'Social Media Strategy & Management', 'Communication & Creative Strategy', 'Hosting & Interviews', 'Creator Portfolio',
+      'About Ankita', 'Brand Thinking', 'Social Media Strategy & Management', 'Communication & Creative Strategy', 'Hosting & Interviews', 'UGC, With Strategy',
       'Podcast Production', 'My Resume', 'Find me online', 'Camera roll', 'The Ankita Lore',
     ])
     for (const left of ['Website Brief', 'By the Numbers', 'The Idea Wall', 'Work with Ankita']) expect(DESKTOP_APPS.map((a) => a.title)).not.toContain(left)
@@ -49,8 +49,13 @@ describe('projects', () => {
     expect(list('/media/work')).toEqual(WORK.map((w) => w.image.replace('/media/work/', '')).sort())
     for (const w of WORK) {
       expect(served(w.image), w.image).toBe(true)
-      expect(noteOf(w.note)).toBeTruthy()
+      if (w.note) expect(noteOf(w.note)).toBeTruthy()
     }
+    // the two podcasts lead straight to their show, and to the right one
+    expect(WORK.filter((w) => w.href).map((w) => [w.title, w.href])).toEqual([
+      ['That Hit Different', 'https://open.spotify.com/show/1Iyndq8YlsMCb36Cuwldb4?si=oZmPBpv-T9qpOeWM0UpdBw&utm_source=copy-link'],
+      ['A Circular Revolution', 'https://open.spotify.com/show/3g7HNIYigYOhiPGVf4x5cz?si=t0fGBRIuSviSqiKzg05rDA&utm_source=copy-link'],
+    ])
     // ReUpyog on the ring is the brand case study, with a deck of its own
     expect(WORK[0]).toMatchObject({ title: 'ReUpyog', note: 'brand-thinking' })
   })

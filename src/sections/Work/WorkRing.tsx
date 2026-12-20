@@ -1,6 +1,7 @@
 // Selected Work on the project ring (the Hero-Project-Display), as her thumbnails.
 // Loaded lazily after the hero story. Scrolling turns the ring; clicking a card
-// opens that project's note over it, so closing the note is back at the ring.
+// opens that project's note over it, so closing the note is back at the ring; the two
+// shows open on Spotify, in a tab of their own.
 import { useEffect, useRef } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
@@ -14,7 +15,7 @@ import { SCROLL_LENGTH, WORK } from './projects'
 
 gsap.registerPlugin(ScrollTrigger, SplitText, useGSAP)
 
-const PROJECTS: HeroProject[] = WORK.map(({ note, ...card }) => ({ ...card, onOpen: () => journey.openNote(note) }))
+const PROJECTS: HeroProject[] = WORK.map(({ note, ...card }) => ({ ...card, onOpen: note && (() => journey.openNote(note)) }))
 
 /** Heading and progress line over the ring. */
 function RingOverlay() {
@@ -60,7 +61,7 @@ function RingOverlay() {
           scroll to turn · tap a card to open it
         </p>
       </div>
-      <div className="absolute bottom-[8svh] right-[4vw] flex w-[min(320px,44vw)] flex-col items-end gap-2 max-md:bottom-[27svh] max-md:left-[30vw] max-md:right-[30vw] max-md:w-auto max-md:items-center font-mono text-[11px] tracking-[0.14em] text-ink/60">
+      <div className="absolute bottom-[8svh] right-[4vw] flex w-[min(320px,44vw)] flex-col items-end gap-2 max-md:bottom-[24svh] max-md:left-[30vw] max-md:right-[30vw] max-md:w-auto max-md:items-center font-mono text-[11px] tracking-[0.14em] text-ink/60">
         <p data-hint className="mb-1 text-right font-hand leading-tight max-md:hidden text-[clamp(1.1rem,1.5vw,1.4rem)] tracking-normal text-ink/60">
           scroll to turn · tap a card to open it
         </p>

@@ -3,7 +3,8 @@
 // A folder opens over wherever it was asked for (the desktop, the header, the
 // shortcuts at the end of the page) in the same frame as About Ankita, and closing it
 // leaves the visitor exactly there. The Ankita Lore has no sheet: its jar comes out of
-// the folder and opens as the one in the tote bag does (JarOverlay).
+// the folder and opens as the one in the tote bag does (JarOverlay). The menus' Playground
+// holds that jar and the tote bag together (sections/Playground).
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal, flushSync } from 'react-dom'
 import * as Dialog from '@radix-ui/react-dialog'
@@ -17,6 +18,7 @@ import { useLayer } from '../../lib/layers'
 import { usePageLock } from '../../lib/pageLock'
 import { layoutTop, setScrollNow, smoothScrollTo } from '../../lib/useSmoothScroll'
 import { JarOverlay } from '../Jar/JarOverlay'
+import { Playground } from '../Playground/Playground'
 import { journey } from '../Projects/journey'
 import { AboutBook } from './AboutBook'
 import { DesktopHome } from './DesktopHome'
@@ -47,6 +49,7 @@ export function AnkitaDesktop() {
   const section = useRef<HTMLElement>(null)
   const [folder, setFolder] = useState<string | null>(null)
   const [jar, setJar] = useState(false)
+  const [playing, setPlaying] = useState(false)
   /** What gets the focus back once a folder closes. */
   const opener = useRef<HTMLElement | null>(null)
   /** The visitor went from the desktop to a section further down, and can come
@@ -77,7 +80,10 @@ export function AnkitaDesktop() {
     }
   }, [])
 
-  const close = useCallback(() => setFolder(null), [])
+  const close = useCallback(() => {
+    setFolder(null)
+    setPlaying(false)
+  }, [])
 
   /** On to a section further down the page (the tote bag, the contact desk). */
   const leave = useCallback((id: string) => {
@@ -120,7 +126,7 @@ export function AnkitaDesktop() {
   const open = useCallback(
     (id: string) => {
       if (id === 'contact') return leave('contact')
-      if (!appById(id)) return
+      if (id !== 'playground' && !appById(id)) return
       stopFilm()
       // a folder that is one note opens straight onto it
       const note = NOTE_FOLDERS[id]
@@ -133,7 +139,8 @@ export function AnkitaDesktop() {
         return journey.openDeck('resume')
       }
       opener.current = document.activeElement as HTMLElement | null
-      if (id === 'lore') setJar(true)
+      if (id === 'playground') setPlaying(true)
+      else if (id === 'lore') setJar(true)
       else setFolder(id)
     },
     [leave],
@@ -155,11 +162,6 @@ export function AnkitaDesktop() {
     const back = opener.current
     if (back && document.contains(back)) back.focus({ preventScroll: true })
   }
-  const closeJar = () => {
-    setJar(false)
-    // once its dialog has let go of the focus
-    requestAnimationFrame(refocus)
-  }
   const explore = () => {
     const work = document.getElementById('work')
     if (work) smoothScrollTo(work, 2.2)
@@ -174,7 +176,8 @@ export function AnkitaDesktop() {
       <Dialog.Root open={!!app} onOpenChange={(on) => !on && close()}>
         <Dialog.Portal>{app && <FolderWindow app={app} close={close} onClosed={refocus} />}</Dialog.Portal>
       </Dialog.Root>
-      {jar && <JarOverlay entry="lore" spot={loreFolder} onClosed={closeJar} />}
+      {jar && <JarOverlay entry="lore" spot={loreFolder} onClosed={() => setJar(false)} takeFocus={refocus} />}
+      {playing && <Playground close={close} onClosed={refocus} />}
       {away && createPortal(
         <button type="button" className="desktop-return" onClick={comeBack}>
           <span aria-hidden>←</span> Back to my desktop

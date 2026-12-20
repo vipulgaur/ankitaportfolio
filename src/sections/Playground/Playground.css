@@ -1,0 +1,37 @@
+/* ---- two things to play with, standing side by side over the soft page */
+.playground { --u: min(26vw, 46svh, 400px); position: fixed; inset: 0; z-index: 1001; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(18px, 4svh, 44px); padding: 24px 4vw; overflow: hidden; color: var(--color-ink); outline: none; animation: book-arrive 340ms cubic-bezier(.2, .9, .3, 1); }
+.book-backdrop.playground-backdrop { background: color-mix(in srgb, #e4f4ef 78%, transparent); }
+.playground-title { font: 560 clamp(2.4rem, 5vw, 4.6rem)/1 var(--font-display); letter-spacing: -.015em; font-variation-settings: 'SOFT' 80, 'opsz' 144; }
+.book-close.playground-close { top: max(16px, 2.4svh); right: 4vw; }
+
+.playground-things { position: relative; display: flex; align-items: flex-end; gap: clamp(20px, 9vw, 150px); }
+.playground-thing { display: flex; flex-direction: column; align-items: center; gap: clamp(14px, 2.6svh, 26px); border-radius: 24px; cursor: pointer; outline: none; }
+.playground-stand { display: flex; align-items: flex-end; justify-content: center; width: var(--u); height: calc(var(--u) * 1.16); }
+.playground-tote { display: block; width: auto; height: 100%; filter: drop-shadow(0 20px 22px rgba(13, 60, 58, .28)); transform-origin: 56% 4%; animation: playground-swing 3.6s ease-in-out infinite alternate; }
+/* the jar stands a little lower than the bag's straps */
+.playground-jar { position: relative; display: block; width: 72%; aspect-ratio: 3 / 4; }
+.playground-tag { padding: .22em .7em .3em; border-radius: 999px; background: var(--color-lemon); font: 1.7rem/1 var(--font-hand); white-space: nowrap; transition: background-color 200ms, color 200ms; }
+.playground-thing:focus-visible { outline: 3px solid var(--color-aqua-deep); outline-offset: 10px; }
+.playground-thing:focus-visible .playground-tag { background: var(--color-ink); color: var(--color-lemon); }
+@media (hover: hover) {
+  .playground-thing:hover .playground-tag { background: var(--color-ink); color: var(--color-lemon); }
+  .playground-thing:hover .playground-tote { animation: playground-shake 520ms ease-in-out infinite alternate; }
+}
+.playground-hint { font: 1.5rem/1 var(--font-hand); color: var(--color-aqua-deep); }
+
+.playground-doodles .doodle { position: absolute; width: clamp(32px, 4vw, 56px); height: auto; }
+.playground-doodles .doodle:nth-child(1) { left: -7%; top: 6%; transform: rotate(-10deg); }
+.playground-doodles .doodle:nth-child(2) { left: 48%; top: -3%; transform: rotate(8deg); }
+.playground-doodles .doodle:nth-child(3) { right: -8%; top: 12%; transform: rotate(12deg); }
+.playground-doodles .doodle:nth-child(4) { left: 47%; bottom: 3%; transform: rotate(-6deg); }
+
+@keyframes playground-swing { from { transform: rotate(-1.6deg); } to { transform: rotate(1.6deg); } }
+@keyframes playground-shake { from { transform: rotate(-3.4deg) translateY(-2%); } to { transform: rotate(3.4deg) translateY(-2%); } }
+@media (max-aspect-ratio: 1/1) {
+  .playground { --u: min(42vw, 34svh); }
+  .playground-tag { font-size: 1.4rem; }
+  .playground-doodles .doodle:nth-child(1) { left: 0; top: -12%; }
+  .playground-doodles .doodle:nth-child(2) { top: -14%; }
+  .playground-doodles .doodle:nth-child(3) { right: 0; top: -9%; }
+}
+@media (prefers-reduced-motion: reduce) { .playground, .playground-thing .playground-tote { animation: none; } }

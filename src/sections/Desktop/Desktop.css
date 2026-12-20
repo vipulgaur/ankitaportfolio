@@ -12,9 +12,9 @@
 .desk-body { position: absolute; inset: 36px 0 0; display: flex; flex-direction: column; align-items: center; justify-content: space-evenly; padding: 4px 4cqw max(10px, 1.4cqh); }
 
 .desk-intro { text-align: center; }
-.desk-intro h2 { font: 560 min(3.1cqw, 6.2cqh)/1 var(--font-display); letter-spacing: -.01em; text-transform: uppercase; font-variation-settings: 'SOFT' 60, 'opsz' 144; }
-.desk-roles { margin-top: 1.5cqh; font-size: clamp(12px, min(1.02cqw, 2cqh), 19px); font-weight: 500; line-height: 1.35; color: var(--color-aqua-deep); }
-.desk-line { max-width: 74ch; margin: .45cqh auto 0; font-size: clamp(12px, min(.9cqw, 1.75cqh), 16px); line-height: 1.42; color: color-mix(in srgb, var(--color-ink) 76%, transparent); text-wrap: balance; }
+.desk-intro h2 { font: 560 min(3.3cqw, 6.2cqh)/1.06 var(--font-display); letter-spacing: -.01em; font-variation-settings: 'SOFT' 60, 'opsz' 144; }
+.desk-intro h2 span { white-space: nowrap; }
+.desk-line { max-width: 82ch; margin: 1.5cqh auto 0; font-size: clamp(13px, min(1.08cqw, 2.1cqh), 20px); line-height: 1.42; color: color-mix(in srgb, var(--color-ink) 76%, transparent); text-wrap: balance; }
 
 /* eleven folders: six over five, then 4-4-3 on a tablet and 3-3-3-2 on a phone */
 .desk-folders { --across: 6; --gap: 1.6cqw; --icon: min(12.8cqw, 22cqh, 260px); display: flex; flex-wrap: wrap; justify-content: center; gap: min(2.6cqh, 28px) var(--gap); max-width: calc(var(--across) * (var(--icon) + 1.2cqw) + (var(--across) - 1) * var(--gap) + 2px); }
@@ -32,13 +32,12 @@
 .desk-on:focus-visible { outline: 2px solid var(--color-aqua-deep); outline-offset: 2px; }
 
 @container desk (max-width: 999px) {
-  .desk-intro h2 { font-size: min(4.9cqw, 5.4cqh); }
+  .desk-intro h2 { font-size: min(3.7cqw, 5cqh); }
   .desk-folders { --across: 4; --gap: 2.2cqw; --icon: min(17cqw, 13cqh); gap: 1.8cqh var(--gap); max-width: 100%; }
 }
 @container desk (max-width: 599px) {
-  .desk-intro h2 { max-width: 13em; margin: 0 auto; font-size: min(7.4cqw, 4.4cqh); text-wrap: balance; }
-  .desk-roles { margin-top: 1cqh; font-size: min(3cqw, 13px); white-space: nowrap; }
-  .desk-line { font-size: 12.5px; }
+  .desk-intro h2 { max-width: 13em; margin: 0 auto; font-size: min(7cqw, 4cqh); }
+  .desk-line { margin-top: 1cqh; font-size: 12.5px; line-height: 1.36; }
   .desk-folders { --across: 3; --gap: 6px; --icon: min(22cqw, 10.4cqh); gap: 1cqh var(--gap); }
   .desk-folders button { gap: 2px; }
   .desk-folders span { padding: 1px 2px; font-size: 12px; line-height: 1.14; }

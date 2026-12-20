@@ -7,7 +7,7 @@ export type HeroProject = {
   image: string
   /** Hex accent. The whole scene (rims, floor ring, glow) eases to this color when featured. */
   accent: string
-  /** Optional link opened on click. */
+  /** Optional link, opened in a new tab on click. */
   href?: string
   /** Optional action on click (takes precedence over href). */
   onOpen?: () => void

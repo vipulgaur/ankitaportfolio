@@ -3,12 +3,20 @@
 .closing-wave { position: absolute; left: 0; bottom: calc(100% - 1px); display: block; width: 100%; height: clamp(44px, 8vw, 120px); fill: var(--paper); pointer-events: none; }
 
 .closing-head { padding: clamp(20px, 4vh, 44px) 4vw 0; text-align: center; }
-.closing-mark { position: relative; width: fit-content; margin: 0 auto; font: 600 clamp(3rem, 6vw, 5.4rem)/1 var(--font-display); letter-spacing: -.03em; font-variation-settings: 'SOFT' 80, 'opsz' 144; }
-.closing-mark span { color: var(--color-aqua-deep); }
+/* her logo on a paper seal, her name beside it; one over the other on a phone */
+.closing-mark { position: relative; display: flex; align-items: center; justify-content: center; gap: clamp(14px, 2vw, 28px); width: fit-content; margin: 0 auto; }
+.closing-mark p { font: 600 clamp(2.6rem, 6vw, 5.4rem)/1 var(--font-display); letter-spacing: -.03em; font-variation-settings: 'SOFT' 80, 'opsz' 144; white-space: nowrap; }
+.closing-logo { flex-shrink: 0; display: grid; place-items: center; width: clamp(84px, 8.4vw, 124px); aspect-ratio: 1; border-radius: 50%; background: var(--color-cream); box-shadow: 0 10px 26px -12px rgba(13, 79, 76, .4); }
+.closing-logo svg { width: 64%; height: auto; }
 .closing-roles { margin-top: 10px; font-size: 14px; font-weight: 500; line-height: 1.4; color: var(--color-aqua-deep); text-wrap: balance; }
 .closing-mark .doodle { position: absolute; width: 42px; height: 42px; }
-.closing-mark [data-doodle='heart'] { right: calc(100% + 16px); top: 38%; transform: rotate(-12deg); }
+.closing-mark [data-doodle='heart'] { right: calc(100% + 16px); top: 34%; transform: rotate(-12deg); }
 .closing-mark [data-doodle='star'] { left: calc(100% + 14px); top: 4%; transform: rotate(10deg); }
+@media (max-width: 599px) {
+  .closing-mark { flex-direction: column; }
+  .closing-mark [data-doodle='heart'] { right: calc(50% + 58px); top: 30px; }
+  .closing-mark [data-doodle='star'] { left: calc(50% + 56px); top: 6px; }
+}
 
 .closing-groups { padding: clamp(24px, 5vh, 52px) 4vw clamp(36px, 7vh, 72px); }
 .closing-group { border-top: 1.5px solid color-mix(in srgb, var(--color-aqua-deep) 28%, transparent); }

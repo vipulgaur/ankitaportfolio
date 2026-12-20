@@ -47,6 +47,7 @@ import {
 import { FLOWERS, DOT_LAUNCH } from './flowers'
 import { HeroDoodles } from './HeroDoodles'
 import { HeroFlowers } from './HeroFlowers'
+import { SpeechBubble, TypedLine, typist } from './HeroLines'
 import { HeroTypography, NAME_LETTER_COUNT, NAME_SOFT, NAME_WGHT, nameAxes } from './HeroTypography'
 import { STAGE_BACKDROP, STAGE_BACKDROP_STACKED, VideoBase, VideoForeground, type ForegroundHandle, type FrostHandle } from './VideoStage'
 
@@ -303,8 +304,9 @@ export function Hero() {
       const q = gsap.utils.selector(root)
       const tl = gsap.timeline({ paused: true, defaults: { ease: 'power3.out' } })
 
-      // ACT I: her one line, there from the first second, and questions around her head
-      tl.from(q('[data-id-item]'), { opacity: 0, y: 14, duration: 0.6 }, HERO_CUES.introNote)
+      // ACT I: her one line types itself out by the bag, and questions around her head
+      const line = typist(q('[data-typed]')[0])
+      tl.fromTo(line, { n: 0 }, { n: line.end, duration: line.end * 0.052, ease: 'none' }, HERO_CUES.introNote)
         .from(q('[data-draw="search"]'), { drawSVG: 0, duration: 0.45, stagger: 0.35, ease: 'power2.inOut' }, 1.2)
         .from(q('[data-pop="search"]'), { scale: 0, transformOrigin: '50% 50%', duration: 0.3, stagger: 0.22, ease: 'back.out(3)' }, 1.5)
         .to(q('[data-doodle-search]'), { opacity: 0, duration: 0.35 }, HERO_CUES.nameThrow - 0.15)
@@ -335,7 +337,7 @@ export function Hero() {
 
       // ACT III: sunflowers burst out of the tripod's flight
       tl.from(q('[data-draw="trail"]'), { drawSVG: 0, duration: 0.62, ease: 'none' }, 5.0)
-        .to(q('[data-draw="trail"]'), { opacity: 0, duration: 0.6 }, 6.2)
+        .to(q('[data-draw="trail"]'), { opacity: 0, duration: 0.4 }, 5.7)
         .from(q('[data-pop="stars"]'), { scale: 0, rotation: -90, transformOrigin: '50% 50%', duration: 0.45, stagger: 0.1, ease: 'back.out(3)' }, 5.35)
       FLOWERS.forEach((f) => {
         const o = pathAt(TRIPOD_PATH, f.launch)
@@ -374,8 +376,9 @@ export function Hero() {
         .to(dot, { y: -26, duration: 0.12, ease: 'power1.out' }, DOT_LAUNCH + 0.7)
         .to(dot, { y: 0, duration: 0.42, ease: 'bounce.out' }, DOT_LAUNCH + 0.82)
 
-      // ACT IV: she goes back in for the laptop
-      tl.from(q('[data-laptop-note]'), { opacity: 0, y: 12, duration: 0.45 }, HERO_CUES.laptopFound - 0.55)
+      // ACT IV: she goes back in for the laptop, and says so
+      tl.from(q('[data-laptop-note]'), { scale: 0, rotation: -10, duration: 0.5, ease: 'back.out(1.9)' }, HERO_CUES.laptopFound - 0.55)
+        .from(q('[data-laptop-note]'), { opacity: 0, duration: 0.12, ease: 'none' }, HERO_CUES.laptopFound - 0.55)
 
       // ACT V: light follows the laptop, the live screen fades over the baked one
       const glow = q('[data-laptop-glow]')[0]
@@ -426,6 +429,18 @@ export function Hero() {
       })
     },
     { scope: root, dependencies: [idle], revertOnUpdate: true },
+  )
+
+  // her two lines float where they are, for as long as they can be seen
+  const talking = animated && inView && !diving && phase !== 'loading'
+  useGSAP(
+    () => {
+      if (!talking) return
+      gsap.utils.toArray<HTMLElement>('[data-line-float]', root.current).forEach((el, i) => {
+        gsap.to(el, { y: i ? -8 : -10, rotation: i ? 1.2 : -0.6, duration: i ? 2.3 : 2.9, ease: 'sine.inOut', yoyo: true, repeat: -1 })
+      })
+    },
+    { scope: root, dependencies: [talking], revertOnUpdate: true },
   )
 
   // ---- cursor: flowers by depth, name counter-moves, petals shy away ------
@@ -627,9 +642,10 @@ export function Hero() {
   const stageBox = fit
     ? { left: fit.frameX + fit.left, top: fit.frameY + fit.top, width: fit.width, height: fit.height }
     : { left: 0, top: 0, width: 0, height: 0 }
-  const identityStyle: React.CSSProperties = narrow
-    ? { left: '6vw', right: '6vw', top: stageBox.top + stageBox.height + 18 }
-    : { left: stageBox.left + stageBox.width * 0.505, top: stageBox.top + stageBox.height * 0.752, width: stageBox.width * 0.37 }
+  /** A place in the picture, in window px. */
+  const inPicture = (x: number, y: number) => ({ left: stageBox.left + x * s, top: stageBox.top + y * s })
+  // beside her bag; under the picture, right below the bag, where the picture is small
+  const identityStyle: React.CSSProperties = narrow ? { left: '6vw', right: '6vw', top: stageBox.top + stageBox.height + 18 } : inPicture(810, 790)
 
   return (
     <section
@@ -710,19 +726,18 @@ export function Hero() {
           </div>
         </div>
 
-        {/* who she is: real, selectable HTML in the frame's quiet corner */}
+        {/* what she says, at her face, and who she is, by her bag */}
+        <div data-scroll-fade className="pointer-events-none absolute z-20" style={{ ...inPicture(592, 294), ...overlayStyle }}>
+          <div data-line-float>
+            <SpeechBubble fontSize={Math.max(50 * s, 15)} />
+          </div>
+        </div>
         <div data-scroll-fade className="absolute z-20" style={{ ...identityStyle, ...overlayStyle }}>
           {/* her name is the giant masthead over the video (decorative letters), so the heading is for screen readers */}
           <h1 className="sr-only">{PROFILE.name}</h1>
-          <p
-            data-id-item
-            className={`${narrow ? 'text-[clamp(1.05rem,3.2vw,1.5rem)]' : 'text-[clamp(1rem,1.25vw,1.5rem)]'} font-display font-medium leading-[1.15] tracking-[-0.01em] text-ink`}
-          >
-            I make ideas happen and stories matter.
-          </p>
-          <p data-laptop-note className={`${narrow ? 'mt-2 text-[clamp(1.2rem,4vw,1.65rem)]' : 'mt-2 text-[clamp(1.1rem,1.5vw,1.65rem)]'} font-hand leading-tight text-aqua-deep`}>
-            WAIT, let me find my laptop &amp; show you
-          </p>
+          <div data-line-float className="w-fit">
+            <TypedLine fontSize={narrow ? 'clamp(1.75rem, 7.6vw, 3rem)' : 46 * s} />
+          </div>
           <div className={`flex flex-wrap items-center ${narrow ? 'mt-4 gap-3' : 'mt-3 gap-2'}`}>
             <button
               data-id-cta

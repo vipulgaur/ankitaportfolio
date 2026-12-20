@@ -60,7 +60,8 @@ export function HeroProjectDisplay({
   const section = useRef<HTMLElement>(null)
   const ringConfig = useMemo(() => ({ ...DEFAULT_CONFIG, ...config }), [config])
   const [quality, setQuality] = useState<'high' | 'low'>('high')
-  // full retina: the thin rails break up into steps below it; weak GPUs drop to 1
+  // full retina: the words on the cards and the thin rails need it. A busy GPU first gives
+  // up the reflections, then some of the resolution, but never so much that they blur
   const [dpr, setDpr] = useState(() => Math.min(window.devicePixelRatio || 1, 2))
 
   // Render only while the section is on (or near) the screen.
@@ -135,8 +136,8 @@ export function HeroProjectDisplay({
         >
           <PerformanceMonitor
             onDecline={() => {
-              setDpr(1)
-              setQuality('low')
+              if (quality === 'high') setQuality('low')
+              else setDpr(Math.min(window.devicePixelRatio || 1, 1.5))
             }}
           />
           <Suspense fallback={null}>
@@ -154,7 +155,9 @@ export function HeroProjectDisplay({
                   {p.title}: {p.subtitle}
                 </button>
               ) : p.href ? (
-                <a href={p.href}>{p.title}</a>
+                <a href={p.href} target="_blank" rel="noreferrer">
+                  {p.title}: {p.subtitle} (opens in a new tab)
+                </a>
               ) : (
                 p.title
               )}

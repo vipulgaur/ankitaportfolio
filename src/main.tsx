@@ -4,6 +4,7 @@ import '@fontsource-variable/fraunces/full.css'
 import '@fontsource-variable/dm-sans'
 import '@fontsource/caveat/500.css'
 import './index.css'
+import { Logo } from './components/Logo'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 
@@ -24,12 +25,23 @@ function Splash() {
       aria-label="Loading"
       style={{ minHeight: '100svh', background: '#f6f1e4', display: 'grid', placeItems: 'center', color: '#1d1b17' }}
     >
-      <style>{`@keyframes ap-pulse{0%,100%{opacity:.35;transform:scale(.96)}50%{opacity:1;transform:scale(1)}}@keyframes ap-bar{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}`}</style>
-      <div style={{ textAlign: 'center' }}>
-        <div style={{ fontFamily: "'Fraunces Variable', serif", fontSize: 34, fontWeight: 600, animation: 'ap-pulse 1.6s ease-in-out infinite' }}>
-          ankita<span style={{ color: '#2a9d8f' }}>.</span>
-        </div>
-        <div style={{ margin: '14px auto 0', width: 120, height: 3, borderRadius: 3, background: 'rgba(29,27,23,.1)', overflow: 'hidden' }}>
+      {/* the letters are wiped in, the full stop lands, then it breathes while it waits */}
+      <style>{`
+        .splash-logo{display:block;width:clamp(128px,20vw,190px);height:auto;overflow:visible}
+        @keyframes ap-bar{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}
+        @media (prefers-reduced-motion:no-preference){
+          .splash-logo{animation:ap-breathe 2.4s 1.3s ease-in-out infinite}
+          .splash-logo .logo-a{animation:ap-wipe .6s cubic-bezier(.6,0,.2,1) both}
+          .splash-logo .logo-p{animation:ap-wipe .75s .22s cubic-bezier(.6,0,.2,1) both}
+          .splash-logo .logo-dot{transform-box:fill-box;transform-origin:50% 100%;animation:ap-dot .55s .8s cubic-bezier(.2,1.6,.4,1) both}
+        }
+        @keyframes ap-wipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 -1% 0 0)}}
+        @keyframes ap-dot{from{opacity:0;transform:translateY(-160px) scale(.6)}40%{opacity:1}}
+        @keyframes ap-breathe{50%{opacity:.6}}
+      `}</style>
+      <div>
+        <Logo className="splash-logo" />
+        <div style={{ margin: '26px auto 0', width: 120, height: 3, borderRadius: 3, background: 'rgba(29,27,23,.1)', overflow: 'hidden' }}>
           <div style={{ width: '40%', height: '100%', background: '#2a9d8f', animation: 'ap-bar 1.2s ease-in-out infinite' }} />
         </div>
       </div>

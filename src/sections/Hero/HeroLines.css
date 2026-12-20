@@ -1,0 +1,10 @@
+.typed-line { width: fit-content; font-family: var(--font-display); font-weight: 520; line-height: 1.12; letter-spacing: -.01em; color: var(--color-ink); text-shadow: 0 0 .5em rgba(251, 247, 234, .75), 0 0 .16em rgba(251, 247, 234, .6); }
+.typed-row { display: block; white-space: pre; }
+.typed-line [data-off] { visibility: hidden; }
+.typed-line [data-caret] { position: relative; }
+.typed-line [data-caret]::after { content: ''; position: absolute; left: calc(100% + .05em); bottom: .06em; width: .06em; height: .92em; background: var(--color-aqua-deep); animation: hero-caret 620ms steps(1) infinite; }
+@keyframes hero-caret { 50% { opacity: 0; } }
+
+.hero-bubble { position: relative; width: max-content; padding: .34em .6em .4em; border-radius: .62em; background: var(--color-cream); font-family: var(--font-hand); line-height: 1; color: var(--color-aqua-deep); box-shadow: 0 .34em .8em -.3em rgba(13, 60, 58, .45); transform-origin: -8% 78%; }
+.hero-bubble p > span { display: block; }
+.hero-bubble-tail { position: absolute; right: calc(100% - .26em); bottom: .34em; width: 1.2em; height: .88em; fill: var(--color-cream); }

@@ -1,6 +1,7 @@
 // Shared pieces of Ankita Desktop, used both full-size (AnkitaDesktop) and as
 // the tiny preview mapped onto the laptop screen inside the hero video.
 import { useEffect, useState } from 'react'
+import { Logo } from '../../components/Logo'
 import type { AppIcon, DesktopApp } from './desktopApps'
 
 const TINTS = {
@@ -77,10 +78,7 @@ export function DesktopMenuBar({ children }: { children?: React.ReactNode }) {
       className="relative z-10 flex h-9 items-center justify-between bg-cream/80 px-4 text-[13px] text-ink"
     >
       <div className="flex items-center gap-5">
-        <span className="flex items-center gap-2 font-display font-semibold">
-          <span className="inline-block size-[0.7em] rounded-full bg-lemon ring-2 ring-aqua-deep/60" />
-          ankita
-        </span>
+        <Logo className="h-[22px] w-auto" />
         {children}
       </div>
       {/* room on the right for the play button */}

@@ -34,6 +34,13 @@ describe('pop-ups and the blur behind them', () => {
       expect(height(files, `book-frame ${window}`)).toBeGreaterThan(behind)
     }
   })
+  it('keeps the Playground over its own blur, and the jar over the Playground', () => {
+    for (const files of [FILES, FILES.toReversed()]) {
+      const playground = height(files, 'playground')
+      expect(playground).toBeGreaterThan(height(files, 'book-backdrop folder-backdrop playground-backdrop'))
+      expect(height(files, 'jar-overlay')).toBeGreaterThan(playground)
+    }
+  })
   it('stacks a deck over a note, and a note over a folder', () => {
     for (const files of [FILES, FILES.toReversed()]) {
       expect(height(files, 'book-backdrop note-backdrop')).toBeGreaterThan(height(files, 'book-frame folder-window'))

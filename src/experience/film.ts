@@ -66,9 +66,8 @@ function shotList(projects: number): Shot[] {
   }
   // then down through the rest, panning the sections taller than the screen
   for (const c of m.below) {
-    shots.push({ to: c.top, dur: 2.8, ease: 'power2.inOut', hold: c.id === 'bag' ? 2.4 : 1.4 })
-    // (the photos slide past one after the other: they are given longer)
-    if (c.end - c.top > window.innerHeight * 0.12) shots.push({ to: c.end, dur: Math.min(c.id === 'photos' ? 14 : 6, 1.5 + (2.4 * (c.end - c.top)) / window.innerHeight), ease: 'sine.inOut', hold: 0.8 })
+    shots.push({ to: c.top, dur: 2.8, ease: 'power2.inOut', hold: c.id === 'bag' || c.id === 'photos' ? 2.4 : 1.4 })
+    if (c.end - c.top > window.innerHeight * 0.12) shots.push({ to: c.end, dur: Math.min(6, 1.5 + (2.4 * (c.end - c.top)) / window.innerHeight), ease: 'sine.inOut', hold: 0.8 })
   }
   return shots
 }

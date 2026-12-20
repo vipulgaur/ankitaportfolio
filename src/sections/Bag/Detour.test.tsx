@@ -7,7 +7,7 @@ import { advance, createRoot, extend } from '@react-three/fiber'
 import gsap from 'gsap'
 import * as THREE from 'three'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { bag, bagCommands } from './bagStore'
+import { askForBag, bag, bagCommands } from './bagStore'
 import { InMyBag } from './InMyBag'
 
 /** How the 3D half of the section arrives. */
@@ -120,6 +120,15 @@ it('keeps a click made before the 3D scene has loaded, and says it is on its way
   await wait(500)
   expect(bag.get().stage).toBe('idle')
   expect(screen.getByText('unpacking…')).toBeInTheDocument()
+  scene.arrive()
+  await opened()
+}, 20000)
+
+it('unpacks by itself for a visitor sent here by the Playground', async () => {
+  render(<InMyBag />)
+  askForBag()
+  await wait(300)
+  expect(bag.get().stage).toBe('idle')
   scene.arrive()
   await opened()
 }, 20000)

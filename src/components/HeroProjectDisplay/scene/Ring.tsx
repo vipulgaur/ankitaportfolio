@@ -12,6 +12,7 @@ import * as THREE from 'three'
 import { heroStore } from '../store'
 import type { HeroProject } from '../types'
 import { createCardMaterial } from './cardMaterial'
+import { SKY_HORIZON } from './Room'
 
 export type RingConfig = {
   /** Card slots around the full ring. Projects repeat to fill it. */
@@ -37,6 +38,10 @@ const smooth = (e0: number, e1: number, x: number) => {
   const t = clamp01((x - e0) / (e1 - e0))
   return t * t * (3 - 2 * t)
 }
+/** How far the featured card steps out of the ring, in world units, and how much it grows. */
+export const STEP_OUT = 0.4
+export const FEATURED = 1.2
+const MIST = new THREE.Color(SKY_HORIZON)
 const expoOut = (t: number) => (t >= 1 ? 1 : 1 - Math.pow(2, -10 * t))
 
 export function ringRadius(config: RingConfig) {
@@ -107,7 +112,8 @@ export function Ring({ projects, config, floorY }: { projects: HeroProject[]; co
   useMemo(() => {
     textures.forEach((t) => {
       t.colorSpace = THREE.SRGBColorSpace
-      t.anisotropy = Math.min(8, gl.capabilities.getMaxAnisotropy())
+      // cards are seen at a slant: without this their small print smears sideways
+      t.anisotropy = gl.capabilities.getMaxAnisotropy()
     })
   }, [textures, gl])
 
@@ -116,7 +122,7 @@ export function Ring({ projects, config, floorY }: { projects: HeroProject[]; co
   const materials = useMemo(
     () =>
       Array.from({ length: slots }, (_, i) =>
-        createCardMaterial(textures[i % projects.length], cardSize, heroStore.accent, radius),
+        createCardMaterial(textures[i % projects.length], cardSize, MIST, radius),
       ),
     [slots, textures, projects.length, cardSize, radius],
   )
@@ -204,33 +210,36 @@ export function Ring({ projects, config, floorY }: { projects: HeroProject[]; co
       const b = expoOut(clamp01((build - delay) / 0.5))
       const sc = scatter[i]
 
+      // the card at the front steps out of the ring towards the visitor, at a size its
+      // words can be read at; a hovered one leans out a little
+      const h = hover.current
+      h[i] = THREE.MathUtils.damp(h[i], heroStore.hovered === i ? 1 : 0, 9, dt)
+      const active = (1 - smooth(0, step * 1.05, a)) * b
+      const out = Math.max(active, h[i] * 0.4 * b)
+
       tmp.p1.set(radius * Math.sin(theta), 0, radius * Math.cos(theta))
       tmp.p0.copy(tmp.p1).multiplyScalar((radius + sc.out) / radius)
       tmp.p0.y = sc.up
       mesh.position.lerpVectors(tmp.p0, tmp.p1, b)
+      mesh.position.x += Math.sin(theta) * STEP_OUT * out
+      mesh.position.z += Math.cos(theta) * STEP_OUT * out
       tmp.q1.setFromEuler(tmp.e.set(0, theta, 0))
       tmp.q0.setFromEuler(tmp.e.set(sc.spin.x, theta + sc.spin.y, sc.spin.z))
       mesh.quaternion.slerpQuaternions(tmp.q0, tmp.q1, b)
-      mesh.scale.setScalar(0.6 + 0.4 * b)
+      mesh.scale.setScalar((0.6 + 0.4 * b) * (1 + (FEATURED - 1) * out))
 
       const u = (mesh.material as THREE.ShaderMaterial).uniforms
-      const h = hover.current
-      h[i] = THREE.MathUtils.damp(h[i], heroStore.hovered === i ? 1 : 0, 9, dt)
-      u.uHover.value = h[i]
-      u.uActive.value = (1 - smooth(0, step * 1.1, a)) * b
-      u.uPixel.value = smooth(step * 2.6, step * 4.4, a)
+      u.uFar.value = 0.45 * smooth(step * 2.3, step * 4.2, a)
       u.uVelocity.value = r.vel
       u.uTime.value = t
       u.uBuild.value = b
-      // the sheen crosses the card as it passes the front
-      u.uSheen.value = -wrap(theta + r.value) / (step * 1.6) + 0.6
       const vis = 1 - smooth(1.3, 1.6, a)
       u.uOpacity.value = vis * smooth(0, 0.25, b)
 
       const sh = shadows.current[i]
       if (sh) {
         sh.position.set(tmp.p1.x * 1.0, floorY + 0.005, tmp.p1.z * 1.0)
-        ;(sh.material as THREE.MeshBasicMaterial).opacity = vis * b * (0.45 + 0.25 * u.uActive.value)
+        ;(sh.material as THREE.MeshBasicMaterial).opacity = vis * b * (0.45 + 0.25 * active)
       }
     }
 
@@ -285,7 +294,7 @@ export function Ring({ projects, config, floorY }: { projects: HeroProject[]; co
                 }}
                 onClick={() => {
                   if (project.onOpen) project.onOpen()
-                  else if (project.href) window.open(project.href, '_self')
+                  else if (project.href) window.open(project.href, '_blank', 'noopener,noreferrer')
                 }}
               />
               <mesh

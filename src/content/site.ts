@@ -68,6 +68,11 @@ export const IDEAS = [
 
 /* Hosting & Interviews */
 export type Episode = { title: string; platform: 'YouTube' | 'Spotify'; href: string }
+/** Her two podcasts, at the addresses she gave. */
+export const SHOWS = {
+  thatHitDifferent: 'https://open.spotify.com/show/1Iyndq8YlsMCb36Cuwldb4?si=oZmPBpv-T9qpOeWM0UpdBw&utm_source=copy-link',
+  aCircularRevolution: 'https://open.spotify.com/show/3g7HNIYigYOhiPGVf4x5cz?si=t0fGBRIuSviSqiKzg05rDA&utm_source=copy-link',
+}
 export const EPISODES: Episode[] = [
   { title: 'GoaCast 2024: Internet to Mainstream feat. Prajakta Koli', platform: 'YouTube', href: 'https://www.youtube.com/watch?si=9dts0T_DNH-uVtvJ&v=P0xnqyJRrdc&feature=youtu.be' },
   { title: 'GoaCast 2024: Media by Numbers feat. Shashi Sinha', platform: 'YouTube', href: 'https://www.youtube.com/watch?si=FZAQoQ-qDUtDS1HN&v=L8MZenaYRo0&feature=youtu.be' },
@@ -77,8 +82,8 @@ export const EPISODES: Episode[] = [
   { title: 'GoaCast 2024: Navigating Transitions- A conversation with with RJ Anmol', platform: 'YouTube', href: 'https://www.youtube.com/watch?v=42o2LCz44zw&list=PLk5Un1NZpGq29UnrYdgB-HeRM-EF4wZKX&index=10' },
   { title: 'GoaCast 2024: Spirit of Resilience feat. Rana Barua', platform: 'YouTube', href: 'https://www.youtube.com/watch?v=ScG9cllP3i4&list=PLk5Un1NZpGq29UnrYdgB-HeRM-EF4wZKX&index=27' },
   // her document gives these two as bare links; the names are the shows' own, and both are in her note
-  { title: 'That Hit Different', platform: 'Spotify', href: 'https://open.spotify.com/show/1Iyndq8YlsMCb36Cuwldb4?si=QHAspXrIR7uAwOaNvq8V2w&utm_source=copy-link' },
-  { title: 'A Circular Revolution', platform: 'Spotify', href: 'https://open.spotify.com/show/3g7HNIYigYOhiPGVf4x5cz?si=RCpaodHkQmWX9g21aSazRA&utm_source=copy-link' },
+  { title: 'That Hit Different', platform: 'Spotify', href: SHOWS.thatHitDifferent },
+  { title: 'A Circular Revolution', platform: 'Spotify', href: SHOWS.aCircularRevolution },
 ]
 /** One place for the whole founder series. */
 export const INTERVIEW_SERIES = { name: 'follow.us/startups', href: 'https://www.follow.us/messages/9' }

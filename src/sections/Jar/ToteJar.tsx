@@ -56,10 +56,8 @@ export function ToteJar({ home, out, settled, aside, onPause }: Props) {
           entry="tote"
           spot={spot}
           onLeave={() => onPause(false)}
-          onClosed={() => {
-            setOpen(false)
-            requestAnimationFrame(() => jar.current?.focus({ preventScroll: true }))
-          }}
+          onClosed={() => setOpen(false)}
+          takeFocus={() => jar.current?.focus({ preventScroll: true })}
         />
       )}
     </>

@@ -41,7 +41,7 @@ export const FLOWERS: Flower[] = [
   // foreground, on the floor by her boots
   { id: 'bag', x: 84, y: 922, size: 215, turn: 20, layer: 'front', depth: 1.3, launch: 5.16, scroll: { x: -520, y: 260, scale: 2.4 } },
   // on the floor beside the tote
-  { id: 'boots', x: 842, y: 1012, size: 140, turn: -50, layer: 'front', depth: 1.2, launch: 5.2, scroll: { x: 120, y: 420, scale: 2.2 } },
+  { id: 'boots', x: 842, y: 1034, size: 140, turn: -50, layer: 'front', depth: 1.2, launch: 5.2, scroll: { x: 120, y: 420, scale: 2.2 } },
   // peeking out of the tote
   { id: 'tote', x: 748, y: 712, size: 84, turn: 0, layer: 'front', depth: 0.8, launch: 5.3, scroll: { x: -300, y: 300, scale: 2 } },
 ]

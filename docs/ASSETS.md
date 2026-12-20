@@ -38,7 +38,11 @@ Downloaded on request and read before installing: the `web-animation-skills`, `w
 
 ## Selected Work covers (`public/media/work`)
 
-- The nine thumbnails supplied by Ankita, resized for the web.
+- The nine thumbnails supplied by Ankita, cut to the edge of the card drawn on each (the empty mint margin around it is left off). Nothing on them is changed.
+
+## Logo (`src/components/Logo.tsx`)
+
+- Ankita's own logo, supplied as a picture and redrawn as outlines so it is sharp at any size. Used on the loading screen, in the header, in the desktop's menu bar and at the end of the page.
 
 ## Portfolio files supplied by Ankita (`public/media/decks`, `camera-roll`, `reels`, `resume`)
 
@@ -76,5 +80,5 @@ React 19, Vite, TypeScript, Tailwind CSS v4, GSAP 3.15 with ScrollTrigger, DrawS
 Everything marked `needsInput` in `src/sections/Desktop/desktopApps.ts` shows on the site as "content from Ankita". Nothing there was invented. Also needed:
 
 - Contact details in `PROFILE`: email, LinkedIn, Instagram, résumé URL. The contact form stays disabled until the email is set.
-- Case studies, links, cover art and copy for each project named in her brief. The project ring (`src/sections/Work/projects.ts`) shows mood-board collage covers until real case-study art replaces them.
+- Case studies, links, cover art and copy for each project named in her brief. The project ring (`src/sections/Work/projects.ts`) shows the thumbnails she supplied.
 - **Ankita's own photos for the bag (chapter 06).** Put them in `photos/bag/` (named `tote`, `makeup`, `mic`, `coke`, `ipad`, `books`, `headphones`, `camera`, `sunflower`, `notebook`, `perfume`) and run `npm run bag:photos`. `scripts/bag-cutout.swift` lifts each subject out of its background with macOS Vision and adds a cream sticker edge. Sharp then saves a ≤1024 px WebP with transparency in `public/media/bag/`, and `src/sections/Bag/bagPhotos.json` records which objects have one. In the scene each photo becomes a thick die-cut cut-out (`models/PhotoCutout.tsx`); objects without a photo keep their built model. Sketchfab was skipped at the user's request, so no third-party models are used.
