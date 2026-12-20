@@ -15,8 +15,9 @@
 //
 // This file is the DOM half: heading, doodles, keyboard access, the object
 // chips, the card, the jar. The 3D half (BagScene) loads only as the
-// section nears.
-import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
+// section nears, so a visitor who jumps here can click before it has: the click
+// waits for it. If it can't load at all, the bag opens flat, as it does without WebGL.
+import { Component, lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { SplitText } from 'gsap/SplitText'
@@ -29,12 +30,28 @@ import { ItemPanel } from './ItemPanel'
 import { HelloAnkita } from './HelloAnkita'
 import { ToteJar } from '../Jar/ToteJar'
 import { layoutBag } from './bagLayout'
-import type { Layout } from './sceneShared'
+import { jarSpot, type Layout } from './sceneShared'
 import { usePortrait } from './usePortrait'
 
 gsap.registerPlugin(ScrollTrigger, SplitText, useGSAP)
 
 const BagScene = lazy(() => import('./BagScene'))
+/** How long a click waits for the 3D scene before the bag opens without it, in ms. */
+const PATIENCE = 12000
+
+/** The scene failing must not take the page with it. */
+class SceneNet extends Component<{ onFail: () => void; children: ReactNode }, { failed: boolean }> {
+  state = { failed: false }
+  static getDerivedStateFromError() {
+    return { failed: true }
+  }
+  componentDidCatch() {
+    this.props.onFail()
+  }
+  render() {
+    return this.state.failed ? null : this.props.children
+  }
+}
 
 export function InMyBag() {
   const section = useRef<HTMLElement>(null)
@@ -46,6 +63,10 @@ export function InMyBag() {
   /** The same arrangement the 3D scene uses, for what stands in it on the page. */
   const [layout, setLayout] = useState<Layout | null>(null)
   const [paused, setPaused] = useState(false)
+  /** Ankita's sticker has been clicked. */
+  const [asked, setAsked] = useState(false)
+  /** The 3D scene isn't coming: everything stands on the page instead. */
+  const [flat, setFlat] = useState(false)
   const label = useRef<HTMLParagraphElement>(null)
   const chips = useRef(new Map<string, HTMLButtonElement>())
 
@@ -54,12 +75,11 @@ export function InMyBag() {
     const el = section.current!
     const nearIo = new IntersectionObserver(([e]) => e.isIntersecting && setNear(true), { rootMargin: '100% 0px' })
     const viewIo = new IntersectionObserver(([e]) => setInView(e.isIntersecting))
-    nearIo.observe(el)
-    viewIo.observe(el)
-    return () => {
-      nearIo.disconnect()
-      viewIo.disconnect()
-    }
+    // stage 01 starts when the section has mostly come in, scrolled or jumped to
+    const startIo = new IntersectionObserver(([e]) => e.isIntersecting && bag.get().stage === 'hidden' && bag.set({ stage: 'idle' }), { rootMargin: '0px 0px -45% 0px' })
+    const all = [nearIo, viewIo, startIo]
+    all.forEach((io) => io.observe(el))
+    return () => all.forEach((io) => io.disconnect())
   }, [])
 
   useLayoutEffect(() => {
@@ -74,15 +94,6 @@ export function InMyBag() {
   useGSAP(
     () => {
       const el = section.current!
-      // stage 01 starts when the section has mostly scrolled in
-      ScrollTrigger.create({
-        trigger: el,
-        start: 'top 55%',
-        once: true,
-        onEnter: () => {
-          if (bag.get().stage === 'hidden') bag.set({ stage: 'idle' })
-        },
-      })
       if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
       const title = el.querySelector('h2')!
       const split = SplitText.create(title, { type: 'words,chars', mask: 'chars' })
@@ -129,7 +140,29 @@ export function InMyBag() {
     return () => cancelAnimationFrame(raf)
   }, [focused])
 
-  const webgl = caps.webgl
+  const webgl = caps.webgl && !flat
+  const openFlat = useCallback(() => {
+    setFlat(true)
+    // whatever the scene had done to the jar
+    jarSpot.el?.style.removeProperty('transform')
+    jarSpot.el?.style.removeProperty('opacity')
+    // it was already on its way out of the bag
+    if (!['hidden', 'idle'].includes(bag.get().stage)) bag.set({ stage: 'settled', focused: null, hovered: null })
+  }, [])
+  // clicked, and nothing has come of it yet
+  useEffect(() => {
+    if (!asked || stage !== 'idle') return
+    if (!webgl) {
+      bagCommands.forget()
+      return bag.set({ stage: 'settled' })
+    }
+    const id = window.setTimeout(openFlat, PATIENCE)
+    return () => window.clearTimeout(id)
+  }, [asked, webgl, stage, openFlat])
+  const onOpen = () => {
+    setAsked(true)
+    bagCommands.send('open')
+  }
   const settled = stage === 'settled'
   const item = focused ? bagItem(focused) : null
 
@@ -144,9 +177,11 @@ export function InMyBag() {
       {/* the 3D stage */}
       <div className="absolute inset-0">
         {near && webgl && (
-          <Suspense fallback={null}>
-            <BagScene active={inView && !paused} reduced={caps.reducedMotion} lowPower={caps.lowPower} />
-          </Suspense>
+          <SceneNet onFail={openFlat}>
+            <Suspense fallback={null}>
+              <BagScene active={inView && !paused} reduced={caps.reducedMotion} lowPower={caps.lowPower} />
+            </Suspense>
+          </SceneNet>
         )}
       </div>
 
@@ -161,7 +196,7 @@ export function InMyBag() {
 
       {/* stage 01: Ankita asks the visitor in (keyboard, touch and no-WebGL too) */}
       <AnimatePresence>
-        {stage === 'idle' && <HelloAnkita key="hello" portrait={portrait} onOpen={() => (webgl ? bagCommands.send('open') : bag.set({ stage: 'settled' }))} />}
+        {stage === 'idle' && <HelloAnkita key="hello" portrait={portrait} onOpen={onOpen} />}
       </AnimatePresence>
 
       {layout && (
@@ -273,7 +308,7 @@ export function InMyBag() {
               </motion.button>
             </motion.div>
           )}
-          {(stage === 'dropping' || stage === 'opening' || stage === 'packing') && (
+          {((stage === 'idle' && asked) || stage === 'dropping' || stage === 'opening' || stage === 'packing') && (
             <motion.p key="busy" aria-live="polite" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="text-center font-hand text-[1.4rem] text-aqua-deep">
               {stage === 'packing' ? 'packing up…' : 'unpacking…'}
             </motion.p>

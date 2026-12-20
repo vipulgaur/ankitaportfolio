@@ -355,18 +355,6 @@ function Scene({ reduced, lowPower }: { reduced: boolean; lowPower: boolean }) {
     })
   }, [focused, stage, layout, camera, d])
 
-  // ---- requests from the DOM (her photo, reset, unpack)
-  useEffect(
-    () =>
-      bagCommands.on((c) => {
-        const s = bag.get().stage
-        if (c === 'open' && s === 'idle') popBubble.current?.()
-        if (c === 'pack' && s === 'settled') runPack()
-        if (c === 'unpack' && s === 'packed') bag.set({ stage: 'opening' })
-      }),
-    [runPack],
-  )
-
   // ---- stage 02: the pop, then the drop
   const onPop = useCallback(
     (at: THREE.Vector3) => {
@@ -391,6 +379,19 @@ function Scene({ reduced, lowPower }: { reduced: boolean; lowPower: boolean }) {
   useEffect(() => {
     popBubble.current = () => onPop(new THREE.Vector3(...layout.bubblePos))
   }, [onPop, layout])
+
+  // ---- requests from the DOM (her photo, reset, unpack). After the pop is in place: one
+  // that was made before the scene had loaded is handed over right here
+  useEffect(
+    () =>
+      bagCommands.on((c) => {
+        const s = bag.get().stage
+        if (c === 'open' && s === 'idle') popBubble.current?.()
+        if (c === 'pack' && s === 'settled') runPack()
+        if (c === 'unpack' && s === 'packed') bag.set({ stage: 'opening' })
+      }),
+    [runPack],
+  )
 
   const onSettled = useCallback(() => {
     setPhysicsOn(false)

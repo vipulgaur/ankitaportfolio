@@ -53,13 +53,27 @@ export function useBagField<K extends keyof BagState>(key: K): BagState[K] {
   return useSyncExternalStore(bag.subscribe, read, read)
 }
 
-/** Requests the DOM makes of the scene (the scene owns the animation). */
+/** Requests the DOM makes of the scene (the scene owns the animation). A visitor who
+ *  jumps straight to the bag can ask before the scene has loaded: the request waits. */
 export type BagCommand = 'open' | 'pack' | 'unpack'
 const commandListeners = new Set<(c: BagCommand) => void>()
+let waiting: BagCommand | null = null
 export const bagCommands = {
-  send: (c: BagCommand) => commandListeners.forEach((l) => l(c)),
+  send(c: BagCommand) {
+    if (commandListeners.size) commandListeners.forEach((l) => l(c))
+    else waiting = c
+  },
+  /** Nobody is coming for it any more. */
+  forget() {
+    waiting = null
+  },
   on(l: (c: BagCommand) => void) {
     commandListeners.add(l)
+    if (waiting) {
+      const c = waiting
+      waiting = null
+      l(c)
+    }
     return () => {
       commandListeners.delete(l)
     }
