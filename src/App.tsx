@@ -9,13 +9,14 @@ import { AnkitaDesktop } from './sections/Desktop/AnkitaDesktop'
 import { openDesktopApp } from './sections/Desktop/desktopApps'
 import { SelectedWork } from './sections/Work/SelectedWork'
 import { ByTheNumbers } from './sections/Numbers/ByTheNumbers'
-import { NeverDeleted } from './sections/Photos/NeverDeleted'
+import { BehindTheFrames } from './sections/Photos/BehindTheFrames'
 import { IdeaWall } from './sections/Ideas/IdeaWall'
 import { InMyBag } from './sections/Bag/InMyBag'
 import { WorkWithAnkita } from './sections/Contact/WorkWithAnkita'
+import { Closing } from './sections/Closing/Closing'
 import { ProjectLayer } from './sections/Projects/ProjectLayer'
 
-/** Site navigation: each entry opens the matching app on Ankita Desktop. */
+/** Site navigation: a section of the page, or a folder opened right where you are. */
 const NAV: { label: string; app: string }[] = [
   { label: 'Work', app: 'work' },
   { label: 'About', app: 'about' },
@@ -30,8 +31,6 @@ function go(app: string) {
   }
   if (app === 'contact') return goToSection('contact')
   openDesktopApp(app)
-  const world = document.getElementById('world')
-  if (world) smoothScrollTo(world, 2.4)
 }
 
 function SiteHeader() {
@@ -77,10 +76,10 @@ function Site() {
 
   // Chapter 04: the visitor has reached Ankita Desktop
   useEffect(() => {
-    const world = document.getElementById('world')
-    if (!world) return
+    const desk = document.querySelector('[data-desk-stage]')
+    if (!desk) return
     const io = new IntersectionObserver(([e]) => e.isIntersecting && setPhase('portfolio'), { threshold: 0.5 })
-    io.observe(world)
+    io.observe(desk)
     return () => io.disconnect()
   }, [setPhase])
 
@@ -97,11 +96,12 @@ function Site() {
           <SelectedWork />
         </div>
         <ByTheNumbers />
-        <NeverDeleted />
+        <BehindTheFrames />
         <IdeaWall />
         <InMyBag />
         <WorkWithAnkita />
       </main>
+      <Closing />
       <ProjectLayer />
     </div>
   )

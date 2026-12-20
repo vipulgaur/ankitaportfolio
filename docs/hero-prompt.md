@@ -19,10 +19,10 @@ The site opens straight on Ankita's film (the earlier studio/assistant intro was
 
 | Act | Time | What happens |
 |---|---|---|
-| I | 0–2.9 s | A handwritten note, "currently looking for my next big idea…", and an arrow drawn into the bag. Question marks pop around her head. |
+| I | 0–2.9 s | "I make ideas happen and stories matter." shows, small, from the first second. Question marks pop around her head. |
 | II | 2.96–4.2 s | The book throw. The letters of **Ankita Pahwa** (Fraunces, wght 560, SOFT 40, opsz 144, aqua-deep so it reads on the mint wall) peel off its arc and roll into place as a masthead across the top of her room, her head in front of it. The "ı" has no dot yet. |
 | III | 4.96–6.1 s | The tripod throw. A trail is drawn along its flight, sunflowers burst out in two depth layers, and a small sunflower arcs onto the "ı" as its dot (bounce, then spin on hover). |
-| IV | 6.0–6.8 s | "An internet home for everything going on in my head." Lemon pills (Strategist, Creator, Producer, Storyteller) open matching apps. All of it is real HTML; the page's h1 is her name (visually the masthead). |
+| IV | 6.0–6.8 s | "WAIT, let me find my laptop & show you" is written under it. All of it is real HTML; the page's h1 is her name (visually the masthead). |
 | V | 7.54–9.95 s | The laptop throw: a glow follows it. Once it opens (8.5 s), a live mini desktop (1280×805, the glass's 16:10) is mapped onto its blank screen with `matrix3d`, following the tracked screen corners. A note reads "my whole world is in here". |
 
 ## How it is built
@@ -35,35 +35,35 @@ The site opens straight on Ankita's film (the earlier studio/assistant intro was
 
 ## After the story (scroll, unlocked at "ready" or skip)
 
-The hero is a sticky 100svh scene inside a 300svh section:
+The hero is a sticky 100svh scene inside a 380svh section:
 
 1. Annotations and the identity block fade out.
 2. The name breathes (wght 560 → 900, SOFT 40 → 100) and its letters spread.
 3. Back flowers shrink and blur into the distance; front flowers grow past the camera.
 4. The camera dives into the laptop screen while the screen straightens from its tracked perspective into a flat rectangle.
-5. The view fades to the desktop wallpaper, and the next section, **Ankita Desktop**, starts there.
+5. The screen opens out until it is the whole window, and the next section, **Ankita Desktop**, takes its place with the same picture. The page rests there for 80svh of scroll and then carries on; nothing is locked.
 
 Scrolling during the intro skips to the finished hero first.
 
 ## Ankita Desktop (`src/sections/Desktop`)
 
-A macOS-inspired desktop: menu bar, 12 folders (apps) from Ankita's brief, a draggable sticky note, and a dock with running indicators. Windows open, close, minimise, maximise, focus, drag by the title bar, close on Esc and return focus to the opener. They go full-screen on narrow screens. Nothing is invented: material still to come from Ankita is labelled "content from Ankita".
+A clean desktop: menu bar, one headline, one line of roles, one sentence, eleven large folders and "Keep exploring". The laptop's screen in the hero is the same component. A folder opens over wherever it was asked for (the desktop, the header, the shortcuts at the end of the page), in the same frame as About Ankita, and closing it leaves the visitor there. The Camera roll folder is a pile of prints to flick through (`Photos/PhotoPile.tsx`).
 
-## Chapter 05: selected work, the project ring (`src/sections/Work`, `src/components/HeroProjectDisplay`)
+## Selected Work, the project ring (`src/sections/Work`, `src/components/HeroProjectDisplay`)
 
-Built from the project skill `.claude/skills/hero-project-display` (copied template, then adapted). After the desktop, the page scrolls into a light aqua-and-lemon room taken from Ankita's mood board, where project cards stand on a ring. Scrolling turns it with a heavy glide; cards curl and split RGB with speed, ripple on hover, and the room re-tints to the featured project's accent while its title rolls in. Clicking a card opens that project's window on the desktop.
+Built from the project skill `.claude/skills/hero-project-display` (copied template, then adapted). The cards are Ankita's nine thumbnails on a real arc; scrolling turns the ring with a heavy glide, and clicking a card opens its note.
 
-- **Projects** (`projects.ts`): nine names and categories from Ankita's brief, each linked to its desktop app. No invented content.
-- **Covers**: drawn in code from each project's own colours and name (`covers.ts`, `src/content/projects.ts`).
-- **A real arc**: each card is bent onto the ring's cylinder in the vertex shader, so the wall curves continuously instead of being flat panels at angles. Two rails (aqua-deep and lemon) with beads frame it, and the camera sits slightly above and looks down so the curve reads.
-- **Room** (`scene/Room.tsx`): an animated sky dome (cream to aqua, a lemon sun, drifting clouds), a glossy aqua mirror floor, card shadows and an accent light pool under the front card. Bloom only catches the HDR accent lines (threshold above paper white).
-- **Motion in 3D, not CSS**: on arrival the cards fly in from a scatter and assemble front-first while the rails draw themselves and a crane camera comes down from above; while turning, the camera banks with speed and a sheen sweeps across each card. Mood-board pieces (sticky notes, sparks, brush dabs, checklists) float in the sky behind the ring and outside its sides (`scene/Floaters.tsx`), placed by hand so none covers a card or the heading.
-- **Handoff**: the desktop is sticky, so it holds still and fully on screen while the ring slides up over it; as it is covered it shrinks a little, rounds and mists over (`WorkRing.tsx`). `smoothScrollTo` measures layout position (and handles sticky elements) so scrolling back to the desktop lands exactly.
+- **Handoff**: the desktop's stage is sticky; as the ring comes up it shrinks a little and rounds (`WorkRing.tsx`).
 - **Performance rules** (learned the hard way): size any WebGL canvas inside a CSS-transformed parent by layout (`resize={{ offsetSize: true }}`), or it grows with the transform; no animated `filter`, `mix-blend-mode` or `backdrop-filter` on anything that moves or sits over video/3D; no endless tweens on elements that are off screen.
-- **Loading**: the ring chunk loads only at `hero-ready`; the canvas renders only while near the screen.
-- **Desktop motion**: wallpaper layers drift with the pointer (`data-depth`), the headline rolls in by word and the hand note writes in, and folders pop in with a stagger.
-- **Reduced motion**: the ring becomes a static grid, the desktop recede and pointer parallax are off. Not checked in a browser (the test browser can't emulate the setting).
-- **Nav**: "Work" in the site header now scrolls to the ring.
+- **Loading**: the ring chunk loads only at `hero-ready`; the canvas renders only while near the screen, and rests while a note or folder is open.
+
+## Behind the Frames (`src/sections/Photos/BehindTheFrames.tsx`)
+
+Loose, tilted prints slide sideways through a sticky stage as the page scrolls, or under a finger. The section's length is worked out in CSS from the size of one print. Reduced motion: rows that wrap, nothing pinned.
+
+## Shortcuts (`src/sections/Closing`)
+
+The end of the page: quick links, every folder, ways to get in touch. Lists fold away on small screens and stand open on wide ones.
 
 ## Layouts
 

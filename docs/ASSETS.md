@@ -31,14 +31,18 @@ The assistant intro (Chapter 00) and all of its media (`studio-intro*.mp4`, `stu
 
 Downloaded on request and read before installing: the `web-animation-skills`, `webgl-animation-skills`, `motion-design-skills` and `kinetic-typography-skills` packs (22 skills, each with its LICENSE). Guidance for Claude Code only; nothing from them ships with the site.
 
-## Mood board (`public/media/moodboard`)
+## About Ankita's pictures (`public/media/about`)
 
-- `moodboard/*.webp`: the client-supplied, AI-generated mood board photos. On request, the printed name "Ankita Pahwa" was removed from `studio-phone`, `studio-brush`, `desk-travel`, `mics-folders`, `collage-maroon` and `desktop-collage` (colour masks plus surrounding-texture fill, no generative model). `cosy-illustrated`, `cosy-lineart` and `apps-couch` had no name and are unchanged. `apps-couch` is not used in any cover, because it carries generated text and e-mail addresses.
-- Any generator watermark was left as it is. Confirm the generator's terms allow commercial use before launch.
+- `01.webp` to `06.webp`: Ankita's own photos, supplied by Ankita, cut out with macOS Vision (the same "lift subject" as Photos) and set on backgrounds drawn in code with the site's doodles. Nothing about Ankita in them is changed or generated. They replace the AI-generated mood board pictures, which showed someone else and were removed from the site.
+- `ankita-sticker.webp`: the sticker in "A little detour", also one of Ankita's own photos.
+
+## Selected Work covers (`public/media/work`)
+
+- The nine thumbnails supplied by Ankita, resized for the web.
 
 ## Portfolio files supplied by Ankita (`public/media/decks`, `camera-roll`, `reels`, `resume`)
 
-- `decks/<id>/NN.webp` and `decks/<id>/<id>.pdf`: every page of the ten supplied decks, in order. Editing links and a private mailbox link found inside two of the PDFs were taken out; nothing on the pages was changed.
+- `decks/<id>/NN.webp` and `decks/<id>/<id>.pdf`: every page of the eleven supplied decks, in order. Editing links and a private mailbox link found inside two of the PDFs were taken out; nothing on the pages was changed.
 - `camera-roll`, `reels`, `resume`: the supplied photos, reels and resume, resized for the web where needed.
 - Written content lives in `src/content`; `npm run check:content` checks that every file it names exists.
 

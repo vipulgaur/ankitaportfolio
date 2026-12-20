@@ -5,8 +5,9 @@ import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { LETTERS } from './letters'
 import { DECK_INFO, PROJECTS, STRATEGY, deckFolder, deckOf, deckPage, deckPdf, noteOf, type DeckId } from './projects'
-import { CHANNELS, EMAIL, EPISODES, IDEAS, INTERVIEW_SERIES, METRICS, PHOTOS, PODCAST_LINK, REELS, RESUME, TEMPLATES, mailtoHref } from './site'
+import { CHANNELS, EMAIL, EPISODES, IDEAS, INTERVIEW_SERIES, METRICS, NUMBERS_TITLE, PHOTOS, PHOTOS_TITLE, PODCAST_LINK, REELS, REELS_TITLE, RESUME, TEMPLATES, VAULT_TITLE, mailtoHref } from './site'
 import { BAG_ITEMS } from '../sections/Bag/bagItems'
+import { ABOUT_PAGES } from '../sections/Desktop/AboutBook'
 import { DESKTOP_APPS } from '../sections/Desktop/desktopApps'
 import { WORK } from '../sections/Work/projects'
 
@@ -15,7 +16,7 @@ const served = (url: string) => existsSync(PUBLIC + url) && statSync(PUBLIC + ur
 const list = (url: string) => readdirSync(PUBLIC + url).sort()
 const unique = (values: unknown[]) => expect(new Set(values).size).toBe(values.length)
 const DECKS = Object.keys(DECK_INFO) as DeckId[]
-const PAGES: Record<DeckId, number> = { reupyog: 22, doodlage: 21, uppercase: 12, 'athena-education': 12, rendvo: 24, 'indian-singles-socials': 15, 'air-india': 44, toothsi: 12, 'creator-portfolio': 29, 'social-media': 12, resume: 2 }
+const PAGES: Record<DeckId, number> = { reupyog: 22, doodlage: 21, uppercase: 12, 'athena-education': 12, rendvo: 24, 'indian-singles-socials': 15, 'air-india': 44, toothsi: 12, 'creator-portfolio': 29, 'social-media': 12, 'brand-thinking': 23, resume: 2 }
 
 describe('desktop', () => {
   it('has the written folder list, in order, without the four page sections', () => {
@@ -43,11 +44,19 @@ describe('projects', () => {
   })
   it('keeps one look and one note per project wherever it appears', () => {
     expect(WORK).toHaveLength(9)
+    unique(WORK.map((w) => w.title))
+    // her nine thumbnails, and nothing else in the folder
+    expect(list('/media/work')).toEqual(WORK.map((w) => w.image.replace('/media/work/', '')).sort())
     for (const w of WORK) {
-      const p = PROJECTS.find((q) => q.name === w.title)
-      if (p) expect([w.note, w.cover.background, w.subtitle]).toEqual([p.id, p.accent, p.category])
+      expect(served(w.image), w.image).toBe(true)
       expect(noteOf(w.note)).toBeTruthy()
     }
+    // ReUpyog on the ring is the brand case study, with a deck of its own
+    expect(WORK[0]).toMatchObject({ title: 'ReUpyog', note: 'brand-thinking' })
+  })
+  it('writes ReUpyog the brand\'s own way, and the headings as she gave them', () => {
+    for (const dir of ['src/content', 'src/content/decks']) for (const f of readdirSync(dir).filter((n) => /\.(json|ts)$/.test(n) && !n.includes('.test.'))) expect(readFileSync(`${dir}/${f}`, 'utf8')).not.toMatch(/Reupyog/)
+    expect([NUMBERS_TITLE, PHOTOS_TITLE, VAULT_TITLE, REELS_TITLE]).toEqual(['The Work, in Numbers', 'Behind the Frames', 'Welcome to My Idea Vault', 'RUN THE TALK'])
   })
   it('shows the opening copy once', () => unique([...STRATEGY.copy, STRATEGY.descriptor, STRATEGY.hero]))
   it.each(DECKS)('%s: every page, its text, its PDF and its links are in place', (id) => {
@@ -96,6 +105,10 @@ describe('media', () => {
       expect(served(`/media/reels/reel-${r.id}.mp4`) && served(`/media/reels/reel-${r.id}.webp`)).toBe(true)
       expect(r.href).toMatch(/^https:\/\/www\.instagram\.com\/reel\/[\w-]+\//)
     }
+  })
+  it('has a picture for every page of the About book', () => {
+    for (const p of ABOUT_PAGES) expect(served(p.picture), p.picture).toBe(true)
+    unique(ABOUT_PAGES.map((p) => p.picture))
   })
   it('has eleven ideas and the resume', () => {
     expect(IDEAS).toHaveLength(11)

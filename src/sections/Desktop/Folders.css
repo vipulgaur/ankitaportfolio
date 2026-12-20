@@ -15,13 +15,12 @@
 /* covers as wide as the sheet allows, and never taller than what is left of it */
 .cover-grid { --g: 22px; --head: 64px; --across: 4; --down: 2; display: grid; grid-template-columns: repeat(var(--across), min((100cqw - (var(--across) - 1) * var(--g)) / var(--across), (100cqh - var(--head) - (var(--down) - 1) * var(--g)) / var(--down) * .8)); justify-content: space-between; gap: var(--g); break-inside: avoid; }
 .cover-grid + .cover-grid { margin-top: var(--g); }
-.brand-folder .cover-grid { --down: 1; }
 .cover-grid > li { container-type: inline-size; }
 @container sheet (max-width: 599px) {
   .strategy-hero h4 { font-size: min(13.4cqw, 12cqh); }
   .strategy-copy { grid-template-columns: 1fr; font-size: 16px; }
   .strategy-descriptor { font-size: 12px; line-height: 1.65; }
-  .cover-grid, .brand-folder .cover-grid { --g: 12px; --head: 68px; --across: 2; --down: 2; }
+  .cover-grid { --g: 12px; --head: 68px; --across: 2; --down: 2; }
   .cover-grid + .cover-grid { margin-top: 0; break-before: column; }
 }
 /* a short phone: the statement on one page, what it means on the next */
@@ -46,7 +45,7 @@
   .strategy-scroll { display: block; margin: 4px auto 0; }
   .folder-title { min-height: 0; padding-bottom: 6px; font-size: 22px; }
   .folder-title .doodle { width: 24px; height: 24px; }
-  .cover-grid, .brand-folder .cover-grid { --g: 14px; --head: 34px; }
+  .cover-grid { --g: 14px; --head: 34px; }
 }
 
 .channels { margin-top: 1.2em; border-top: 1px solid color-mix(in srgb, var(--color-ink) 14%, transparent); }
@@ -56,5 +55,3 @@
 .channels a:focus-visible, .strategy-scroll:focus-visible { outline: 3px solid var(--color-aqua-deep); outline-offset: 2px; }
 .channels span { font-size: 14px; color: var(--color-aqua-deep); }
 .channels strong { font-weight: 500; font-size: 16px; overflow-wrap: anywhere; }
-.desktop-return { position: fixed; left: 4vw; top: 2.4svh; z-index: 66; display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: 999px; background: var(--color-ink); color: var(--color-lemon); font-size: 14px; font-weight: 500; box-shadow: 0 14px 34px -12px rgba(0, 0, 0, .6); cursor: pointer; }
-.desktop-return:focus-visible { outline: 3px solid var(--color-aqua-deep); outline-offset: 3px; }

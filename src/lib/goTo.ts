@@ -38,5 +38,5 @@ export function jumpTo(id: string) {
   setTimeout(stop, 2000)
 }
 
-/** Go to a section from anywhere: leaves the desktop first if it is open. */
+/** Go to a section from anywhere, closing whatever is open on the way. */
 export const goToSection = (id: string) => window.dispatchEvent(new CustomEvent('desktop:leave', { detail: id }))

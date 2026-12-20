@@ -1,17 +1,17 @@
-// Featured highlights: the nine projects on the ring. The ones with a deck take
-// their name, line and cover colour from content/projects, so they look the same
-// here and in the project index; every card opens a note first.
-import { projectById, type NoteId } from '../../content/projects'
+// Selected Work: the nine projects Ankita made a thumbnail for, and only those. The
+// names and labels are the ones written on the thumbnails; every card opens the note
+// its work belongs to.
+import type { NoteId } from '../../content/projects'
 
 /** Extra scroll (svh) the ring stays pinned for. */
 export const SCROLL_LENGTH = 320
 
 export type WorkProject = {
   title: string
-  /** Category line, shown in mono under the title and on the cover. */
+  /** The thumbnail's own label, shown in mono under the title. */
   subtitle: string
-  /** Cover colour and the text colour that reads on it. */
-  cover: { background: string; ink: string }
+  /** Her thumbnail, 4:5 like the ring's cards, so nothing is cropped. */
+  image: string
   /** Aqua or lemon: the room's light re-tints to it when the card is featured. */
   accent: string
   /** The note its card opens. */
@@ -20,22 +20,16 @@ export type WorkProject = {
 
 const AQUA = '#3cc4bf'
 const LEMON = '#f5c518'
-const CREAM = '#fbf7ea'
-const INK = '#1d1b17'
-
-const strategy = (id: string, accent: string): WorkProject => {
-  const p = projectById(id)!
-  return { title: p.name, subtitle: p.category, cover: { background: p.accent, ink: p.ink }, accent, note: p.id }
-}
+const thumbnail = (name: string) => `/media/work/${name}.webp`
 
 export const WORK: WorkProject[] = [
-  strategy('reupyog', AQUA),
-  strategy('doodlage', LEMON),
-  strategy('uppercase', AQUA),
-  strategy('air-india', LEMON),
-  strategy('rendvo', AQUA),
-  { title: 'That Hit Different', subtitle: 'Podcast', cover: { background: '#f7e34b', ink: INK }, accent: LEMON, note: 'hosting' },
-  { title: 'A Circular Revolution', subtitle: 'Podcast · executed end to end and hosted', cover: { background: '#0d6b68', ink: CREAM }, accent: AQUA, note: 'hosting' },
-  { title: 'Shopping Therapist', subtitle: 'Creator series · sustainable fashion', cover: { background: '#ef8064', ink: INK }, accent: LEMON, note: 'creator-portfolio' },
-  { title: 'Clean Beauty Shelf', subtitle: 'Creator series · clean beauty', cover: { background: '#c9ebe6', ink: INK }, accent: AQUA, note: 'creator-portfolio' },
+  { title: 'ReUpyog', subtitle: 'Brand building & positioning', image: thumbnail('reupyog'), accent: AQUA, note: 'brand-thinking' },
+  { title: 'That Hit Different', subtitle: 'Podcast host · HT Smartcast', image: thumbnail('that-hit-different'), accent: LEMON, note: 'hosting' },
+  { title: 'Doodlage', subtitle: 'Communication strategy', image: thumbnail('doodlage'), accent: AQUA, note: 'doodlage' },
+  { title: 'GoaCast 2024', subtitle: 'Podcast host · featuring Prajakta Koli', image: thumbnail('goacast'), accent: LEMON, note: 'hosting' },
+  { title: 'Rendvo', subtitle: 'Communication strategy', image: thumbnail('rendvo'), accent: AQUA, note: 'rendvo' },
+  { title: '@ankita.pahwa', subtitle: 'UGC for sustainable brands', image: thumbnail('ugc'), accent: LEMON, note: 'creator-portfolio' },
+  { title: 'Air India', subtitle: 'Capstone · IIM Indore', image: thumbnail('air-india'), accent: AQUA, note: 'air-india' },
+  { title: 'A Circular Revolution', subtitle: 'Podcast host · HT Smartcast', image: thumbnail('a-circular-revolution'), accent: LEMON, note: 'hosting' },
+  { title: 'follow.us/startups', subtitle: 'Content lead · host', image: thumbnail('follow-us-startups'), accent: AQUA, note: 'hosting' },
 ]

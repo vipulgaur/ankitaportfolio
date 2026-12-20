@@ -12,32 +12,32 @@ const SKILLS = [
   'Creator collaborations', 'Partnership development & pitch strategy', 'End-to-end content production',
 ]
 export const ABOUT_PAGES = [
-  { picture: '/media/moodboard/cosy-illustrated.webp', alt: 'Ankita with a coffee and her laptop in a hand-drawn living room', title: 'A little about me', note: 'curiosity looks good on you ✦', paragraphs: [
+  { picture: '/media/about/01.webp', alt: 'Ankita smiling in a green knitted headband, in front of a hand-drawn lemon sun', title: 'A little about me', note: 'curiosity looks good on you ✦', paragraphs: [
     "I'm a creative strategist, storyteller and brand builder. Basically, I'm interested in why people care about things, what makes a story stick, and how brands can become a little more interesting than what they're selling. If you’re a sustainability-first, purpose-driven brand, you already have my undivided attention. Tell me everything from the beginning.",
   ] },
-  { picture: '/media/moodboard/mics-folders.webp', alt: 'Ankita behind a row of microphones, with doodled folders around her', title: 'It started with stories', note: 'good questions. better stories.', paragraphs: [
+  { picture: '/media/about/02.webp', alt: 'Ankita in a lilac blazer, looking down at her microphone, with doodled headphones and sound waves', title: 'It started with stories', note: 'good questions. better stories.', paragraphs: [
     "My career started with stories. I spent my early years in podcasting and audio production, creating shows, interviewing people and figuring out how to make conversations worth listening to. At HT Media, I produced over 100 podcasts, and later moved into founder-led content and interviews at follow.us/startups. Somewhere along the way, I realised I wasn't just interested in telling stories. I was fascinated by the thinking behind them: the insight, the positioning, the idea that makes someone stop scrolling and pay attention.",
   ] },
-  { picture: '/media/moodboard/studio-phone.webp', alt: 'Ankita on a yellow telephone, surrounded by scribbled notes', title: 'From curiosity to brands', note: 'connect the dots ↗', paragraphs: [
+  { picture: '/media/about/03.webp', alt: 'Ankita laughing and pointing at her certificate folder, in front of hand-drawn arches', title: 'From curiosity to brands', note: 'connect the dots ↗', paragraphs: [
     "That curiosity drew me towards the world of brands, communication and storytelling. An Executive Programme in Marketing, Branding & Advertising at IIM Indore helped me bring that curiosity into a more structured practice.",
     "I went on to co-found ReUpyog, a circular technology startup, where I led brand and communication from the ground up. I worked across everything from positioning and messaging to partnership pitches, business development and on-ground campaigns. It taught me something important: a good idea is only as good as your ability to make people understand it, believe in it and act on it.",
   ] },
-  { picture: '/media/moodboard/cosy-lineart.webp', alt: 'Ankita with her laptop on a sofa sketched in red line', title: 'Building things people care about', note: 'a little intention goes a long way ♡', paragraphs: [
+  { picture: '/media/about/04.webp', alt: 'Ankita in a yellow top, working at her laptop under a doodled lamp', title: 'Building things people care about', note: 'a little intention goes a long way ♡', paragraphs: [
     "More recently, I led marketing and brand communication for Rendvo, a meet-first dating app launching in London. I worked on its positioning, narrative, creative direction, social strategy and launch communication, taking the brand from an early-stage idea to a recognisable digital presence.",
     "Alongside all of this, I've built my own creator platform around sustainable fashion, clean beauty and more conscious ways of living. I've collaborated with 100+ sustainable fashion and beauty brands, and it's given me a perspective I bring into my work: sustainability shouldn't feel like a lecture. It should feel like something people want to be part of.",
   ] },
-  { picture: '/media/moodboard/desk-travel.webp', alt: 'Ankita at her desk with travel photos and doodles', title: 'The bigger story', note: 'ideas → things that happen', paragraphs: [
+  { picture: '/media/about/05.webp', alt: 'Ankita in a white cap, hugging a fluffy white poodle among doodled clouds and flowers', title: 'The bigger story', note: 'ideas → things that happen', paragraphs: [
     "Today, my work sits somewhere between creative strategy, brand communication, content and storytelling. I love finding the bigger story a brand isn't telling yet, turning it into a clear direction, and then figuring out how to bring that idea to life, whether that's through a campaign, a content series, a social strategy, a partnership or a conversation.",
     "I'm equally happy in the big-picture brainstorming room and in the details of a script, a deck or a content calendar. I like asking questions, connecting dots and making things happen.",
     "And outside work? I'm usually documenting something, collecting stories, falling down a rabbit hole about a brand, or romanticising a really good secondhand find.",
   ] },
-  { picture: '/media/moodboard/desktop-collage.webp', alt: 'A collage of Ankita at work with notes and scribbles', title: 'WHAT I BRING TO THE TABLE', note: 'A little bit of everything, with a lot of intention.', paragraphs: [
+  { picture: '/media/about/06.webp', alt: 'Ankita resting her chin on her hand, with doodles of a bulb, a mic, headphones and a camera around her', title: 'WHAT I BRING TO THE TABLE', note: 'A little bit of everything, with a lot of intention.', paragraphs: [
     "If there's one thing that connects everything I've done, it's this: I'm always looking for the story beneath the surface.",
     "Glad you're here. Have a look around the other folders of my desktop.",
   ], skills: SKILLS },
 ]
 
-/** Left side of a spread: one of Ankita's doodled pictures, taped in. */
+/** Left side of a spread: one of Ankita's own photos, cut out and doodled around, taped in. */
 function PicturePage({ index }: { index: number }) {
   const { picture, alt } = ABOUT_PAGES[index]!
   return <div className="about-book-page about-book-page-left">
@@ -52,7 +52,7 @@ function StoryPage({ index }: { index: number }) {
   return <article className="about-book-page about-book-page-right">
     {/* one page at a time on phones: the picture moves in here */}
     <img className="about-book-inline-photo" src={page.picture} alt="" draggable={false} />
-    <span className="about-book-chapter">THE ANKITA NOTES / {String(index + 1).padStart(2, '0')}</span>
+    <span className="about-book-chapter">THE ANKITA NOTES</span>
     <h4>{page.title}</h4>
     <p className="about-book-scribble">{page.note}</p>
     {page.skills && <ul>{page.skills.map((skill) => <li key={skill}>{skill}</li>)}</ul>}

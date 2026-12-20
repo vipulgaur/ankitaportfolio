@@ -53,7 +53,7 @@ export function PlayFilmButton({ compact }: { compact: boolean }) {
   )
 }
 
-type Mark = { label: string; at: number; y: number; /** Below the desktop: go straight there instead of locking into it. */ passes?: boolean }
+type Mark = { label: string; at: number; y: number }
 
 export function FilmTimeline() {
   const { playing } = useFilm()
@@ -71,8 +71,8 @@ export function FilmTimeline() {
       setMarks([
         { label: 'Hello', at: 0, y: 0 },
         { label: 'Desktop', at: m.desktop / m.max, y: m.desktop },
-        { label: 'Work', at: m.workTop / m.max, y: m.workTop, passes: true },
-        ...m.below.map((c) => ({ label: c.label, at: c.top / m.max, y: c.top, passes: true })),
+        { label: 'Work', at: m.workTop / m.max, y: m.workTop },
+        ...m.below.map((c) => ({ label: c.label, at: c.top / m.max, y: c.top })),
       ])
     }
     measure()
@@ -149,13 +149,12 @@ export function FilmTimeline() {
               type="button"
               onClick={() => {
                 stopFilm()
-                window.dispatchEvent(new CustomEvent<number | null>('desktop:pass', { detail: m.passes ? m.y : null }))
                 smoothScrollTo(m.y, 2.2)
               }}
               aria-current={i === active ? 'step' : undefined}
               className={`rounded-full px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.16em] shadow-[0_4px_12px_rgba(13,107,104,0.12)] transition-colors focus-visible:outline-2 focus-visible:outline-aqua-deep ${i === active ? 'bg-aqua-deep text-cream' : 'bg-cream/95 text-ink/70 hover:text-ink'}`}
             >
-              {String(i + 1).padStart(2, '0')} {m.label}
+              {m.label}
             </button>
           </li>
         ))}

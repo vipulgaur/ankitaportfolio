@@ -1,4 +1,4 @@
-// Chapter 10, the last one: four reasons to write, each with its own letter to
+// Work with Ankita: four reasons to write, each with its own letter to
 // edit. Nothing is sent or kept here: the visitor's own mail app does the sending.
 import { useRef, useState } from 'react'
 import { Check, Copy, Mail } from 'lucide-react'
@@ -51,7 +51,7 @@ export function WorkWithAnkita() {
 
   return (
     <section id="contact" tabIndex={-1} aria-labelledby="contact-title" className="contact outline-none">
-      <SectionHead kicker="10 · Work with Ankita" title={CONTACT_TITLE} titleId="contact-title">
+      <SectionHead title={CONTACT_TITLE} titleId="contact-title">
         <p className="mt-5 max-w-[46ch] text-[17px] leading-relaxed">{CONTACT_INTRO}</p>
       </SectionHead>
       <div className="contact-desk">
@@ -74,7 +74,6 @@ export function WorkWithAnkita() {
               }}
               onKeyDown={(e) => onTabKey(e, i)}
             >
-              <span className="contact-no" aria-hidden>{String(i + 1).padStart(2, '0')}</span>
               <span className="contact-label">{t.label}</span>
               <span className="contact-go" aria-hidden>LET’S TALK →</span>
             </button>

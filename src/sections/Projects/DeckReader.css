@@ -54,7 +54,7 @@
 
 /* the note and the folder it was opened from step aside, as if the deck had been
    picked up off the page */
-html:has(.deck-reader) :is(.note-window, .note-backdrop, .desk-sheet) { visibility: hidden; }
+html:has(.deck-reader) :is(.note-window, .note-backdrop, .folder-window) { visibility: hidden; }
 
 @keyframes deck-open { from { transform: rotateY(0); } to { transform: rotateY(-180deg); } }
 @keyframes deck-right { from { opacity: .2; transform: translateX(36px); } }
@@ -74,9 +74,9 @@ html:has(.deck-reader) :is(.note-window, .note-backdrop, .desk-sheet) { visibili
 @media (max-width: 350px) { .deck-zoom { display: none; } }
 /* a phone on its side: nearly all of the height goes to the page */
 @media (max-height: 480px) {
-  .deck-reader { inset: 8px 12px 6px; }
+  .book-frame.deck-reader { inset: 8px 12px 6px; }
   .deck-reader .book-close { top: 0; right: 0; }
-  .deck-window { padding: 0; }
+  .book-window.deck-window { padding: 0; }
   .deck-window .book-status { position: absolute; clip-path: inset(50%); }
   .deck-controls { flex-direction: row; justify-content: center; gap: 12px; margin-top: 6px; }
   .deck-controls .little-book-footer { margin: 0; gap: 6px; }

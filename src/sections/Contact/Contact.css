@@ -1,12 +1,11 @@
-.contact { padding: clamp(64px, 11vh, 120px) 4vw clamp(72px, 12vh, 130px); background: var(--color-aqua-deep); color: var(--color-cream); }
+.contact { padding: clamp(64px, 11vh, 120px) 4vw calc(clamp(64px, 11vh, 120px) + clamp(44px, 8vw, 120px)); background: var(--color-aqua-deep); color: var(--color-cream); }
 .contact-desk { display: grid; gap: 18px; margin-top: clamp(28px, 5vh, 52px); }
 .contact-tabs { display: grid; align-content: start; border-top: 1px solid rgba(251, 247, 234, .3); }
-.contact-tabs button { display: grid; grid-template-columns: 34px 1fr; align-items: center; gap: 2px 8px; min-height: 64px; padding: 14px 12px; border-bottom: 1px solid rgba(251, 247, 234, .3); text-align: left; cursor: pointer; transition: background 160ms, color 160ms; }
+.contact-tabs button { display: grid; align-items: center; gap: 4px; min-height: 64px; padding: 14px 12px; border-bottom: 1px solid rgba(251, 247, 234, .3); text-align: left; cursor: pointer; transition: background 160ms, color 160ms; }
 .contact-tabs button:hover { background: rgba(251, 247, 234, .1); }
 .contact-tabs button[aria-selected='true'] { background: var(--color-lemon); color: var(--color-ink); }
-.contact-no { font: 13px var(--font-mono); }
 .contact-label { font: 560 20px/1.2 var(--font-display); }
-.contact-go { grid-column: 2; font-size: 12px; font-weight: 500; letter-spacing: .08em; }
+.contact-go { font-size: 12px; font-weight: 500; letter-spacing: .08em; }
 .contact-letter { display: flex; flex-direction: column; min-width: 0; padding: 6px 22px 22px; border-radius: 14px; background: #fffdf5; color: var(--color-ink); box-shadow: 0 30px 60px -30px rgba(0, 0, 0, .6); }
 .contact-to, .contact-letter > label:not(.contact-body) { display: grid; grid-template-columns: 66px minmax(0, 1fr); align-items: center; min-height: 52px; border-bottom: 1px solid rgba(29, 27, 23, .14); font-size: 16px; overflow-wrap: anywhere; }
 .contact-letter span:not(.sr-only) { font-size: 14px; color: var(--color-aqua-deep); }

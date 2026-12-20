@@ -34,21 +34,19 @@
 .note-back { position: absolute; left: 10px; top: 8px; display: flex; align-items: center; gap: 5px; min-height: 44px; padding: 0 12px; border-radius: 10px; color: var(--color-aqua-deep); font-size: 15px; cursor: pointer; }
 .note-back span { font-size: 24px; line-height: 1; translate: 0 -2px; }
 .note-back:hover { background: color-mix(in srgb, var(--color-ink) 6%, transparent); }
-.deck-backdrop { z-index: 2100; }
+.deck-backdrop { --layer: 2100; }
 .deck-loading { position: fixed; inset: 0; z-index: 2101; display: grid; place-items: center; font: 26px var(--font-hand); color: var(--color-aqua-deep); pointer-events: none; }
 
 /* ---- project covers */
 .project-cover { position: relative; display: flex; flex-direction: column; width: 100%; aspect-ratio: 4 / 5; overflow: hidden; padding: 8cqw; border: 0; border-radius: 14px; text-align: left; cursor: pointer; container-type: inline-size; box-shadow: 0 12px 26px -12px rgba(13, 60, 58, .5); transition: transform 260ms cubic-bezier(.2, .8, .2, 1), box-shadow 260ms; }
 .project-cover:hover { transform: translateY(-5px) rotate(-.6deg); box-shadow: 0 24px 40px -16px rgba(13, 60, 58, .55); }
 .project-cover > * { position: relative; }
-.project-cover-top { font: 500 13px var(--font-mono); opacity: .8; }
 .project-cover-name { margin-top: auto; font: 560 var(--name)/.98 var(--font-display); letter-spacing: -.02em; }
 .project-cover-category { margin-top: 12px; font: 500 clamp(12px, 5.4cqw, 15px)/1.35 var(--font-sans); }
 .project-cover-open { margin-top: 14px; padding-top: 10px; border-top: 1px solid currentColor; font: 500 13px var(--font-sans); }
 .project-cover > .project-cover-ghost { position: absolute; right: -8cqw; top: -22cqw; font: 600 118cqw/1 var(--font-display); opacity: .11; pointer-events: none; }
 /* a small cover keeps its name and its line; the prompt to open it goes */
 @container (max-width: 165px) { .project-cover-open { display: none; } .project-cover-category { margin-top: 8px; } }
-@container (max-width: 105px) { .project-cover-top { display: none; } }
 
 /* ---- Hosting & Interviews */
 .series-card { display: flex; flex-direction: column; gap: 14px; margin-top: 1.2em; padding: 18px 20px; border-radius: 14px; background: var(--color-aqua-deep); color: var(--color-cream); transition: background 160ms; break-inside: avoid; }
@@ -57,9 +55,8 @@
 .series-cta { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: var(--color-lemon); font-size: 15px; font-weight: 500; line-height: 1.3; }
 .episodes { margin-top: 10px; }
 .episodes li { break-inside: avoid; }
-.episodes a { display: grid; grid-template-columns: 24px 1fr auto; align-items: center; gap: 10px; min-height: 46px; padding: 6px; border-bottom: 1px solid color-mix(in srgb, var(--color-ink) 14%, transparent); }
+.episodes a { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 10px; min-height: 46px; padding: 6px; border-bottom: 1px solid color-mix(in srgb, var(--color-ink) 14%, transparent); }
 .episodes a:hover { background: color-mix(in srgb, var(--color-lemon) 28%, transparent); }
-.episode-no { font: 12px var(--font-mono); color: var(--color-aqua-deep); }
 .episode-title { font-size: 14.5px; font-weight: 500; line-height: 1.3; }
 .episode-title small { margin-left: 7px; font-size: 13px; font-weight: 400; color: color-mix(in srgb, var(--color-ink) 68%, transparent); }
 .episode-go { display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 500; color: var(--color-aqua-deep); }

@@ -55,7 +55,7 @@
 }
 
 html {
-  /* locking the desktop hides the scrollbar: keep its room so nothing shifts */
+  /* an open folder or note hides the scrollbar: keep its room so nothing shifts */
   scrollbar-gutter: stable;
   background: var(--color-cream);
   color: var(--color-ink);

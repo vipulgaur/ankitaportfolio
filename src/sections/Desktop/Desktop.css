@@ -1,0 +1,53 @@
+/* ---- the laptop's screen, full size. The section is a little taller than the
+   screen it shows, so the page rests there for a moment on its way down: the same
+   extra the hero has (Hero.tsx), since the two change places on the way. */
+.world { --screen: max(100svh, 640px); position: relative; height: var(--screen); }
+.desk-stage { position: sticky; top: 0; height: var(--screen); overflow: hidden; color: var(--color-ink); }
+@media (prefers-reduced-motion: no-preference) {
+  .world { --rest: 80svh; height: calc(var(--screen) + var(--rest)); margin-top: calc(-1 * (var(--screen) + var(--rest))); }
+}
+
+/* everything below is sized from this box */
+.desk { position: relative; width: 100%; height: 100%; container: desk / size; }
+.desk-body { position: absolute; inset: 36px 0 0; display: flex; flex-direction: column; align-items: center; justify-content: space-evenly; padding: 4px 4cqw max(10px, 1.4cqh); }
+
+.desk-intro { text-align: center; }
+.desk-intro h2 { font: 560 min(3.1cqw, 6.2cqh)/1 var(--font-display); letter-spacing: -.01em; text-transform: uppercase; font-variation-settings: 'SOFT' 60, 'opsz' 144; }
+.desk-roles { margin-top: 1.5cqh; font-size: clamp(12px, min(1.02cqw, 2cqh), 19px); font-weight: 500; line-height: 1.35; color: var(--color-aqua-deep); }
+.desk-line { max-width: 74ch; margin: .45cqh auto 0; font-size: clamp(12px, min(.9cqw, 1.75cqh), 16px); line-height: 1.42; color: color-mix(in srgb, var(--color-ink) 76%, transparent); text-wrap: balance; }
+
+/* eleven folders: six over five, then 4-4-3 on a tablet and 3-3-3-2 on a phone */
+.desk-folders { --across: 6; --gap: 1.6cqw; --icon: min(12.8cqw, 22cqh, 260px); display: flex; flex-wrap: wrap; justify-content: center; gap: min(2.6cqh, 28px) var(--gap); max-width: calc(var(--across) * (var(--icon) + 1.2cqw) + (var(--across) - 1) * var(--gap) + 2px); }
+.desk-folders li { width: calc((100% - (var(--across) - 1) * var(--gap)) / var(--across)); }
+.desk-folders button { display: flex; flex-direction: column; align-items: center; gap: min(.7cqh, 6px); width: 100%; border-radius: 16px; cursor: pointer; outline: none; }
+.desk-folders svg { display: block; width: var(--icon); height: auto; transition: transform 220ms cubic-bezier(.2, 1.4, .4, 1); }
+.desk-folders button:hover svg { transform: translateY(-5px) rotate(-3deg); }
+.desk-folders button:active svg { transform: scale(.95); }
+.desk-folders span { max-width: 100%; padding: 1px 6px; border-radius: 6px; font-size: clamp(13px, min(1.05cqw, 2.05cqh), 20px); font-weight: 500; line-height: 1.18; text-align: center; text-wrap: balance; }
+.desk-folders button:hover span, .desk-folders button:focus-visible span { background: var(--color-aqua-deep); color: var(--color-cream); }
+.desk-folders button:focus-visible { background: color-mix(in srgb, var(--color-aqua) 22%, transparent); outline: 2px solid var(--color-aqua-deep); outline-offset: 2px; }
+
+.desk-on { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 18px; border-radius: 999px; font: 1.5rem/1 var(--font-hand); color: var(--color-aqua-deep); cursor: pointer; }
+.desk-on:hover { background: color-mix(in srgb, var(--color-aqua) 20%, transparent); }
+.desk-on:focus-visible { outline: 2px solid var(--color-aqua-deep); outline-offset: 2px; }
+
+@container desk (max-width: 999px) {
+  .desk-intro h2 { font-size: min(4.9cqw, 5.4cqh); }
+  .desk-folders { --across: 4; --gap: 2.2cqw; --icon: min(17cqw, 13cqh); gap: 1.8cqh var(--gap); max-width: 100%; }
+}
+@container desk (max-width: 599px) {
+  .desk-intro h2 { max-width: 13em; margin: 0 auto; font-size: min(7.4cqw, 4.4cqh); text-wrap: balance; }
+  .desk-roles { margin-top: 1cqh; font-size: min(3cqw, 13px); white-space: nowrap; }
+  .desk-line { font-size: 12.5px; }
+  .desk-folders { --across: 3; --gap: 6px; --icon: min(22cqw, 10.4cqh); gap: 1cqh var(--gap); }
+  .desk-folders button { gap: 2px; }
+  .desk-folders span { padding: 1px 2px; font-size: 12px; line-height: 1.14; }
+}
+@media (prefers-reduced-motion: reduce) { .desk-folders svg { transition: none; } }
+
+/* ---- a folder, floating over the page in the About book's frame */
+.folder-backdrop { --layer: 1000; }
+.folder-window { position: fixed; z-index: 1001; animation: book-arrive 340ms cubic-bezier(.2, .9, .3, 1); }
+@media (prefers-reduced-motion: reduce) { .folder-window { animation: none; } }
+.desktop-return { position: fixed; left: 4vw; top: 2.4svh; z-index: 66; display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: 999px; background: var(--color-ink); color: var(--color-lemon); font-size: 14px; font-weight: 500; box-shadow: 0 14px 34px -12px rgba(0, 0, 0, .6); cursor: pointer; }
+.desktop-return:focus-visible { outline: 3px solid var(--color-aqua-deep); outline-offset: 3px; }

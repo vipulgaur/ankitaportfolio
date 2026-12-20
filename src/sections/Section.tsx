@@ -1,11 +1,11 @@
-// The opening every section below the project ring shares: chapter line, then title.
+// The opening every section below the project ring shares. Titles are set exactly as
+// Ankita capitalises them: no chapter numbers, no all-caps.
 import type { ReactNode } from 'react'
 
-export function SectionHead({ kicker, title, titleId, children }: { kicker: string; title: string; titleId: string; children?: ReactNode }) {
+export function SectionHead({ title, titleId, children }: { title: string; titleId: string; children?: ReactNode }) {
   return (
     <header>
-      <p className="font-mono text-[11px] uppercase tracking-[0.2em] opacity-85">{kicker}</p>
-      <h2 id={titleId} className="mt-3 font-display text-[clamp(2rem,4.2vw,4rem)] uppercase leading-[0.95] tracking-[-0.01em] text-balance" style={{ fontVariationSettings: "'SOFT' 80, 'opsz' 144" }}>
+      <h2 id={titleId} className="font-display text-[clamp(2.2rem,4.6vw,4.4rem)] leading-[0.98] tracking-[-0.015em] text-balance" style={{ fontVariationSettings: "'SOFT' 80, 'opsz' 144" }}>
         {title}
       </h2>
       {children}

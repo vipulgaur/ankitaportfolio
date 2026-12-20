@@ -1,4 +1,4 @@
-// Chapter 09: "A little detour" (a little bit of everything that makes her, her)
+// "A little detour" (a little bit of everything that makes her, her)
 //
 //   01 curiosity  Ankita's photo sticker, doodled around, asks the visitor in
 //   02 the drop   click: she pops into confetti, her denim jhola falls in
@@ -88,8 +88,7 @@ export function InMyBag() {
       const split = SplitText.create(title, { type: 'words,chars', mask: 'chars' })
       gsap
         .timeline({ scrollTrigger: { trigger: el, start: 'top 70%', once: true } })
-        .from(el.querySelector('[data-kicker]'), { opacity: 0, y: 8, duration: 0.6 })
-        .from(split.chars, { yPercent: 115, duration: 1, ease: 'expo.out', stagger: 0.022 }, 0.1)
+        .from(split.chars, { yPercent: 115, duration: 1, ease: 'expo.out', stagger: 0.022 })
         .from(el.querySelector('[data-sub]'), { clipPath: 'inset(0 100% 0 0)', duration: 1, ease: 'power2.inOut' }, 0.5)
       return () => split.revert()
     },
@@ -152,10 +151,7 @@ export function InMyBag() {
       </div>
 
       <div className={`pointer-events-none relative z-10 px-[4vw] pt-[12svh] transition-opacity duration-500 md:pt-[13svh] ${focused ? 'opacity-0' : ''}`}>
-        <p data-kicker className="font-mono text-[11px] uppercase tracking-[0.2em] text-aqua-deep">
-          09 · In my bag
-        </p>
-        <h2 id="bag-title" className="mt-3 max-w-[13ch] font-display text-[clamp(2rem,4.2vw,4rem)] uppercase leading-[0.95] tracking-[-0.01em]" style={{ fontVariationSettings: "'SOFT' 80, 'opsz' 144" }}>
+        <h2 id="bag-title" className="max-w-[13ch] font-display text-[clamp(2.2rem,4.6vw,4.4rem)] leading-[0.98] tracking-[-0.015em]" style={{ fontVariationSettings: "'SOFT' 80, 'opsz' 144" }}>
           A little detour
         </h2>
         <p data-sub className="mt-2 font-hand text-[clamp(1.3rem,2vw,1.8rem)] leading-tight text-aqua-deep">

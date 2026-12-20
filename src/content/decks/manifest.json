@@ -57,12 +57,18 @@
   "pages": 12,
   "width": 2200,
   "height": 1238,
-  "pdfBytes": 720629
+  "pdfBytes": 720511
  },
  "resume": {
   "pages": 2,
   "width": 1700,
-  "height": 2404,
-  "pdfBytes": 185542
+  "height": 2405,
+  "pdfBytes": 186804
+ },
+ "brand-thinking": {
+  "pages": 23,
+  "width": 2200,
+  "height": 1238,
+  "pdfBytes": 942957
  }
 }

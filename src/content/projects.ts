@@ -1,6 +1,6 @@
 // Every project and every folder with a note, in one place. A project keeps the
 // same id, name, colour, note and deck wherever it appears: the index in
-// Communication & Creative Strategy, Featured Highlights and the deck reader.
+// Communication & Creative Strategy, Selected Work and the deck reader.
 // Wording lives in notes.json, taken word for word from Ankita's documents.
 import NOTES from './notes.json'
 import DECKS from './decks/manifest.json'
@@ -43,12 +43,12 @@ export const PROJECTS: Project[] = [
   { id: 'toothsi', name: 'Toothsi', category: 'A creator-led collaboration & storytelling proposal', accent: '#a9d8ec', ink: INK },
 ]
 
-export const projectById = (id: string) => PROJECTS.find((p) => p.id === id)
-
 /** Everything the shared reader can open. */
 export const DECK_INFO: Record<DeckId, { title: string; accent: string; ink: string }> = {
   ...(Object.fromEntries(PROJECTS.map((p) => [p.id, { title: p.name, accent: p.accent, ink: p.ink }])) as Record<DeckId, { title: string; accent: string; ink: string }>),
   'creator-portfolio': { title: 'Creator Portfolio', accent: '#3cc4bf', ink: INK },
+  // her second ReUpyog deck: the brand case study, not the pitch in the index
+  'brand-thinking': { title: 'ReUpyog x Ankita', accent: '#312c80', ink: CREAM },
   'social-media': { title: 'Social Media Strategy & Management', accent: '#f7e34b', ink: '#0d6b68' },
   // the only upright one: two pages, side by side like a book
   resume: { title: 'My Resume', accent: '#0d6b68', ink: CREAM },

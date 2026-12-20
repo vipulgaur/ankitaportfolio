@@ -24,7 +24,7 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
-const index = () => render(<><ProjectLayer />{PROJECTS.map((p, i) => <ProjectCover key={p.id} project={p} number={i + 1} />)}</>)
+const index = () => render(<><ProjectLayer />{PROJECTS.map((p) => <ProjectCover key={p.id} project={p} />)}</>)
 const cover = (name: string) => screen.getAllByRole('button', { hidden: true }).find((b) => b.className === 'project-cover' && b.textContent!.includes(name))!
 
 describe('project journey', () => {
@@ -37,15 +37,15 @@ describe('project journey', () => {
     opener.focus()
     fireEvent.click(opener)
     const last = noteOf(p.id).blocks.at(-1)!.p!
-    const view = screen.getByRole('button', { name: 'View Project' })
-    // View Project comes straight after her last paragraph
+    const view = screen.getByRole('button', { name: 'Continue' })
+    // Continue comes straight after her last paragraph
     expect(view.previousElementSibling).toHaveTextContent(last.replace(/\s+/g, ' '))
     expect(asked).toEqual([])
     fireEvent.click(view)
     await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent(`Page 1 of ${deckOf(p.id).pages}`), { timeout: 3000 })
     await waitFor(() => expect(asked).toEqual([`/media/decks/${p.id}/01.webp`, `/media/decks/${p.id}/02.webp`]))
     fireEvent.click(screen.getByRole('button', { name: 'Close project' }))
-    await waitFor(() => expect(screen.getByRole('button', { name: 'View Project' })).toHaveFocus())
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Continue' })).toHaveFocus())
     fireEvent.click(screen.getByRole('button', { name: 'Close note' }))
     await waitFor(() => expect(opener).toHaveFocus())
     expect(screen.queryByRole('dialog')).toBeNull()

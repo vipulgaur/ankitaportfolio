@@ -25,7 +25,7 @@ import { bindMedia } from '../../experience/audio'
 import { useDeviceCapabilities } from '../../hooks/useDeviceCapabilities'
 import { useVideoTimeline } from '../../hooks/useVideoTimeline'
 import { quadToMatrix3d } from '../../lib/perspectiveMapping'
-import { smoothScrollTo } from '../../lib/useSmoothScroll'
+import { layoutTop, smoothScrollTo } from '../../lib/useSmoothScroll'
 import { DesktopPreview } from '../Desktop/DesktopPreview'
 import { PROFILE } from '../Desktop/desktopApps'
 import { HERO_CUES, VIDEO } from './heroCues'
@@ -303,9 +303,8 @@ export function Hero() {
       const q = gsap.utils.selector(root)
       const tl = gsap.timeline({ paused: true, defaults: { ease: 'power3.out' } })
 
-      // ACT I: the note, the arrow into the bag, questions around her head
-      tl.from(q('[data-note]'), { opacity: 0, y: 14, rotation: -14, duration: 0.7 }, HERO_CUES.introNote)
-        .from(q('[data-draw="note"]'), { drawSVG: 0, duration: 0.7, stagger: 0.35, ease: 'power2.inOut' }, 0.75)
+      // ACT I: her one line, there from the first second, and questions around her head
+      tl.from(q('[data-id-item]'), { opacity: 0, y: 14, duration: 0.6 }, HERO_CUES.introNote)
         .from(q('[data-draw="search"]'), { drawSVG: 0, duration: 0.45, stagger: 0.35, ease: 'power2.inOut' }, 1.2)
         .from(q('[data-pop="search"]'), { scale: 0, transformOrigin: '50% 50%', duration: 0.3, stagger: 0.22, ease: 'back.out(3)' }, 1.5)
         .to(q('[data-doodle-search]'), { opacity: 0, duration: 0.35 }, HERO_CUES.nameThrow - 0.15)
@@ -333,7 +332,6 @@ export function Hero() {
           at,
         )
       })
-      tl.from(q('[data-note-name]'), { opacity: 0, y: 10, rotation: -14, duration: 0.5 }, HERO_CUES.nameSettled + 0.05)
 
       // ACT III: sunflowers burst out of the tripod's flight
       tl.from(q('[data-draw="trail"]'), { drawSVG: 0, duration: 0.62, ease: 'none' }, 5.0)
@@ -376,11 +374,8 @@ export function Hero() {
         .to(dot, { y: -26, duration: 0.12, ease: 'power1.out' }, DOT_LAUNCH + 0.7)
         .to(dot, { y: 0, duration: 0.42, ease: 'bounce.out' }, DOT_LAUNCH + 0.82)
 
-      // ACT IV: who she is
-      tl.from(q('[data-id-item]'), { opacity: 0, y: 22, duration: 0.6, stagger: 0.12 }, HERO_CUES.nameSettled)
-        .from(q('[data-laptop-note]'), { opacity: 0, y: 12, duration: 0.45 }, HERO_CUES.laptopFound - 0.55)
-        .to(q('[data-note]'), { opacity: 0, duration: 0.4 }, HERO_CUES.laptopFound - 0.1)
-        .to(q('[data-draw="note"]'), { opacity: 0, duration: 0.4 }, HERO_CUES.laptopFound - 0.1)
+      // ACT IV: she goes back in for the laptop
+      tl.from(q('[data-laptop-note]'), { opacity: 0, y: 12, duration: 0.45 }, HERO_CUES.laptopFound - 0.55)
 
       // ACT V: light follows the laptop, the live screen fades over the baked one
       const glow = q('[data-laptop-glow]')[0]
@@ -509,8 +504,12 @@ export function Hero() {
         scrollTrigger: {
           trigger: root.current,
           start: 'top top',
-          // where the sticky stage lets go, and where the real desktop begins
-          end: () => `+=${el.offsetHeight - fitRef.current!.vh}`,
+          // where the real desktop begins; the stage stays a little longer, so the
+          // zoom can glide to its end while the page is already there
+          end: () => {
+            const world = document.getElementById('world')
+            return `+=${(world ? layoutTop(world) : el.offsetHeight - fitRef.current!.vh) - 1}`
+          },
           scrub: 0.9,
           invalidateOnRefresh: true,
           onUpdate: (self) => {
@@ -519,8 +518,7 @@ export function Hero() {
             setDiving(self.progress > 0.34)
             // scrolled away and came back to the very top: play the intro again
             if (self.progress > 0.08) leftTopRef.current = true
-            // (desktop mode pins the body, which reads as scroll 0: that isn't the top)
-            else if (self.progress < 0.002 && self.direction < 0 && leftTopRef.current && phaseRef.current === 'ready' && document.body.style.position !== 'fixed') {
+            else if (self.progress < 0.002 && self.direction < 0 && leftTopRef.current && phaseRef.current === 'ready') {
               leftTopRef.current = false
               requestAnimationFrame(() => replay())
             }
@@ -531,9 +529,9 @@ export function Hero() {
           unwarpRef.current = unwarp.k
           updateScreen(timeRef.current)
           setDive(tl.time())
-          // only while the page itself is past the dive: on the way back up the first
-          // scrubbed frame has still landed and would pull the visitor in again
-          if (tl.time() >= LANDED + 0.01 && tl.scrollTrigger?.progress === 1) window.dispatchEvent(new Event('desktop:enter'))
+          // the real desktop takes over, but only while the page itself is past the
+          // dive: on the way back up the first scrubbed frame has still landed
+          if (tl.time() >= LANDED + 0.01 && tl.scrollTrigger?.progress === 1) window.dispatchEvent(new Event('desktop:landed'))
         },
       })
       tl.to(q('[data-scroll-fade]'), { opacity: 0, duration: 0.14 }, 0)
@@ -592,30 +590,7 @@ export function Hero() {
         .to(unwarp, { k: 1, duration: LANDED - 0.46, ease: 'power2.inOut' }, 0.46)
         .to({}, { duration: 1 - LANDED }, LANDED)
 
-      // Desktop mode pins the page, which reads as scroll 0: hold the dive where it
-      // is meanwhile, and be fully landed again the moment the page is let go.
-      let heldAt: Fit | null = null
-      const onMode = (e: Event) => {
-        if (!(e as CustomEvent<boolean>).detail) return
-        heldAt = fitRef.current
-        tl.scrollTrigger?.disable(false)
-      }
-      const onUnlocked = () => {
-        const st = tl.scrollTrigger
-        if (!st) return
-        // no refresh here: it would rewind the dive for a frame. Only a window
-        // resized meanwhile needs measuring again.
-        st.enable(false, false)
-        if (heldAt && heldAt !== fitRef.current) ScrollTrigger.refresh()
-        st.update()
-        st.getTween()?.progress(1)
-        if (tl.progress() < st.progress) tl.progress(st.progress)
-      }
-      window.addEventListener('desktop:mode', onMode)
-      window.addEventListener('desktop:unlocked', onUnlocked)
       return () => {
-        window.removeEventListener('desktop:mode', onMode)
-        window.removeEventListener('desktop:unlocked', onUnlocked)
         delete el.dataset.dive
         html.removeAttribute('data-landing')
         unwarpRef.current = 0
@@ -661,7 +636,7 @@ export function Hero() {
       ref={root}
       data-hero
       aria-label="Introduction"
-      className={`relative ${animated ? 'h-[300svh]' : 'h-svh'} min-h-[640px]`}
+      className={`relative ${animated ? 'h-[380svh]' : 'h-svh'} min-h-[640px]`}
       style={{ background: narrow ? STAGE_BACKDROP_STACKED : STAGE_BACKDROP }}
     >
       <div className="sticky top-0 h-svh min-h-[640px] overflow-hidden">
@@ -741,11 +716,11 @@ export function Hero() {
           <h1 className="sr-only">{PROFILE.name}</h1>
           <p
             data-id-item
-            className={`${narrow ? 'max-w-[34rem] text-[clamp(1.35rem,4.2vw,2.2rem)]' : 'max-w-[30rem] text-[clamp(1.25rem,1.75vw,2.1rem)]'} font-display font-medium leading-[1.05] tracking-[-0.015em] text-ink`}
+            className={`${narrow ? 'text-[clamp(1.05rem,3.2vw,1.5rem)]' : 'text-[clamp(1rem,1.25vw,1.5rem)]'} font-display font-medium leading-[1.15] tracking-[-0.01em] text-ink`}
           >
-            I MAKE IDEAS HAPPEN. AND STORIES MATTER.
+            I make ideas happen and stories matter.
           </p>
-          <p data-laptop-note className={`${narrow ? 'mt-3 text-[clamp(1.2rem,4vw,1.65rem)]' : 'mt-3 text-[clamp(1.1rem,1.5vw,1.65rem)]'} font-hand leading-tight text-aqua-deep`}>
+          <p data-laptop-note className={`${narrow ? 'mt-2 text-[clamp(1.2rem,4vw,1.65rem)]' : 'mt-2 text-[clamp(1.1rem,1.5vw,1.65rem)]'} font-hand leading-tight text-aqua-deep`}>
             WAIT, let me find my laptop &amp; show you
           </p>
           <div className={`flex flex-wrap items-center ${narrow ? 'mt-4 gap-3' : 'mt-3 gap-2'}`}>

@@ -1,7 +1,6 @@
 // Shared pieces of Ankita Desktop, used both full-size (AnkitaDesktop) and as
 // the tiny preview mapped onto the laptop screen inside the hero video.
-import { useEffect, useRef, useState } from 'react'
-import gsap from 'gsap'
+import { useEffect, useState } from 'react'
 import type { AppIcon, DesktopApp } from './desktopApps'
 
 const TINTS = {
@@ -25,10 +24,11 @@ const GLYPHS: Record<AppIcon, string> = {
   jar: 'M41 25h18v5H41Zm2 5c0 4-6 4-6 10v16a4 4 0 0 0 4 4h18a4 4 0 0 0 4-4V40c0-6-6-6-6-10M44 45h12v7H44Z',
 }
 
-export function FolderIcon({ app, size = 72 }: { app: DesktopApp; size?: number }) {
+/** As wide as the place it is put in says. */
+export function FolderIcon({ app }: { app: DesktopApp }) {
   const t = TINTS[app.tint]
   return (
-    <svg viewBox="0 0 100 84" width={size} height={(size * 84) / 100} aria-hidden className="drop-shadow-[0_6px_10px_rgba(13,70,68,0.18)]">
+    <svg viewBox="0 0 100 84" aria-hidden className="drop-shadow-[0_6px_10px_rgba(13,70,68,0.18)]">
       <path d="M6 14a6 6 0 0 1 6-6h24l8 8h44a6 6 0 0 1 6 6v8H6Z" fill={t.back} />
       <rect x="6" y="20" width="88" height="58" rx="7" fill={t.front} />
       {GLYPHS[app.icon] && (
@@ -46,46 +46,13 @@ export function FolderIcon({ app, size = 72 }: { app: DesktopApp; size?: number 
   )
 }
 
-/** Pointer parallax: each layer marked data-depth drifts against the pointer by that many px. */
-function usePointerParallax(root: React.RefObject<HTMLDivElement | null>, enabled: boolean) {
-  useEffect(() => {
-    const el = root.current
-    if (!enabled || !el) return
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches || !matchMedia('(pointer: fine)').matches) return
-    const layers = [...el.querySelectorAll<HTMLElement>('[data-depth]')].map((l) => ({
-      depth: Number(l.dataset.depth),
-      x: gsap.quickTo(l, 'x', { duration: 1.2, ease: 'power3.out' }),
-      y: gsap.quickTo(l, 'y', { duration: 1.2, ease: 'power3.out' }),
-    }))
-    const onMove = (e: PointerEvent) => {
-      const nx = e.clientX / innerWidth - 0.5
-      const ny = e.clientY / innerHeight - 0.5
-      layers.forEach((l) => {
-        l.x(-nx * l.depth)
-        l.y(-ny * l.depth)
-      })
-    }
-    window.addEventListener('pointermove', onMove, { passive: true })
-    return () => {
-      window.removeEventListener('pointermove', onMove)
-      // back to rest, where it matches the laptop screen's copy
-      layers.forEach((l) => {
-        l.x(0)
-        l.y(0)
-      })
-    }
-  }, [root, enabled])
-}
-
 /** Cream-to-aqua wallpaper with a lemon glow and a few hand-drawn marks. */
-export function DesktopWallpaper({ parallax = false }: { parallax?: boolean }) {
-  const root = useRef<HTMLDivElement>(null)
-  usePointerParallax(root, parallax)
+export function DesktopWallpaper() {
   return (
-    <div ref={root} aria-hidden className="absolute inset-0 overflow-hidden bg-[linear-gradient(135deg,#fbf7ea_0%,#eaf3ea_45%,#bfe8e3_100%)]">
-      <div data-depth="46" className="absolute -right-[8%] -top-[18%] aspect-square w-[46%] rounded-full bg-[radial-gradient(closest-side,rgba(247,227,75,0.55),transparent)]" />
-      <div data-depth="30" className="absolute -bottom-[30%] -left-[10%] aspect-square w-[55%] rounded-full bg-[radial-gradient(closest-side,rgba(60,196,191,0.35),transparent)]" />
-      <svg data-depth="18" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" className="absolute -inset-[3%] h-[106%] w-[106%] opacity-60" fill="none">
+    <div aria-hidden className="absolute inset-0 overflow-hidden bg-[linear-gradient(135deg,#fbf7ea_0%,#eaf3ea_45%,#bfe8e3_100%)]">
+      <div className="absolute -right-[8%] -top-[18%] aspect-square w-[46%] rounded-full bg-[radial-gradient(closest-side,rgba(247,227,75,0.55),transparent)]" />
+      <div className="absolute -bottom-[30%] -left-[10%] aspect-square w-[55%] rounded-full bg-[radial-gradient(closest-side,rgba(60,196,191,0.35),transparent)]" />
+      <svg viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" className="absolute -inset-[3%] h-[106%] w-[106%] opacity-60" fill="none">
         <path d="M120 820c60-40 120-40 180 0s120 40 180 0" stroke="#0d6b68" strokeWidth="3" strokeLinecap="round" />
         <path d="M1450 600l9 22 22 9-22 9-9 22-9-22-22-9 22-9Z" fill="#f7e34b" />
         <path d="M1250 860a40 40 0 1 0 80 0 40 40 0 1 0-80 0" stroke="#3cc4bf" strokeWidth="3" strokeDasharray="6 10" />
@@ -103,11 +70,11 @@ function useClock() {
   return now
 }
 
-export function DesktopMenuBar({ compact = false, children }: { compact?: boolean; children?: React.ReactNode }) {
+export function DesktopMenuBar({ children }: { children?: React.ReactNode }) {
   const now = useClock()
   return (
     <div
-      className={`relative z-10 flex items-center justify-between bg-cream/80 text-ink ${compact ? 'h-[44px] px-6 text-[22px]' : 'h-9 px-4 text-[13px]'}`}
+      className="relative z-10 flex h-9 items-center justify-between bg-cream/80 px-4 text-[13px] text-ink"
     >
       <div className="flex items-center gap-5">
         <span className="flex items-center gap-2 font-display font-semibold">
@@ -116,7 +83,8 @@ export function DesktopMenuBar({ compact = false, children }: { compact?: boolea
         </span>
         {children}
       </div>
-      <span className={`tabular-nums text-ink/70 ${compact ? '' : 'mr-[170px] max-sm:hidden'}`}>
+      {/* room on the right for the play button */}
+      <span className="mr-[calc(4vw+26px)] tabular-nums text-ink/70 max-sm:hidden">
         {now.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' })}{' '}
         {now.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}
       </span>

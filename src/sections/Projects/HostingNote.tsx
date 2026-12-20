@@ -15,12 +15,11 @@ export function HostingNote() {
         <span className="sr-only">(opens in a new tab)</span>
       </a>
       <ol className="episodes">
-        {EPISODES.map((e, i) => {
+        {EPISODES.map((e) => {
           const watch = e.platform === 'YouTube'
           return (
             <li key={e.href}>
               <a href={e.href} target="_blank" rel="noreferrer">
-                <span className="episode-no" aria-hidden>{String(i + 1).padStart(2, '0')}</span>
                 <span className="episode-title">{e.title}<small>{e.platform}</small></span>
                 <span className="episode-go">{watch ? <Play size={14} aria-hidden /> : <Headphones size={14} aria-hidden />}{watch ? 'Watch' : 'Listen'}</span>
                 <span className="sr-only">(opens in a new tab)</span>

@@ -6,7 +6,10 @@
 .book-window { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 24px 8px 8px; }
 .book-close { position: absolute; right: 4px; top: -20px; z-index: 10; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; border: 1px solid color-mix(in srgb, var(--color-aqua-deep) 20%, transparent); background: var(--color-cream); color: var(--color-aqua-deep); font-size: 28px; cursor: pointer; box-shadow: 0 4px 16px color-mix(in srgb, var(--color-ink) 12%, transparent); }
 .book-close:focus-visible, .little-book-footer button:focus-visible { outline: 2px solid var(--color-aqua-deep); outline-offset: 3px; }
-.book-backdrop { position: fixed; inset: 0; z-index: 2000; background: color-mix(in srgb, var(--color-cream) 15%, transparent); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); pointer-events: auto; animation: book-fade 200ms ease-out; }
+/* `--layer` is how high this one lies: a note's by default. A folder's and a deck's say
+   their own. Never give one a z-index: it would be a tie with this rule, won by whichever
+   file happens to load last, and the backdrop then covers and blurs its own window. */
+.book-backdrop { position: fixed; inset: 0; z-index: var(--layer, 2000); background: color-mix(in srgb, var(--color-cream) 15%, transparent); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); pointer-events: auto; animation: book-fade 200ms ease-out; }
 
 /* the line and the buttons under the book */
 .book-status { flex-shrink: 0; text-align: center; font-size: 12px; margin: 8px 0; }

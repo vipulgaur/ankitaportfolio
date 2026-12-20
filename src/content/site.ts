@@ -2,8 +2,8 @@
 
 export const EMAIL = 'workwithankitapahwa@gmail.com'
 
-/* By the Numbers */
-export const NUMBERS_TITLE = 'Not just ideas. Actual impact.'
+/* The Work, in Numbers */
+export const NUMBERS_TITLE = 'The Work, in Numbers'
 export type Metric = { value: number; suffix: string; label: string; detail: string }
 export const METRICS: Metric[] = [
   { value: 6, suffix: '+', label: 'Years of experience', detail: 'Across content, marketing & brand building' },
@@ -14,7 +14,8 @@ export const METRICS: Metric[] = [
   { value: 14, suffix: 'K+', label: 'Creator community', detail: 'People across my social platforms' },
 ]
 
-/* Never Deleted: the pictures carry no captions; these words are for screen readers only */
+/* Behind the Frames: the pictures carry no captions; these words are for screen readers only */
+export const PHOTOS_TITLE = 'Behind the Frames'
 export const PHOTOS: { id: string; alt: string }[] = [
   'Ankita peeking out from behind a newspaper page announcing podcast award winners, with her show circled',
   'Ankita talking with a group of people beside open cardboard boxes',
@@ -39,7 +40,7 @@ export const PHOTOS: { id: string; alt: string }[] = [
   'Ankita on the GoaCast set, looking down at her microphone',
 ].map((alt, i) => ({ id: String(i + 1).padStart(2, '0'), alt }))
 
-/* The Idea Wall */
+/* The Idea Vault */
 export const REELS_TITLE = 'RUN THE TALK'
 /** The clip, its poster and its link share one number. */
 export const REELS: { id: number; href: string }[] = [
@@ -50,7 +51,7 @@ export const REELS: { id: number; href: string }[] = [
   { id: 5, href: 'https://www.instagram.com/reel/DXMJyopqO7T/?dmpr=b3hhaDliYWUwenlt' },
   { id: 6, href: 'https://www.instagram.com/reel/DW4K8l5KzBp/?cnvx=MW1tYWNkczlkOHlpag==' },
 ]
-export const VAULT_TITLE = 'WELCOME TO MY IDEA VAULT'
+export const VAULT_TITLE = 'Welcome to My Idea Vault'
 export const IDEAS = [
   'What if IKEA made renting furniture the coolest thing ever?',
   'The most sustainable outfit is probably already in your wardrobe.',

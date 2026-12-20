@@ -1,6 +1,5 @@
-// Hand-drawn layer over the video (stage px): the note and arrow into the bag,
-// question marks while she searches, the tripod's trail, stars, and two small
-// annotations. Strokes are revealed with DrawSVG on the video timeline.
+// Hand-drawn layer over the video (stage px): question marks while she searches, the
+// tripod's trail, stars, and a small note by the laptop. Strokes are revealed with DrawSVG on the video timeline.
 import { TRIPOD_PATH, pathAt } from './heroCoordinates'
 
 const INK = 'var(--color-aqua-deep)'
@@ -19,11 +18,6 @@ export function HeroDoodles() {
   return (
     <div aria-hidden className="pointer-events-none absolute inset-0">
       <svg viewBox="0 0 1920 1080" className="absolute inset-0 h-full w-full overflow-visible" fill="none">
-        {/* Act I: arrow from the note into the tote */}
-        <g data-doodle-note>
-          <path data-draw="note" d="M 872 690 C 822 694, 770 708, 724 738" stroke={INK} strokeWidth="3.2" strokeLinecap="round" />
-          <path data-draw="note" d="M 746 720 L 722 740 L 750 744" stroke={INK} strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
-        </g>
         {/* Act I: question marks around her head */}
         <g data-doodle-search>
           {[
@@ -55,16 +49,6 @@ export function HeroDoodles() {
         <path data-draw="laptop" d="M 1590 632 L 1568 644 L 1590 658" stroke={INK} strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
 
-      <p
-        data-note
-        className="absolute w-[330px] -rotate-6 font-hand leading-[1.05] text-aqua-deep"
-        style={{ left: 884, top: 610, fontSize: 40 }}
-      >
-        currently looking for my next big idea…
-      </p>
-      <p data-note-name className="absolute rotate-[-5deg] font-hand text-aqua-deep" style={{ left: 594, top: 300, fontSize: 36 }}>
-        hi, that's me!
-      </p>
       <p
         data-note-laptop
         className="absolute w-[170px] rotate-[-4deg] font-hand leading-[1.05] text-aqua-deep"

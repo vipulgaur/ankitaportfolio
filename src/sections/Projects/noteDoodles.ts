@@ -19,6 +19,7 @@ export const NOTE_DOODLES: Record<NoteId, { mark: DoodleName; margins: DoodleNam
   'indian-singles-socials': { mark: 'mugs', margins: ['heart', 'burst', 'flower', 'squiggle', 'star'] },
   'air-india': { mark: 'plane', margins: ['cloud', 'squiggle', 'star', 'cloud', 'heart'] },
   toothsi: { mark: 'tooth', margins: ['star', 'burst', 'heart', 'squiggle', 'flower'] },
+  'brand-thinking': { mark: 'bulb', margins: ['heart', 'squiggle', 'star', 'flower', 'arrow'] },
   'social-media': { mark: 'phone', margins: ['heart', 'hash', 'play', 'star', 'squiggle'] },
   'creator-portfolio': { mark: 'camera', margins: ['flower', 'squiggle', 'star', 'play', 'heart'] },
   hosting: { mark: 'mic', margins: ['bubble', 'squiggle', 'star', 'headphones', 'heart'] },

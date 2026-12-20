@@ -1,10 +1,9 @@
-// A project's cover: its name, its colour, nothing else. The same design is
-// drawn on canvas for the ring in Featured Highlights (Work/covers.ts).
+// A project's cover in the index: its name, its colour, nothing else.
 import type { Project } from '../../content/projects'
 import { journey } from './journey'
 import { nameSize } from './coverType'
 
-export function ProjectCover({ project, number }: { project: Project; number: number }) {
+export function ProjectCover({ project }: { project: Project }) {
   return (
     <button
       type="button"
@@ -13,7 +12,6 @@ export function ProjectCover({ project, number }: { project: Project; number: nu
       onClick={(e) => journey.openNote(project.id, e.currentTarget)}
     >
       <span className="project-cover-ghost" aria-hidden>{project.name[0]}</span>
-      <span className="project-cover-top" aria-hidden>{String(number).padStart(2, '0')}</span>
       <span className="project-cover-name">{project.name}</span>
       <span className="project-cover-category">{project.category}</span>
       <span className="project-cover-open" aria-hidden>Open note →</span>

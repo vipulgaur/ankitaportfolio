@@ -2,21 +2,22 @@
 // deck behind it, open as that note instead, and the Lore as its jar (see AnkitaDesktop).
 import type { ReactNode } from 'react'
 import { ArrowUpRight } from 'lucide-react'
-import { PROJECTS, STRATEGY, projectById, type Project } from '../../content/projects'
+import { PROJECTS, STRATEGY, type Project } from '../../content/projects'
 import { CHANNELS } from '../../content/site'
 import { goToSection } from '../../lib/goTo'
 import { BreakableAddress } from '../../components/BreakableAddress'
 import { Doodle } from '../../components/doodles/Doodle'
 import { PagedSheet, useTurnPage } from '../../components/reading/PagedSheet'
+import { PhotoPile } from '../Photos/PhotoPile'
 import { ProjectCover } from '../Projects/ProjectCover'
 import '../Projects/Notes.css'
 import './Folders.css'
 
 /** Four covers: one row of them, or two by two on a phone. */
-function Covers({ projects, from = 1 }: { projects: Project[]; from?: number }) {
+function Covers({ projects }: { projects: Project[] }) {
   return (
     <ul className="cover-grid">
-      {projects.map((p, i) => <li key={p.id}><ProjectCover project={p} number={from + i} /></li>)}
+      {projects.map((p) => <li key={p.id}><ProjectCover project={p} /></li>)}
     </ul>
   )
 }
@@ -42,23 +43,7 @@ function StrategyFolder({ corner }: { corner: ReactNode }) {
       <section className="strategy-index">
         <h4 className="folder-title">{STRATEGY.index}<Doodle name="bulb" /></h4>
         <Covers projects={PROJECTS.slice(0, 4)} />
-        <Covers projects={PROJECTS.slice(4)} from={5} />
-      </section>
-    </PagedSheet>
-  )
-}
-
-/** The ZIP's Brand Thinking folder is empty for now. Until its own material
- *  arrives it holds the four brand projects Ankita listed under it before. */
-const BRAND = ['reupyog', 'doodlage', 'uppercase', 'air-india'].map((id) => projectById(id)!)
-/** As tall as its one row of covers (two on a phone) and the title above them. */
-const brandHeight = (width: number) => 178 + (width < 648 ? (width - 60) * 1.25 + 12 : ((Math.min(width, 1180) - 182) / 4) * 1.25)
-function BrandFolder({ corner }: { corner: ReactNode }) {
-  return (
-    <PagedSheet corner={corner} ideal={brandHeight} doodles={['heart', 'squiggle', 'star', 'flower', 'arrow']}>
-      <section className="brand-folder">
-        <h4 className="folder-title">Brand Thinking<Doodle name="bulb" /></h4>
-        <Covers projects={BRAND} />
+        <Covers projects={PROJECTS.slice(4)} />
       </section>
     </PagedSheet>
   )
@@ -90,8 +75,8 @@ function OnlineFolder({ corner }: { corner: ReactNode }) {
 export function FolderContent({ id, close }: { id: string; close: ReactNode }) {
   switch (id) {
     case 'strategy': return <StrategyFolder corner={close} />
-    case 'brand': return <BrandFolder corner={close} />
     case 'online': return <OnlineFolder corner={close} />
+    case 'roll': return <PhotoPile corner={close} />
     default: return null
   }
 }

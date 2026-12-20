@@ -1,5 +1,5 @@
 // The path through a project: note first, then its deck. One store for every way
-// in (the project index, Featured Highlights, the folders), so closing always
+// in (the project index, Selected Work, the folders), so closing always
 // leads back to wherever the visitor came from.
 import { useSyncExternalStore } from 'react'
 import type { DeckId, NoteId } from '../../content/projects'

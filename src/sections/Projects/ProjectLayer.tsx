@@ -7,15 +7,15 @@ import { usePageLock } from '../../lib/pageLock'
 import { DECK_INFO, type DeckId, type NoteId } from '../../content/projects'
 import { PagedSheet } from '../../components/reading/PagedSheet'
 import { HostingNote, PodcastNote } from './HostingNote'
-import { NoteText, ViewProject } from './NoteText'
+import { Continue, NoteText } from './NoteText'
 import { journey, useJourney } from './journey'
 import { NOTE_DOODLES } from './noteDoodles'
 import './Notes.css'
 
 const DeckReader = lazy(() => import('./DeckReader'))
 
-/** The notes with no deck of their own behind them. */
-const TITLES: Partial<Record<NoteId, string>> = { hosting: 'Hosting & Interviews', podcasts: 'Podcast Production' }
+/** The notes named after their folder rather than a deck. */
+const TITLES: Partial<Record<NoteId, string>> = { 'brand-thinking': 'Brand Thinking', hosting: 'Hosting & Interviews', podcasts: 'Podcast Production' }
 
 function NoteWindow({ id }: { id: NoteId }) {
   useLayer(true, journey.closeNote)
@@ -45,7 +45,7 @@ function NoteWindow({ id }: { id: NoteId }) {
           top={<Dialog.Close className="note-back"><span aria-hidden>‹</span> Back</Dialog.Close>}
           onOutside={journey.closeNote}
         >
-          {id === 'hosting' ? <HostingNote /> : id === 'podcasts' ? <PodcastNote /> : <NoteText id={id}><ViewProject deck={deck} /></NoteText>}
+          {id === 'hosting' ? <HostingNote /> : id === 'podcasts' ? <PodcastNote /> : <NoteText id={id}><Continue deck={deck} /></NoteText>}
         </PagedSheet>
       </Dialog.Content>
     </>

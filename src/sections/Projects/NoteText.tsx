@@ -1,5 +1,5 @@
 // A note as Ankita wrote it: title, the line under it, then her paragraphs.
-// Whatever comes next (View Project, a list of episodes) follows the last one.
+// Whatever comes next (Continue, a list of episodes) follows the last one.
 import type { ReactNode } from 'react'
 import { Doodle } from '../../components/doodles/Doodle'
 import { noteOf, type DeckId, type NoteId } from '../../content/projects'
@@ -16,7 +16,7 @@ function Heading({ children }: { children: string }) {
 
 export function NoteText({ id, children }: { id: NoteId; children?: ReactNode }) {
   const note = noteOf(id)
-  const personal = note.title === "glad you're here!"
+  const personal = note.title.endsWith("glad you're here!")
   return (
     <article className="note-text">
       <Doodle name={NOTE_DOODLES[id].mark} className="note-mark" />
@@ -36,10 +36,11 @@ export function NoteText({ id, children }: { id: NoteId; children?: ReactNode })
   )
 }
 
-export function ViewProject({ deck }: { deck: DeckId }) {
+/** On to the deck. The same button, in the same words, on every note. */
+export function Continue({ deck }: { deck: DeckId }) {
   return (
     <button type="button" className="note-cta" onClick={(e) => journey.openDeck(deck, e.currentTarget)}>
-      View Project <span aria-hidden>→</span>
+      Continue <span aria-hidden>→</span>
     </button>
   )
 }

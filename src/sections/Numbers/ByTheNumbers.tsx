@@ -1,4 +1,4 @@
-// Chapter 06: six figures, exactly as Ankita gave them. They count up once as the
+// The Work, in Numbers: six figures, exactly as Ankita gave them. They count up once as the
 // row arrives; assistive tech and reduced motion get the final figures straight away.
 import { useRef } from 'react'
 import gsap from 'gsap'
@@ -31,7 +31,7 @@ export function ByTheNumbers() {
   )
   return (
     <section ref={root} id="numbers" tabIndex={-1} aria-labelledby="numbers-title" className="bg-cream px-[4vw] py-[clamp(64px,11vh,120px)] text-ink outline-none">
-      <SectionHead kicker="06 · By the numbers" title={NUMBERS_TITLE} titleId="numbers-title" />
+      <SectionHead title={NUMBERS_TITLE} titleId="numbers-title" />
       <ul className="mt-[clamp(28px,5vh,52px)] grid grid-cols-2 gap-x-5 gap-y-9 border-t border-ink/15 pt-7 md:grid-cols-3 xl:grid-cols-6">
         {METRICS.map((m) => (
           <li key={m.label} className="min-w-0">
