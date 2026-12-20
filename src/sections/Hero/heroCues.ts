@@ -9,6 +9,8 @@ export const VIDEO = { duration: 10, fps: 24, width: 1920, height: 1080 } as con
 
 export const HERO_CUES = {
   introNote: 0.3,
+  /** she is looking into the tote, and says what for */
+  laptopSearchNote: 1.2,
   /** the yellow book comes up out of the tote (frame 59) */
   bookFound: 2.42,
   /** the book leaves her hand (frame 72) */

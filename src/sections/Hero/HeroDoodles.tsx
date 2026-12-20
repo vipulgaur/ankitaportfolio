@@ -1,5 +1,5 @@
-// Hand-drawn layer over the video (stage px): question marks while she searches, the
-// tripod's trail, stars, and a small note by the laptop. Strokes are revealed with DrawSVG on the video timeline.
+// Hand-drawn layer over the video (stage px): the tripod's trail, stars, and a small
+// note by the laptop. Strokes are revealed with DrawSVG on the video timeline.
 import { TRIPOD_PATH, pathAt } from './heroCoordinates'
 
 const INK = 'var(--color-aqua-deep)'
@@ -11,27 +11,12 @@ const tripodTrail = (() => {
   return 'M ' + pts.map((p) => `${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' L ')
 })()
 
-const QUESTION = 'M -12 -14 C -12 -30, 14 -30, 14 -14 C 14 -2, 0 0, 0 12'
 const STAR = 'M 0 -16 L 3.5 -3.5 L 16 0 L 3.5 3.5 L 0 16 L -3.5 3.5 L -16 0 L -3.5 -3.5 Z'
 
 export function HeroDoodles() {
   return (
     <div aria-hidden className="pointer-events-none absolute inset-0">
       <svg viewBox="0 0 1920 1080" className="absolute inset-0 h-full w-full overflow-visible" fill="none">
-        {/* Act I: question marks around her head */}
-        <g data-doodle-search>
-          {[
-            [646, 262, 1.15, -8],
-            [722, 330, 0.8, 12],
-            [596, 200, 0.7, -16],
-          ].map(([x, y, s, r], i) => (
-            <g key={i} transform={`translate(${x} ${y}) rotate(${r}) scale(${s})`}>
-              <path data-draw="search" d={QUESTION} stroke={INK} strokeWidth={3.4 / s} strokeLinecap="round" />
-              <circle data-pop="search" cx="0" cy="26" r={3.4 / s} fill={INK} />
-            </g>
-          ))}
-          <path data-pop="search" d={STAR} transform="translate(470 214) scale(0.7)" fill="var(--color-lemon)" />
-        </g>
         {/* Act III: the tripod's trail and the stars it leaves */}
         <path data-draw="trail" d={tripodTrail} stroke={INK} strokeWidth="2.4" strokeLinecap="round" strokeDasharray="0" opacity="0.55" />
         <g data-doodle-stars>

@@ -19,10 +19,10 @@ The site opens straight on Ankita's film (the earlier studio/assistant intro was
 
 | Act | Time | What happens |
 |---|---|---|
-| I | 0–2.9 s | "I make ideas happen and stories matter." types itself out beside her bag. Question marks pop around her head. |
+| I | 0–2.9 s | "I make ideas happen and stories matter." types itself out beside her bag. At 1.2 s, as she starts to search, "WAIT, let me find my laptop & show you" fades in as small plain handwriting at her face. Both are real HTML; the page's h1 is her name (visually the masthead). |
 | II | 2.96–4.2 s | The book throw. The letters of **Ankita Pahwa** (Fraunces, wght 560, SOFT 40, opsz 144, aqua-deep so it reads on the mint wall) peel off its arc and roll into place as a masthead across the top of her room, her head in front of it. The "ı" has no dot yet. |
 | III | 4.96–6.1 s | The tripod throw. A trail is drawn along its flight, sunflowers burst out in two depth layers, and a small sunflower arcs onto the "ı" as its dot (bounce, then spin on hover). |
-| IV | 6.0–6.8 s | "WAIT, let me find my laptop & show you" pops up as a speech bubble at her face. All of it is real HTML; the page's h1 is her name (visually the masthead). |
+| IV | 6.58–7.54 s | She pulls the laptop out and lifts it. The handwritten line fades out as it leaves her hands, and stays hidden (also after a skip, or with reduced motion). |
 | V | 7.54–9.95 s | The laptop throw: a glow follows it. Once it opens (8.5 s), a live mini desktop (1280×805, the glass's 16:10) is mapped onto its blank screen with `matrix3d`, following the tracked screen corners. A note reads "my whole world is in here". |
 
 ## How it is built

@@ -40,14 +40,14 @@ function SiteHeader() {
       <a
         href="#top"
         aria-label="Ankita Pahwa, back to the top"
-        className="pointer-events-auto rounded-full bg-cream/90 px-4 py-1.5 shadow-[0_6px_20px_rgba(29,27,23,0.08)] hover:bg-cream focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aqua-deep"
+        className="pointer-events-auto grid min-h-11 min-w-11 place-items-center rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-aqua-deep"
         onClick={(e) => {
           e.preventDefault()
           smoothScrollTo(0)
         }}
       >
-        {/* on the same paper as the menu: her teal would be lost on the aqua wall */}
-        <Logo label="" className="block h-7 w-auto" />
+        {/* straight on the picture: a thin light edge keeps her teal off the aqua wall */}
+        <Logo label="" className="block h-10 w-auto drop-shadow-[0_0_1.5px_rgba(251,247,234,0.75)] sm:h-12" />
       </a>
       {/* room on the right for the play button */}
       <nav aria-label="Main" className="pointer-events-auto mr-[52px]">

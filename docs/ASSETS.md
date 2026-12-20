@@ -42,7 +42,7 @@ Downloaded on request and read before installing: the `web-animation-skills`, `w
 
 ## Logo (`src/components/Logo.tsx`)
 
-- Ankita's own logo, supplied as a picture and redrawn as outlines so it is sharp at any size. Used on the loading screen, in the header, in the desktop's menu bar and at the end of the page.
+- Ankita's own logo, supplied as a picture and redrawn as outlines so it is sharp at any size. Used on the loading screen, in the header, in the desktop's menu bar, at the end of the page and, in a square, as the browser icon (`public/favicon.svg`).
 
 ## Portfolio files supplied by Ankita (`public/media/decks`, `camera-roll`, `reels`, `resume`)
 

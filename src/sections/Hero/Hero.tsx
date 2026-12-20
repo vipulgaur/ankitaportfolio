@@ -47,7 +47,7 @@ import {
 import { FLOWERS, DOT_LAUNCH } from './flowers'
 import { HeroDoodles } from './HeroDoodles'
 import { HeroFlowers } from './HeroFlowers'
-import { SpeechBubble, TypedLine, typist } from './HeroLines'
+import { SpeechBubble, TypedLine, animateLaptopNote, typist } from './HeroLines'
 import { HeroTypography, NAME_LETTER_COUNT, NAME_SOFT, NAME_WGHT, nameAxes } from './HeroTypography'
 import { STAGE_BACKDROP, STAGE_BACKDROP_STACKED, VideoBase, VideoForeground, type ForegroundHandle, type FrostHandle } from './VideoStage'
 
@@ -304,12 +304,11 @@ export function Hero() {
       const q = gsap.utils.selector(root)
       const tl = gsap.timeline({ paused: true, defaults: { ease: 'power3.out' } })
 
-      // ACT I: her one line types itself out by the bag, and questions around her head
+      // ACT I: her one line types itself out by the bag
       const line = typist(q('[data-typed]')[0])
       tl.fromTo(line, { n: 0 }, { n: line.end, duration: line.end * 0.052, ease: 'none' }, HERO_CUES.introNote)
-        .from(q('[data-draw="search"]'), { drawSVG: 0, duration: 0.45, stagger: 0.35, ease: 'power2.inOut' }, 1.2)
-        .from(q('[data-pop="search"]'), { scale: 0, transformOrigin: '50% 50%', duration: 0.3, stagger: 0.22, ease: 'back.out(3)' }, 1.5)
-        .to(q('[data-doodle-search]'), { opacity: 0, duration: 0.35 }, HERO_CUES.nameThrow - 0.15)
+      // she says what she is looking for, until the laptop is out of her hands
+      animateLaptopNote(tl, q('[data-laptop-note]'))
 
       // ACT II: letters peel off the book's arc and roll into place
       q('[data-letter]').forEach((el, i) => {
@@ -375,10 +374,6 @@ export function Hero() {
         )
         .to(dot, { y: -26, duration: 0.12, ease: 'power1.out' }, DOT_LAUNCH + 0.7)
         .to(dot, { y: 0, duration: 0.42, ease: 'bounce.out' }, DOT_LAUNCH + 0.82)
-
-      // ACT IV: she goes back in for the laptop, and says so
-      tl.from(q('[data-laptop-note]'), { scale: 0, rotation: -10, duration: 0.5, ease: 'back.out(1.9)' }, HERO_CUES.laptopFound - 0.55)
-        .from(q('[data-laptop-note]'), { opacity: 0, duration: 0.12, ease: 'none' }, HERO_CUES.laptopFound - 0.55)
 
       // ACT V: light follows the laptop, the live screen fades over the baked one
       const glow = q('[data-laptop-glow]')[0]
@@ -726,10 +721,10 @@ export function Hero() {
           </div>
         </div>
 
-        {/* what she says, at her face, and who she is, by her bag */}
-        <div data-scroll-fade className="pointer-events-none absolute z-20" style={{ ...inPicture(592, 294), ...overlayStyle }}>
+        {/* what she says while she searches, at her face, and who she is, by her bag */}
+        <div data-scroll-fade className="pointer-events-none absolute z-20" style={{ ...inPicture(592, 277), ...overlayStyle }}>
           <div data-line-float>
-            <SpeechBubble fontSize={Math.max(50 * s, 15)} />
+            <SpeechBubble fontSize={Math.max(30 * s, 14)} />
           </div>
         </div>
         <div data-scroll-fade className="absolute z-20" style={{ ...identityStyle, ...overlayStyle }}>

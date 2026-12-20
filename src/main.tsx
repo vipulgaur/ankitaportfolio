@@ -27,9 +27,10 @@ function Splash() {
     >
       {/* the letters are wiped in, the full stop lands, then it breathes while it waits */}
       <style>{`
-        .splash-logo{display:block;width:clamp(128px,20vw,190px);height:auto;overflow:visible}
+        .splash-logo{display:block;height:80px;width:auto;margin:0 auto;overflow:visible}
         @keyframes ap-bar{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}
         @media (prefers-reduced-motion:no-preference){
+          .splash-bar{animation:ap-bar 1.2s ease-in-out infinite}
           .splash-logo{animation:ap-breathe 2.4s 1.3s ease-in-out infinite}
           .splash-logo .logo-a{animation:ap-wipe .6s cubic-bezier(.6,0,.2,1) both}
           .splash-logo .logo-p{animation:ap-wipe .75s .22s cubic-bezier(.6,0,.2,1) both}
@@ -40,9 +41,10 @@ function Splash() {
         @keyframes ap-breathe{50%{opacity:.6}}
       `}</style>
       <div>
-        <Logo className="splash-logo" />
-        <div style={{ margin: '26px auto 0', width: 120, height: 3, borderRadius: 3, background: 'rgba(29,27,23,.1)', overflow: 'hidden' }}>
-          <div style={{ width: '40%', height: '100%', background: '#2a9d8f', animation: 'ap-bar 1.2s ease-in-out infinite' }} />
+        <Logo label="" className="splash-logo" />
+        <div style={{ marginTop: 14, textAlign: 'center', fontFamily: "'Fraunces Variable', serif", fontSize: 26, lineHeight: 1.2 }}>ankita.</div>
+        <div style={{ margin: '14px auto 0', width: 120, height: 3, borderRadius: 3, background: 'rgba(29,27,23,.1)', overflow: 'hidden' }}>
+          <div className="splash-bar" style={{ width: '40%', height: '100%', background: '#2a9d8f' }} />
         </div>
       </div>
     </div>

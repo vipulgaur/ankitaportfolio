@@ -5,6 +5,6 @@
 .typed-line [data-caret]::after { content: ''; position: absolute; left: calc(100% + .05em); bottom: .06em; width: .06em; height: .92em; background: var(--color-aqua-deep); animation: hero-caret 620ms steps(1) infinite; }
 @keyframes hero-caret { 50% { opacity: 0; } }
 
-.hero-bubble { position: relative; width: max-content; padding: .34em .6em .4em; border-radius: .62em; background: var(--color-cream); font-family: var(--font-hand); line-height: 1; color: var(--color-aqua-deep); box-shadow: 0 .34em .8em -.3em rgba(13, 60, 58, .45); transform-origin: -8% 78%; }
-.hero-bubble p > span { display: block; }
-.hero-bubble-tail { position: absolute; right: calc(100% - .26em); bottom: .34em; width: 1.2em; height: .88em; fill: var(--color-cream); }
+/* hidden until the film's timeline brings it in, so it can't show before or without the film */
+.hero-laptop-note { width: max-content; opacity: 0; font-family: var(--font-hand); line-height: 1.15; color: var(--color-aqua-deep); text-shadow: 0 0 .5em rgba(251, 247, 234, .7), 0 0 .14em rgba(251, 247, 234, .55); transform-origin: left center; }
+.hero-laptop-note p > span { display: block; }

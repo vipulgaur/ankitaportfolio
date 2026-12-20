@@ -1,6 +1,7 @@
 // The two things she says while she looks for her laptop, placed where she is in the
-// picture: one line typed out beside her bag, and a speech bubble at her face. Both
-// are real text; sizes are in em, so the caller sets one font size for the whole.
+// picture: one line typed out beside her bag, and a small handwritten one at her face.
+// Both are real text; sizes are in em, so the caller sets one font size for the whole.
+import { HERO_CUES } from './heroCues'
 import './HeroLines.css'
 
 const IDEAS = ['I make ideas happen', 'and stories matter.']
@@ -22,14 +23,21 @@ export function TypedLine({ fontSize }: { fontSize: number | string }) {
   )
 }
 
-/** Her speech bubble; the tail ends at her mouth. */
+/** What she says while she searches: plain handwriting, nothing behind it. */
 export function SpeechBubble({ fontSize }: { fontSize: number }) {
   return (
-    <div data-laptop-note className="hero-bubble" style={{ fontSize }}>
-      <svg aria-hidden viewBox="0 0 60 44" className="hero-bubble-tail"><path d="M60 2C44 20 24 31 1 34C23 43 46 42 60 36Z" /></svg>
+    <div data-laptop-note className="hero-laptop-note" style={{ fontSize }}>
       <p>WAIT, let me find <span>my laptop &amp; show you</span></p>
     </div>
   )
+}
+
+/** The laptop note's whole life on the film's timeline: in as she starts to search,
+ *  out as the laptop leaves her hands. */
+export function animateLaptopNote(timeline: gsap.core.Timeline, note: gsap.TweenTarget) {
+  return timeline
+    .fromTo(note, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.35, ease: 'power2.out' }, HERO_CUES.laptopSearchNote)
+    .to(note, { opacity: 0, duration: 0.25, ease: 'power1.out' }, HERO_CUES.laptopThrow)
 }
 
 /** Types a TypedLine: `n` is how many letters are out, so a timeline can run it
