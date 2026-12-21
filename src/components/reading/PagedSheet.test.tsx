@@ -68,6 +68,25 @@ describe('PagedSheet', () => {
     turned()
     expect(screen.getByRole('status')).toHaveTextContent('Page 1 / of 2')
   })
+  it('turns on a tap: the right of the sheet goes on, the left back, and a link stays a link', () => {
+    card = 3000
+    columns = 4
+    show()
+    vi.spyOn(sheet(), 'getBoundingClientRect').mockReturnValue(({ left: 0, top: 0, right: 1000, bottom: 600, width: 1000, height: 600, x: 0, y: 0, toJSON() {} }) as DOMRect)
+    const status = screen.getByRole('status')
+    const words = () => screen.getByText(/^Words/)
+    // nothing before the first page
+    fireEvent.click(words(), { clientX: 300 })
+    expect(screen.queryByTestId('paged-turn')).toBeNull()
+    fireEvent.click(words(), { clientX: 800 })
+    turned()
+    expect(status).toHaveTextContent('Page 2 / of 2')
+    fireEvent.click(screen.getByText('and a link'), { clientX: 300 })
+    expect(screen.queryByTestId('paged-turn')).toBeNull()
+    fireEvent.click(words(), { clientX: 300 })
+    turned()
+    expect(status).toHaveTextContent('Page 1 / of 2')
+  })
   it('keeps its drawings out of the way of screen readers', () => {
     show()
     const drawings = document.querySelectorAll('[data-doodle]')

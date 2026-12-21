@@ -12,8 +12,43 @@
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="preload" as="image" href="/media/ankita-hero-poster.webp" fetchpriority="high" />
+    <!-- the loading screen is part of the page, so it shows the moment the page arrives,
+         before any of the site's code has loaded; main.tsx fades it out once the site is up.
+         Her logo is drawn as in src/components/Logo.tsx: the letters wipe in, the full
+         stop lands, then it breathes while it waits. -->
+    <style>
+      #splash{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:#f6f1e4;color:#1d1b17;transition:opacity .3s ease,visibility 0s .3s}
+      #splash.splash-out{opacity:0;visibility:hidden;pointer-events:none}
+      .splash-logo{display:block;height:80px;width:auto;margin:0 auto;overflow:visible}
+      .splash-name{margin-top:14px;text-align:center;font:26px/1.2 'Fraunces Variable',Georgia,serif}
+      .splash-track{margin:14px auto 0;width:120px;height:3px;border-radius:3px;background:rgba(29,27,23,.1);overflow:hidden}
+      .splash-bar{width:40%;height:100%;background:#2a9d8f}
+      @keyframes ap-bar{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}
+      @keyframes ap-wipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 -1% 0 0)}}
+      @keyframes ap-dot{from{opacity:0;transform:translateY(-160px) scale(.6)}40%{opacity:1}}
+      @keyframes ap-breathe{50%{opacity:.6}}
+      @media (prefers-reduced-motion:no-preference){
+        .splash-bar{animation:ap-bar 1.2s ease-in-out infinite}
+        .splash-logo{animation:ap-breathe 2.4s 1.3s ease-in-out infinite}
+        .splash-logo .logo-a{animation:ap-wipe .6s cubic-bezier(.6,0,.2,1) both}
+        .splash-logo .logo-p{animation:ap-wipe .75s .22s cubic-bezier(.6,0,.2,1) both}
+        .splash-logo .logo-dot{transform-box:fill-box;transform-origin:50% 100%;animation:ap-dot .55s .8s cubic-bezier(.2,1.6,.4,1) both}
+      }
+      @media (prefers-reduced-motion:reduce){#splash{transition:none}}
+    </style>
   </head>
   <body>
+    <div id="splash" role="status" aria-label="Loading">
+      <div>
+        <svg class="splash-logo" viewBox="171 267 682 490" aria-hidden="true">
+          <path class="logo-a" fill="#00a9c0" d="M171 757V747.5C209.7 743.6 228.3 710.5 241.5 678L408 267H426L523.5 510C503 513.5 484 519.5 464.3 525.2L396 352.7L266 682.5C252 718 255 745 299 747.5V757Z" />
+          <path class="logo-p" fill="#00a9c0" d="M347 696.8C353.9 639.7 389.6 596.3 439.8 569.3C507.8 532.9 583.4 534.8 655 534.8C739.4 534.8 787.9 486.9 787.9 409C787.9 336.4 748.7 288 680 288H621V503.2C600.6 503.2 580.5 503.9 560.5 505.3V326C560.5 295 541.5 278 512 276.8V267H686C783.5 267 853 315.7 853 405C853 506.9 764.1 556.6 655 556.6H600C551.6 556.4 485.4 567.7 440 592.1C392.6 617.5 367.6 648.7 349 696.8ZM669.5 757H512V747.3C552.2 747.3 560.5 720.2 560.5 690V590C580.5 588 600.5 587.4 621 587.4V690C621 716.4 626 747.3 669.5 747.3Z" />
+          <circle class="logo-dot" fill="#e3b201" cx="739.2" cy="725" r="32" />
+        </svg>
+        <div class="splash-name">ankita.</div>
+        <div class="splash-track"><div class="splash-bar"></div></div>
+      </div>
+    </div>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

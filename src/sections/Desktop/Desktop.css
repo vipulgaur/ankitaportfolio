@@ -27,6 +27,49 @@
 .desk-folders button:hover span, .desk-folders button:focus-visible span { background: var(--color-aqua-deep); color: var(--color-cream); }
 .desk-folders button:focus-visible { background: color-mix(in srgb, var(--color-aqua) 22%, transparent); outline: 2px solid var(--color-aqua-deep); outline-offset: 2px; }
 
+/* The laptop's screen in the hero is only a picture of the desktop. While it is, the
+   folders wait in grey and the line under them says so. The page carries one mark,
+   data-desk-ready: AnkitaDesktop puts it on when the hero's zoom has landed, and takes
+   it off once the laptop has visibly pulled back. Both copies take their look from it,
+   so they always match and swapping one for the other is never seen. Fills, not a
+   filter: only the icons repaint. */
+:root:not([data-desk-ready]) .desk-folders .folder-back { fill: #b7bab4; }
+:root:not([data-desk-ready]) .desk-folders .folder-front { fill: #d3d6d0; }
+:root:not([data-desk-ready]) .desk-folders .folder-glyph { stroke: #80857f; }
+/* grey folders aren't for clicking, and don't look it */
+:root:not([data-desk-ready]) .desk-folders button { cursor: default; }
+:root:not([data-desk-ready]) .desk-folders button:hover svg { transform: none; }
+:root:not([data-desk-ready]) .desk-folders button:hover span { background: none; color: inherit; }
+@media (prefers-reduced-motion: no-preference) {
+  /* back to grey: softly, all together */
+  .desk-folders :is(.folder-back, .folder-front) { transition: fill 300ms ease-in-out; }
+  .desk-folders .folder-glyph { transition: stroke 300ms ease-in-out; }
+  /* into colour: a wave, and each folder gives one small bounce as its colour lands */
+  :root[data-desk-ready] .desk-folders :is(.folder-back, .folder-front) { transition: fill 450ms ease-out calc(var(--i, 0) * 45ms); }
+  :root[data-desk-ready] .desk-folders .folder-glyph { transition: stroke 450ms ease-out calc(var(--i, 0) * 45ms); }
+  :root[data-desk-ready] .desk:not([inert]) .desk-folders svg { animation: folder-pop 480ms cubic-bezier(.3, 1.5, .5, 1) calc(var(--i, 0) * 45ms + 140ms); }
+}
+/* scale, not transform: the hover lift goes on working during the bounce */
+@keyframes folder-pop { 45% { scale: 1.08; } }
+
+/* one line at a time, in one place: "Hold on" while grey, "All set" as the colours
+   come in, then "Keep exploring". Each fades out before the next fades in. */
+.desk-foot { display: grid; place-items: center; }
+.desk-foot > * { grid-area: 1 / 1; }
+.desk-wait, .desk-hello { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 0 18px; font: 1.5rem/1.1 var(--font-hand); color: var(--color-aqua-deep); text-align: center; }
+.desk-wait svg { flex-shrink: 0; width: 1.4em; height: auto; }
+.desk-wait, .desk-hello, .desk-on { opacity: 0; visibility: hidden; transition: opacity 250ms ease, visibility 0s 250ms; }
+:root:not([data-desk-ready]) .desk-wait,
+:root[data-desk-ready][data-desk-hello] .desk-hello,
+:root[data-desk-ready]:not([data-desk-hello]) .desk-on { opacity: 1; visibility: inherit; transition: opacity 300ms ease 200ms, visibility 0s 200ms; }
+/* (inherit, not visible: a copy that is hidden as a whole keeps its line hidden too) */
+/* the dots light up, one by one, as the zoom closes in (Hero.tsx sets data-near) */
+.desk-wait circle { fill: #c9ccc6; transition: fill 250ms ease; }
+.desk-wait .dot-1 { --lit: #3cc4bf; }
+.desk-wait .dot-2 { --lit: #f7e34b; }
+.desk-wait .dot-3 { --lit: #ef8f74; }
+[data-near="1"] .desk-wait .dot-1, [data-near="2"] .desk-wait :is(.dot-1, .dot-2), [data-near="3"] .desk-wait circle { fill: var(--lit); }
+
 .desk-on { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 18px; border-radius: 999px; font: 1.5rem/1 var(--font-hand); color: var(--color-aqua-deep); cursor: pointer; }
 .desk-on:hover { background: color-mix(in srgb, var(--color-aqua) 20%, transparent); }
 .desk-on:focus-visible { outline: 2px solid var(--color-aqua-deep); outline-offset: 2px; }
@@ -41,6 +84,7 @@
   .desk-folders { --across: 3; --gap: 6px; --icon: min(22cqw, 10.4cqh); gap: 1cqh var(--gap); }
   .desk-folders button { gap: 2px; }
   .desk-folders span { padding: 1px 2px; font-size: 12px; line-height: 1.14; }
+  :is(.desk-wait, .desk-hello) { gap: 8px; padding: 0 8px; font-size: 1.25rem; }
 }
 @media (prefers-reduced-motion: reduce) { .desk-folders svg { transition: none; } }
 

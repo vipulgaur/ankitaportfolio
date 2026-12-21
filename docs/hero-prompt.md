@@ -11,7 +11,7 @@ The site opens straight on Ankita's film (the earlier studio/assistant intro was
 - Vite + React 19 + TypeScript, Tailwind CSS v4 (tokens in `@theme`, plus a `wide` custom variant for landscape screens at least 768 px wide).
 - GSAP 3.15: a paused master timeline, ScrollTrigger, DrawSVG, MotionPath, `quickTo`, `useGSAP`.
 - Lenis for smooth scrolling. It is skipped when the user prefers reduced motion. `smoothScrollTo()` is shared.
-- three.js and @react-three/fiber: the hero particles only, lazy-loaded into their own chunk (loaded when the hero mounts).
+- three.js and @react-three/fiber: the hero particles only, lazy-loaded into their own chunk, fetched once the film is playing and the browser has a quiet moment (never on a data-saving or 2G/3G connection), so the film and the page come first.
 - Motion (`motion/react`) for the desktop windows.
 - Fonts: Fraunces Variable (all axes), DM Sans Variable, Caveat 500, all self-hosted.
 
@@ -47,7 +47,19 @@ Scrolling during the intro skips to the finished hero first.
 
 ## Ankita Desktop (`src/sections/Desktop`)
 
-A clean desktop: menu bar, her roles as the headline, her introduction, eleven large folders and "Keep exploring". The laptop's screen in the hero is the same component. A folder opens over wherever it was asked for (the desktop, the header, the shortcuts at the end of the page), in the same frame as About Ankita, and closing it leaves the visitor there. The Camera roll folder is a pile of prints to flick through (`Photos/PhotoPile.tsx`). **Playground** in the menus (`src/sections/Playground`) holds the jar of letters, which opens right there, and the tote bag, which leads to "A little detour" and unpacks itself.
+A clean desktop: menu bar, her roles as the headline, her introduction, eleven large folders and "Keep exploring". The laptop's screen in the hero is the same component. While the laptop is only a laptop, the folders are grey, don't react to the pointer, and "Hold on, we’re filling in the colours…" stands where "Keep exploring" will be; its three dots light up one by one as the zoom closes in. When the zoom has landed (not merely when the page passes a line) the colours sweep in one folder after the next, each with one small bounce, and "All set! Pick a folder ✦" shows for three seconds, or until the pointer reaches the folders, before "Keep exploring". Scrolling back, they go grey again, softly and all together, about 90px of scroll above the desktop (`LEAVING` in Hero.tsx; the screen still fills the window there, but its folders can't be clicked); between that and landing is a buffer, so a small wobble at the edge changes nothing. Both copies read one mark on the page (`data-desk-ready`, `data-desk-hello`), so they always match and swapping one for the other is never seen. Fills, not a filter, so only the icons repaint. Without the zoom (reduced motion) they are in colour from the start. A folder opens over wherever it was asked for (the desktop, the header, the shortcuts at the end of the page), in the same frame as About Ankita, and closing it leaves the visitor there. The Camera roll folder is a pile of prints to flick through (`Photos/PhotoPile.tsx`). **Playground** in the menus (`src/sections/Playground`) holds the jar of letters, which opens right there, and the tote bag, which leads to "A little detour" and unpacks itself.
+
+## Decks (`src/sections/Projects/DeckReader.tsx`)
+
+Every deck opens as a book in the About book's frame (one flat page at a time on phones and tall screens). A tap on the right-hand page turns it over to the left; a tap on the left-hand page turns back to the right. On a mouse the half under the pointer shows it: its outer edge darkens and an arrow comes in. Scrolling (one page per gesture), swiping, the arrows and the keys still turn it too; pinching or the buttons zoom, and a link on a page opens rather than turns. The About book and every paged sheet (the Communication & Creative Strategy folder among them) turn on a tap the same way (`useTapTurn.ts`, `TapArrows.tsx`); a tap on a cover, a link or a button is left to it. Each page is fetched and decoded once (`deckPages.ts`), the next two in the direction of reading first; a note fetches its deck's first page while it is being read.
+
+## Contact
+
+The message box grows with what is written in it and never scrolls on its own, so the wheel over it moves the page as smoothly as anywhere else.
+
+## Loading
+
+The loading screen is part of `index.html`, so it shows before any code has arrived; `main.tsx` fades it out once the site is up. The build names the site's main code, its styles and the three fonts of the first screen in the page (`vite.config.ts`), so the browser fetches them together instead of one after the other. Once the film is over or skipped, the deck and photo readers are fetched in a quiet moment, so the first one opened needn't wait.
 
 ## Selected Work, the project ring (`src/sections/Work`, `src/components/HeroProjectDisplay`)
 
@@ -57,7 +69,8 @@ Built from the project skill `.claude/skills/hero-project-display` (copied templ
 
 - **Handoff**: the desktop's stage is sticky; as the ring comes up it shrinks a little and rounds (`WorkRing.tsx`).
 - **Performance rules** (learned the hard way): size any WebGL canvas inside a CSS-transformed parent by layout (`resize={{ offsetSize: true }}`), or it grows with the transform; no animated `filter`, `mix-blend-mode` or `backdrop-filter` on anything that moves or sits over video/3D; no endless tweens on elements that are off screen.
-- **Loading**: the ring chunk loads only at `hero-ready`; the canvas renders only while near the screen, and rests while a note or folder is open.
+- **Loading**: the ring is shown only at `hero-ready`, but its code is fetched earlier, once the page has loaded and the browser is quiet; the canvas renders only while near the screen, and rests while a note or folder is open.
+- **Setting up without a hitch**: after `hero-ready` the ring still waits for the visitor to pause (`whenStill` in `src/lib/whenIdle.ts`: no scrolling, keys or taps for 0.7 s, then a quiet moment; at most 6 s), or for them to come within half a screen of it, so its setup never lands mid-dive. The setup itself comes in small pieces (`Prepare` in `HeroProjectDisplay.tsx`): the card pictures are decoded off the page's thread (`ImageBitmapLoader`, so they are stored top row first and the card shader flips them back; Safari ignores the decoder's own flip), go to the graphics card one per frame, and the shaders compile in the background (`compileAsync`); a quarter second of frames then readies the post effects. Shader error checks run only in development: on the live site they made the page wait on the graphics card for about 40 ms.
 
 ## Behind the Frames (`src/sections/Photos/BehindTheFrames.tsx`)
 

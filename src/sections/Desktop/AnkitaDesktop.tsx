@@ -5,7 +5,7 @@
 // leaves the visitor exactly there. The Ankita Lore has no sheet: its jar comes out of
 // the folder and opens as the one in the tote bag does (JarOverlay). The menus' Playground
 // holds that jar and the tote bag together (sections/Playground).
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal, flushSync } from 'react-dom'
 import * as Dialog from '@radix-ui/react-dialog'
 import gsap from 'gsap'
@@ -56,28 +56,66 @@ export function AnkitaDesktop() {
    *  straight back to the folder they left from. */
   const [away, setAway] = useState(false)
   const leftFrom = useRef<string | null>(null)
+  /** It has taken the laptop screen's place, so its folders can be opened (always, without the zoom). */
+  const [ready, setReady] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches)
+  /** The colours have just come in: "All set! Pick a folder" stands under them for a moment. */
+  const [hello, setHello] = useState(false)
 
   // The section starts exactly where the hero's dive ends, showing the same picture as
   // the laptop screen does there, so swapping one for the other can't be seen, in
-  // either direction. The hero says when its zoom has settled.
+  // either direction. The hero says when its zoom has settled (landed), and when the
+  // laptop has visibly pulled back from the window again (leaving). Between the two
+  // is a buffer: a small scroll at the edge swaps the copies but changes neither.
   useEffect(() => {
     const el = section.current
     if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const html = document.documentElement
-    const show = (on: boolean) => {
-      el.style.visibility = on ? '' : 'hidden'
-      html.toggleAttribute('data-at-desktop', on)
+    let on = false
+    let quiet = 0
+    const show = (shown: boolean) => {
+      el.style.visibility = shown ? '' : 'hidden'
+      html.toggleAttribute('data-at-desktop', shown)
     }
-    const onLanded = () => show(true)
+    const onLanded = () => {
+      show(true)
+      if (on) return
+      on = true
+      setReady(true)
+      setHello(true)
+      window.clearTimeout(quiet)
+      quiet = window.setTimeout(() => setHello(false), 3000)
+    }
+    const onLeaving = () => {
+      on = false
+      window.clearTimeout(quiet)
+      setReady(false)
+      setHello(false)
+    }
     show(false)
     const trigger = ScrollTrigger.create({ trigger: el, start: 'top top+=1', onLeaveBack: () => show(false) })
     window.addEventListener('desktop:landed', onLanded)
+    window.addEventListener('desktop:leaving', onLeaving)
     return () => {
       trigger.kill()
+      window.clearTimeout(quiet)
       el.style.visibility = ''
       html.removeAttribute('data-at-desktop')
       window.removeEventListener('desktop:landed', onLanded)
+      window.removeEventListener('desktop:leaving', onLeaving)
     }
+  }, [])
+
+  // One mark on the page for both copies, this desktop and the laptop's picture of it:
+  // they take their colours and the line under the folders from it, so they always
+  // look the same (Desktop.css).
+  useLayoutEffect(() => {
+    const html = document.documentElement
+    html.toggleAttribute('data-desk-ready', ready)
+    html.toggleAttribute('data-desk-hello', ready && hello)
+  }, [ready, hello])
+  useEffect(() => () => {
+    document.documentElement.removeAttribute('data-desk-ready')
+    document.documentElement.removeAttribute('data-desk-hello')
   }, [])
 
   const close = useCallback(() => {
@@ -171,7 +209,7 @@ export function AnkitaDesktop() {
   return (
     <section ref={section} id="world" aria-label="Ankita Desktop" className="world">
       <div data-desk-stage className="desk-stage">
-        <DesktopHome open={open} onExplore={explore} />
+        <DesktopHome open={open} onExplore={explore} ready={ready} hello={ready && hello} onPoint={() => setHello(false)} />
       </div>
       <Dialog.Root open={!!app} onOpenChange={(on) => !on && close()}>
         <Dialog.Portal>{app && <FolderWindow app={app} close={close} onClosed={refocus} />}</Dialog.Portal>

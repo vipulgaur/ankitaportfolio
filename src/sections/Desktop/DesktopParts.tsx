@@ -30,10 +30,11 @@ export function FolderIcon({ app }: { app: DesktopApp }) {
   const t = TINTS[app.tint]
   return (
     <svg viewBox="0 0 100 84" aria-hidden className="drop-shadow-[0_6px_10px_rgba(13,70,68,0.18)]">
-      <path d="M6 14a6 6 0 0 1 6-6h24l8 8h44a6 6 0 0 1 6 6v8H6Z" fill={t.back} />
-      <rect x="6" y="20" width="88" height="58" rx="7" fill={t.front} />
+      <path className="folder-back" d="M6 14a6 6 0 0 1 6-6h24l8 8h44a6 6 0 0 1 6 6v8H6Z" fill={t.back} />
+      <rect className="folder-front" x="6" y="20" width="88" height="58" rx="7" fill={t.front} />
       {GLYPHS[app.icon] && (
         <path
+          className="folder-glyph"
           d={GLYPHS[app.icon]}
           transform="translate(0 6)"
           fill="none"

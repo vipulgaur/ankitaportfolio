@@ -5,7 +5,7 @@
 // scatter and settle into the arc one after another. Nothing here re-renders
 // React per frame: everything is written straight into objects and uniforms.
 import { useEffect, useMemo, useRef } from 'react'
-import { useFrame, useThree } from '@react-three/fiber'
+import { useFrame, useLoader, useThree } from '@react-three/fiber'
 import { useTexture } from '@react-three/drei'
 import { easing } from 'maath'
 import * as THREE from 'three'
@@ -102,15 +102,41 @@ function railMaterial(color: string, frontOnly = false) {
   })
 }
 
+/** The cards' pictures, decoded away from the page's own thread (createImageBitmap),
+ *  so sending them to the graphics card is a quick copy. Decoded on that send instead,
+ *  as an <img> is, nine of them held the page up for over 150 ms, just as the visitor
+ *  arrived at the desktop. They go up top row first, as they are (a bitmap can't be
+ *  flipped on the way, and Safari ignores the option to flip it while decoding): the
+ *  card shader reads them that way round. */
+function useBitmapTextures(urls: string[]) {
+  const bitmaps = useLoader(THREE.ImageBitmapLoader, urls) as ImageBitmap[]
+  const textures = useMemo(
+    () =>
+      bitmaps.map((bitmap) => {
+        const texture = new THREE.Texture(bitmap)
+        texture.needsUpdate = true
+        return texture
+      }),
+    [bitmaps],
+  )
+  useEffect(() => () => textures.forEach((t) => t.dispose()), [textures])
+  return textures
+}
+/** Where a browser can't decode off the thread, the plain way. */
+const useImageTextures = (urls: string[]) => useTexture(urls)
+const useCardTextures = typeof createImageBitmap === 'function' ? useBitmapTextures : useImageTextures
+
 export function Ring({ projects, config, floorY }: { projects: HeroProject[]; config: RingConfig; floorY: number }) {
   const { slots, cardSize, gap, scrollTurns, smoothing } = config
   const radius = (slots * (cardSize[0] + gap)) / TAU
   const step = TAU / slots
 
-  const textures = useTexture(projects.map((p) => p.image))
+  const textures = useCardTextures(projects.map((p) => p.image))
   const gl = useThree((s) => s.gl)
   useMemo(() => {
     textures.forEach((t) => {
+      // top row first, whichever way they were loaded (see useBitmapTextures)
+      t.flipY = false
       t.colorSpace = THREE.SRGBColorSpace
       // cards are seen at a slant: without this their small print smears sideways
       t.anisotropy = gl.capabilities.getMaxAnisotropy()

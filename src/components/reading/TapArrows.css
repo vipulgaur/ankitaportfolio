@@ -1,0 +1,16 @@
+/* Drawn over the page, never in the way of a click: the page itself takes the tap. */
+.tap-arrows { position: absolute; inset: 0; z-index: 1; pointer-events: none; border-radius: inherit; overflow: hidden; display: none; }
+.tap-arrow { position: absolute; top: 0; bottom: 0; width: 50%; display: flex; align-items: center; padding: 0 12px; opacity: 0; transition: opacity 200ms ease; }
+.tap-arrow-back { left: 0; justify-content: flex-start; background: linear-gradient(90deg, rgba(29, 27, 23, .1), transparent 18%); }
+.tap-arrow-next { right: 0; justify-content: flex-end; background: linear-gradient(270deg, rgba(29, 27, 23, .1), transparent 18%); }
+.tap-arrow i { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 999px; background: color-mix(in srgb, var(--color-cream) 94%, transparent); color: var(--color-aqua-deep); box-shadow: 0 6px 16px -6px color-mix(in srgb, var(--color-ink) 45%, transparent); transform: translateX(var(--from, 0)); transition: transform 200ms ease; }
+.tap-arrow-back i { --from: 6px; }
+.tap-arrow-next i { --from: -6px; }
+/* only with a mouse: on a touch screen the whole page is the button */
+@media (hover: hover) and (pointer: fine) {
+  .tap-arrows { display: block; }
+  [data-tap] { cursor: pointer; }
+  [data-tap=back] > .tap-arrows .tap-arrow-back, [data-tap=next] > .tap-arrows .tap-arrow-next { opacity: 1; }
+  [data-tap=back] > .tap-arrows .tap-arrow-back i, [data-tap=next] > .tap-arrows .tap-arrow-next i { transform: none; }
+}
+@media (prefers-reduced-motion: reduce) { .tap-arrow, .tap-arrow i { transition: none; } }

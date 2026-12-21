@@ -16,6 +16,9 @@ import { WorkWithAnkita } from './sections/Contact/WorkWithAnkita'
 import { Closing } from './sections/Closing/Closing'
 import { Logo } from './components/Logo'
 import { ProjectLayer } from './sections/Projects/ProjectLayer'
+import { loadDeckReader } from './sections/Projects/deckPages'
+import { loadPhotoViewer } from './sections/Photos/loadPhotoViewer'
+import { prefetchWhenIdle } from './lib/whenIdle'
 
 /** Site navigation: a section of the page, or a folder opened right where you are. */
 const NAV: { label: string; app: string }[] = [
@@ -75,7 +78,14 @@ function SiteHeader() {
 }
 
 function Site() {
-  const { setPhase } = useExperience()
+  const { phase, setPhase } = useExperience()
+
+  // once her film has played (or been skipped), the readers for decks and photos are
+  // fetched in a quiet moment, so the first one opened needn't wait for its code
+  const heroDone = phase !== 'ankita-hero'
+  useEffect(() => {
+    if (heroDone) return prefetchWhenIdle(loadDeckReader, loadPhotoViewer)
+  }, [heroDone])
 
   // Chapter 04: the visitor has reached Ankita Desktop
   useEffect(() => {

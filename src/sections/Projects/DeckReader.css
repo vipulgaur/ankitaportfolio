@@ -32,6 +32,24 @@
 .deck-flat { display: block; width: 100%; height: 100%; border-radius: 8px; background: #fff; box-shadow: 0 16px 36px color-mix(in srgb, var(--color-ink) 24%, transparent); }
 .deck-from-right { animation: deck-right 260ms cubic-bezier(.2, .8, .2, 1); }
 .deck-from-left { animation: deck-left 260ms cubic-bezier(.2, .8, .2, 1); }
+/* a tap on either half turns that way; on a mouse the half under it shows so: its
+   outer edge darkens like a page about to be lifted, and an arrow comes in */
+.deck-taps { position: absolute; inset: 0; z-index: 2; }
+.deck-tap { position: absolute; top: 0; bottom: 0; width: 50%; display: flex; align-items: center; padding: 0 14px; cursor: pointer; }
+.deck-tap-back { left: 0; justify-content: flex-start; }
+.deck-tap-next { right: 0; justify-content: flex-end; }
+.deck-tap[data-off] { cursor: default; }
+.deck-tap::before { content: ''; position: absolute; inset: 0; opacity: 0; transition: opacity 200ms ease; pointer-events: none; }
+.deck-tap-back::before { background: linear-gradient(90deg, rgba(29, 27, 23, .14), transparent 16%); border-radius: 10px 0 0 10px; }
+.deck-tap-next::before { background: linear-gradient(270deg, rgba(29, 27, 23, .14), transparent 16%); border-radius: 0 10px 10px 0; }
+.deck-tap i { position: relative; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 999px; background: color-mix(in srgb, var(--color-cream) 94%, transparent); color: var(--color-aqua-deep); box-shadow: 0 6px 16px -6px color-mix(in srgb, var(--color-ink) 45%, transparent); opacity: 0; transform: translateX(var(--from, 0)); transition: opacity 200ms ease, transform 200ms ease; }
+.deck-tap-back i { --from: 6px; }
+.deck-tap-next i { --from: -6px; }
+@media (hover: hover) and (pointer: fine) {
+  .deck-tap:not([data-off]):hover::before { opacity: 1; }
+  .deck-tap:not([data-off]):hover i { opacity: 1; transform: none; }
+}
+@media (pointer: coarse) { .deck-tap i { display: none; } }
 .deck-link { position: absolute; z-index: 4; border-radius: 4px; }
 .deck-link:hover { background: rgba(247, 227, 75, .3); }
 .deck-wait { position: absolute; font: 24px var(--font-hand); color: var(--color-ink); pointer-events: none; animation: book-fade 300ms 400ms both; }
@@ -42,6 +60,8 @@
 .deck-window .book-status { margin: 14px 0 8px; }
 .deck-controls { flex-shrink: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; }
 .deck-hint-touch, .deck-hint-turn { display: none; }
+/* a hint that needs two lines breaks after its comma, never inside a phrase */
+.deck-controls .book-hint span span { white-space: nowrap; }
 .deck-tools { display: flex; align-items: center; gap: 2px; height: 46px; padding: 0 8px; border: 1px solid color-mix(in srgb, var(--color-aqua-deep) 16%, transparent); border-radius: 999px; background: var(--color-cream); box-shadow: 0 6px 18px -8px color-mix(in srgb, var(--color-ink) 30%, transparent); }
 .deck-tools button, .deck-tools a { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 44px; height: 44px; border: 0; border-radius: 999px; background: transparent; color: var(--color-aqua-deep); font-size: 13px; font-weight: 500; cursor: pointer; }
 .deck-tools a { padding: 0 12px; }

@@ -11,8 +11,9 @@ import { Doodle } from '../../components/doodles/Doodle'
 import type { DoodleName } from '../../components/doodles/shapes'
 import { SectionHead } from '../Section'
 import './Photos.css'
+import { loadPhotoViewer } from './loadPhotoViewer'
 
-const PhotoViewer = lazy(() => import('./PhotoViewer'))
+const PhotoViewer = lazy(loadPhotoViewer)
 
 /** How the prints were thrown down: size, tilt, height (0 top, 1 bottom) and how
  *  close to the visitor. The same every time, and no two neighbours alike. */

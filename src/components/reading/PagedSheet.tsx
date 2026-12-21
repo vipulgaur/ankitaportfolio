@@ -11,6 +11,8 @@ import { Doodle } from '../doodles/Doodle'
 import type { DoodleName } from '../doodles/shapes'
 import { PaperTurn } from './PaperTurn'
 import { useWheelTurn } from './useWheelTurn'
+import { useTapTurn } from './useTapTurn'
+import { TapArrows } from './TapArrows'
 import { fitSheet, fitWriting, type Fit, type Ruler } from './pageFit'
 import './BookFrame.css'
 import './PagedSheet.css'
@@ -118,6 +120,9 @@ export function PagedSheet({ children, ideal, doodles = [], corner, top, onOutsi
   )
   const step = useCallback((by: 1 | -1) => go(view + by), [go, view])
   const onWheel = useWheelTurn(step, turn !== null || views === 1)
+  // a tap on the right of the sheet turns on, on the left back
+  const can = { back: turn === null && view > 0, next: turn === null && view < views - 1 }
+  const tap = useTapTurn(step, can)
 
   // arrow keys work wherever the focus is in the dialog the sheet belongs to
   useEffect(() => {
@@ -193,7 +198,7 @@ export function PagedSheet({ children, ideal, doodles = [], corner, top, onOutsi
         onTouchEnd={onTouchEnd}
         onClick={(e) => e.target === e.currentTarget && onOutside?.()}
       >
-        <div ref={sheet} className="paged-sheet" data-testid="paged-sheet" {...attrs}>
+        <div ref={sheet} className="paged-sheet" data-testid="paged-sheet" {...attrs} {...tap}>
           {corner}
           <span className="paged-tape" aria-hidden />
           {margins}
@@ -203,6 +208,7 @@ export function PagedSheet({ children, ideal, doodles = [], corner, top, onOutsi
               <div ref={flow} className="paged-flow" style={shift(view)} onFocus={onFocus}>{children}</div>
             </div>
           </div>
+          {views > 1 && turn === null && <TapArrows back={can.back} next={can.next} />}
           {turn !== null && (
             <div className="paged-turning" data-flat={shape === 'portrait' ? '' : undefined} aria-hidden inert>
               {shape === 'landscape' ? (
@@ -226,7 +232,7 @@ export function PagedSheet({ children, ideal, doodles = [], corner, top, onOutsi
           <div className="little-book-footer paged-footer">
             <button type="button" aria-label="Previous page" aria-disabled={view === 0} onClick={() => step(-1)}><ArrowLeft size={18} aria-hidden /></button>
             <span className="book-hint">
-              <span aria-hidden><span className="paged-hint-mouse">scroll or tap to turn the page</span><span className="paged-hint-touch">swipe to turn the page</span></span>
+              <span aria-hidden><span className="paged-hint-mouse">scroll or tap to turn the page</span><span className="paged-hint-touch">tap or swipe to turn the page</span></span>
               <span role="status"><span className="sr-only">Page </span>{(turn ?? view) + 1}<span aria-hidden> / </span><span className="sr-only"> of </span>{views}</span>
             </span>
             <button type="button" aria-label="Next page" aria-disabled={view === views - 1} onClick={() => step(1)}><ArrowRight size={18} aria-hidden /></button>

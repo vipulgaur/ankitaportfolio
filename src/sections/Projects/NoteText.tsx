@@ -1,8 +1,9 @@
 // A note as Ankita wrote it: title, the line under it, then her paragraphs.
 // Whatever comes next (Continue, a list of episodes) follows the last one.
-import type { ReactNode } from 'react'
+import { useEffect, type ReactNode } from 'react'
 import { Doodle } from '../../components/doodles/Doodle'
 import { noteOf, type DeckId, type NoteId } from '../../content/projects'
+import { warmDeck } from './deckPages'
 import { journey } from './journey'
 import { HEADING_DOODLES, NOTE_DOODLES } from './noteDoodles'
 
@@ -36,8 +37,10 @@ export function NoteText({ id, children }: { id: NoteId; children?: ReactNode })
   )
 }
 
-/** On to the deck. The same button, in the same words, on every note. */
+/** On to the deck. The same button, in the same words, on every note. While the note is
+ *  read, the deck's first page is fetched, so it opens straight onto it. */
 export function Continue({ deck }: { deck: DeckId }) {
+  useEffect(() => warmDeck(deck), [deck])
   return (
     <button type="button" className="note-cta" onClick={(e) => journey.openDeck(deck, e.currentTarget)}>
       Continue <span aria-hidden>→</span>

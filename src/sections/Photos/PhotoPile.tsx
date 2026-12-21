@@ -8,8 +8,9 @@ import { PHOTOS } from '../../content/site'
 import { Doodle } from '../../components/doodles/Doodle'
 import { useWheelTurn } from '../../components/reading/useWheelTurn'
 import './Photos.css'
+import { loadPhotoViewer } from './loadPhotoViewer'
 
-const PhotoViewer = lazy(() => import('./PhotoViewer'))
+const PhotoViewer = lazy(loadPhotoViewer)
 
 const COUNT = PHOTOS.length
 /** How far a print is from the one in the middle, the short way round the roll. */

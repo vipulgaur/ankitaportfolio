@@ -1,13 +1,22 @@
 // Zooming and panning for the deck reader and the photo viewer: pinch, double
 // tap, trackpad pinch, buttons, drag. At the fitted size a sideways swipe turns
-// the page instead; once zoomed in, dragging only ever moves the picture.
+// the page instead; once zoomed in, dragging only ever moves the picture. Where a
+// tap on the page has a job of its own (`onTap`, the deck reader turns the page), a
+// double tap no longer zooms in at the fitted size, so the tap needn't wait to see
+// whether a second one follows.
 import { useCallback, useEffect, useRef, useState } from 'react'
 
 export const MAX_ZOOM = 5
 type View = { s: number; x: number; y: number }
 const FIT: View = { s: 1, x: 0, y: 0 }
 
-export function useZoomPan({ onSwipe }: { onSwipe: (direction: 1 | -1) => void }) {
+type Options = {
+  onSwipe: (direction: 1 | -1) => void
+  /** A tap on the picture at its fitted size: where (client px), and the picture's box. */
+  onTap?: (at: { x: number; y: number }, picture: DOMRect) => void
+}
+
+export function useZoomPan({ onSwipe, onTap }: Options) {
   /** The window onto the picture, and the picture at its fitted size. */
   const box = useRef<HTMLDivElement | null>(null)
   const content = useRef<HTMLDivElement | null>(null)
@@ -15,9 +24,11 @@ export function useZoomPan({ onSwipe }: { onSwipe: (direction: 1 | -1) => void }
   const [dragging, setDragging] = useState(false)
   const now = useRef(view)
   const swipe = useRef(onSwipe)
+  const tap = useRef(onTap)
   useEffect(() => {
     now.current = view
     swipe.current = onSwipe
+    tap.current = onTap
   })
 
   const apply = useCallback((s: number, x: number, y: number) => {
@@ -97,6 +108,14 @@ export function useZoomPan({ onSwipe }: { onSwipe: (direction: 1 | -1) => void }
       const dy = e.clientY - start.y
       if (now.current.s === 1 && Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.4) return swipe.current(dx < 0 ? 1 : -1)
       if (moved.current) return
+      if (tap.current && now.current.s === 1) {
+        // a link on the page is opened, not turned past
+        if ((e.target as Element | null)?.closest?.('a, button')) return
+        const picture = content.current?.getBoundingClientRect()
+        const inside = picture && e.clientX >= picture.left && e.clientX <= picture.right && e.clientY >= picture.top && e.clientY <= picture.bottom
+        if (inside) tap.current({ x: e.clientX, y: e.clientY }, picture)
+        return
+      }
       const t = performance.now()
       if (t - lastTap.t < 320 && Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 30) {
         lastTap = { t: 0, x: 0, y: 0 }

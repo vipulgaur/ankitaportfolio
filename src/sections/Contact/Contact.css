@@ -12,7 +12,7 @@
 .contact-letter input, .contact-letter textarea { width: 100%; background: transparent; font-size: 16px; line-height: 1.6; }
 .contact-letter input { height: 50px; }
 .contact-to strong { font-weight: 500; }
-.contact-body textarea { display: block; margin-bottom: 14px; min-height: 270px; padding: 16px 0; resize: vertical; }
+.contact-body textarea { display: block; margin-bottom: 14px; min-height: 270px; padding: 16px 0; resize: none; overflow: hidden; }
 .contact-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .contact-actions :is(a, button) { display: inline-flex; align-items: center; gap: 9px; min-height: 48px; padding: 0 22px; border-radius: 999px; font-weight: 500; cursor: pointer; }
 .contact-actions a { background: var(--color-aqua-deep); color: var(--color-cream); }
@@ -20,7 +20,7 @@
 .contact-actions button { box-shadow: inset 0 0 0 1.5px var(--color-aqua-deep); color: var(--color-aqua-deep); }
 .contact-actions button:hover { background: rgba(60, 196, 191, .16); }
 .contact-actions p { font-size: 15px; }
-.contact-letter .contact-fallback { height: 150px; margin-top: 14px; padding: 12px; border: 1.5px solid var(--color-aqua-deep); border-radius: 8px; }
+.contact-letter .contact-fallback { resize: none; overflow: hidden; margin-top: 14px; padding: 12px; border: 1.5px solid var(--color-aqua-deep); border-radius: 8px; }
 .contact-tabs button:focus-visible { outline: 3px solid var(--color-lemon); outline-offset: 2px; }
 .contact-letter :is(input, textarea, a, button):focus-visible { outline: 2.5px solid var(--color-aqua-deep); outline-offset: 2px; border-radius: 6px; }
 .contact-actions :is(a, button):focus-visible { border-radius: 999px; }

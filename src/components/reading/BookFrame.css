@@ -17,6 +17,8 @@
 .little-book-footer button { display: grid; place-items: center; width: 44px; height: 44px; flex-shrink: 0; border: 1px solid color-mix(in srgb, var(--color-ink) 15%, transparent); border-radius: 50%; background: var(--color-cream); color: var(--color-ink); cursor: pointer; }
 .little-book-footer button:disabled { cursor: default; opacity: .35; }
 .book-hint { font: 24px/1.2 var(--font-hand); color: var(--color-aqua-deep); text-align: center; }
+.book-hint-touch { display: none; }
+@media (pointer: coarse) { .book-hint-mouse { display: none; } .book-hint-touch { display: inline; } }
 
 @keyframes book-fade { from { opacity: 0; } }
 @keyframes book-arrive { from { opacity: 0; transform: translateY(24px) scale(.94); } }

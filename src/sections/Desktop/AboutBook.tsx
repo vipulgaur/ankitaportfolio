@@ -3,6 +3,8 @@ import { ArrowLeft, ArrowRight, Flower2, Heart, Lightbulb, Sparkles, RotateCcw }
 import { goToSection } from '../../lib/goTo'
 import { PaperTurn } from '../../components/reading/PaperTurn'
 import { useWheelTurn } from '../../components/reading/useWheelTurn'
+import { useTapTurn } from '../../components/reading/useTapTurn'
+import { TapArrows } from '../../components/reading/TapArrows'
 import '../../components/reading/BookFrame.css'
 import './AboutBook.css'
 
@@ -92,6 +94,9 @@ export function AboutBook() {
     if (!busy && next >= 0 && next < ABOUT_PAGES.length && next !== page) setTurn(next)
   }
   const onWheel = useWheelTurn((by) => go(page + by), busy)
+  // a tap on the right page turns it on, on the left page back
+  const can = { back: !busy && page > 0, next: !busy && page < ABOUT_PAGES.length - 1 }
+  const tap = useTapTurn((by) => go(page + by), can)
   // have the neighbouring pictures ready before their page turns
   useEffect(() => {
     if (!opened) return
@@ -109,7 +114,7 @@ export function AboutBook() {
   </div>
   return <div className="about-book-reader" onWheel={onWheel}>
     <FittedPage>
-    <div className="about-book-stage" data-testid="about-book" data-state={busy ? 'turning' : 'ready'}>
+    <div className="about-book-stage" data-testid="about-book" data-state={busy ? 'turning' : 'ready'} {...tap}>
       {/* what lies flat on either side; the turning sheet covers the change */}
       <div className="about-book-left" style={{ visibility: opening ? 'hidden' : undefined }}><PicturePage index={turn !== null && turn < page ? turn : page} /></div>
       <div className="about-book-right"><StoryPage index={turn !== null && turn > page ? turn : page} /></div>
@@ -121,12 +126,13 @@ export function AboutBook() {
       {turn !== null && <PaperTurn key={`${page}-${turn}`} backwards={turn < page} testId="about-book-turn"
         front={<StoryPage index={Math.min(page, turn)} />} back={<PicturePage index={Math.max(page, turn)} />}
         onDone={() => { setPage(turn); setTurn(null) }} />}
+      {!busy && <TapArrows back={can.back} next={can.next} />}
     </div>
     </FittedPage>
     <p className="book-status" role="status" aria-live="polite">Page {page + 1} of {ABOUT_PAGES.length} · {ABOUT_PAGES[page]!.title}</p>
     <div className="little-book-footer">
       <button type="button" aria-label="Previous biography page" disabled={busy || page === 0} onClick={() => go(page - 1)}><ArrowLeft size={18} /></button>
-      <span className="book-hint">scroll or tap to turn the page</span>
+      <span className="book-hint"><span className="book-hint-mouse">scroll or tap to turn the page</span><span className="book-hint-touch">tap to turn the page</span></span>
       <button type="button" aria-label="Next biography page" disabled={busy || page === ABOUT_PAGES.length - 1} onClick={() => go(page + 1)}><ArrowRight size={18} /></button>
     </div>
     <div className="about-book-more">

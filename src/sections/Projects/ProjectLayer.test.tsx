@@ -16,6 +16,16 @@ beforeEach(() => {
       queueMicrotask(() => this.onload?.())
     }
   })
+  // jsdom has no pointer events: a mouse event that says where it was is enough here
+  vi.stubGlobal('PointerEvent', class extends MouseEvent {
+    pointerId: number
+    pointerType: string
+    constructor(type: string, init: PointerEventInit = {}) {
+      super(type, init)
+      this.pointerId = init.pointerId ?? 1
+      this.pointerType = init.pointerType ?? 'mouse'
+    }
+  })
 })
 afterEach(() => {
   journey.closeDeck()
@@ -40,10 +50,12 @@ describe('project journey', () => {
     const view = screen.getByRole('button', { name: 'Continue' })
     // Continue comes straight after her last paragraph
     expect(view.previousElementSibling).toHaveTextContent(last.replace(/\s+/g, ' '))
-    expect(asked).toEqual([])
+    // while the note is read, only its deck's first page is fetched
+    expect(asked).toEqual([`/media/decks/${p.id}/01.webp`])
     fireEvent.click(view)
     await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent(`Page 1 of ${deckOf(p.id).pages}`), { timeout: 3000 })
-    await waitFor(() => expect(asked).toEqual([`/media/decks/${p.id}/01.webp`, `/media/decks/${p.id}/02.webp`]))
+    // the deck opens on that page without fetching it again, and gets the next two ready
+    await waitFor(() => expect(asked).toEqual([1, 2, 3].map((n) => `/media/decks/${p.id}/0${n}.webp`)))
     fireEvent.click(screen.getByRole('button', { name: 'Close project' }))
     await waitFor(() => expect(screen.getByRole('button', { name: 'Continue' })).toHaveFocus())
     fireEvent.click(screen.getByRole('button', { name: 'Close note' }))
@@ -76,6 +88,72 @@ describe('project journey', () => {
     // pinching a trackpad zooms; it must not turn anything
     fireEvent.wheel(stage, { deltaY: 400, ctrlKey: true })
     expect(screen.getByRole('status')).toHaveTextContent('Page 2 of 12')
+  })
+
+  it('turns forward with a tap on the right of the page, back with a tap on the left', async () => {
+    index()
+    act(() => journey.openDeck('athena-education'))
+    const stage = await screen.findByTestId('deck-stage')
+    const page = stage.querySelector<HTMLElement>('.deck-fit')!
+    vi.spyOn(page, 'getBoundingClientRect').mockReturnValue({ left: 100, right: 1100, top: 50, bottom: 613, width: 1000, height: 563, x: 100, y: 50, toJSON() {} })
+    const status = () => screen.getByRole('status')
+    const back = () => stage.querySelector('.deck-tap-back')!
+    const next = () => stage.querySelector('.deck-tap-next')!
+    const tap = (on: Element, x: number, y = 300) => {
+      fireEvent.pointerDown(on, { clientX: x, clientY: y })
+      fireEvent.pointerUp(on, { clientX: x, clientY: y })
+    }
+    // nothing to go back to yet
+    expect(back()).toHaveAttribute('data-off')
+    tap(back(), 300)
+    expect(status()).toHaveTextContent('Page 1 of 12')
+    tap(next(), 900)
+    await waitFor(() => expect(status()).toHaveTextContent('Page 2 of 12'))
+    tap(next(), 1000)
+    await waitFor(() => expect(status()).toHaveTextContent('Page 3 of 12'))
+    tap(back(), 200)
+    await waitFor(() => expect(status()).toHaveTextContent('Page 2 of 12'))
+    // beside the page is not on it
+    tap(stage, 40)
+    // a swipe turns once, never once more for the tap it ended on
+    fireEvent.pointerDown(next(), { clientX: 900, clientY: 300 })
+    fireEvent.pointerMove(next(), { clientX: 800, clientY: 300 })
+    fireEvent.pointerUp(next(), { clientX: 700, clientY: 300 })
+    await waitFor(() => expect(status()).toHaveTextContent('Page 3 of 12'))
+    await new Promise((r) => setTimeout(r, 50))
+    expect(status()).toHaveTextContent('Page 3 of 12')
+    // scrolling still turns it too
+    fireEvent.wheel(stage, { deltaY: 120 })
+    await waitFor(() => expect(status()).toHaveTextContent('Page 4 of 12'))
+  })
+
+  it('in the open book, lifts the right-hand page over to the left, and the left-hand page back to the right', async () => {
+    const plain = window.matchMedia
+    window.matchMedia = (q) => ({ ...plain(q), matches: q.includes('aspect-ratio') })
+    try {
+      index()
+      act(() => journey.openDeck('toothsi'))
+      fireEvent.animationEnd(await screen.findByTestId('deck-cover'))
+      const stage = screen.getByTestId('deck-stage')
+      const page = stage.querySelector<HTMLElement>('.deck-fit')!
+      vi.spyOn(page, 'getBoundingClientRect').mockReturnValue({ left: 0, right: 1200, top: 0, bottom: 675, width: 1200, height: 675, x: 0, y: 0, toJSON() {} })
+      const tap = (x: number) => {
+        fireEvent.pointerDown(page, { clientX: x, clientY: 300 })
+        fireEvent.pointerUp(page, { clientX: x, clientY: 300 })
+      }
+      tap(1000)
+      const forward = await screen.findByTestId('deck-turn')
+      expect(forward).not.toHaveClass('paper-turn-back')
+      fireEvent.animationEnd(forward)
+      await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Page 2 of 12'))
+      tap(200)
+      const backward = await screen.findByTestId('deck-turn')
+      expect(backward).toHaveClass('paper-turn-back')
+      fireEvent.animationEnd(backward)
+      await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Page 1 of 12'))
+    } finally {
+      window.matchMedia = plain
+    }
   })
 
   it('keeps the visitor\'s place when they tap beside the deck', async () => {

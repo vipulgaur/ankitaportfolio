@@ -5,6 +5,7 @@ import { Closing } from '../Closing/Closing'
 import { ProjectLayer } from '../Projects/ProjectLayer'
 import { journey } from '../Projects/journey'
 import { AnkitaDesktop } from './AnkitaDesktop'
+import { DesktopPreview } from './DesktopPreview'
 import { DESKTOP_APPS } from './desktopApps'
 
 const trigger = vi.hoisted(() => ({ leaveBack: () => {} }))
@@ -36,6 +37,82 @@ describe('Ankita Desktop', () => {
     act(() => trigger.leaveBack())
     expect(world().style.visibility).toBe('hidden')
     expect(document.documentElement).not.toHaveAttribute('data-at-desktop')
+  })
+  it('keeps its folders grey, and says why, until they can be opened, and says so when they can', () => {
+    vi.useFakeTimers()
+    try {
+      const WAIT = 'Hold on, we’re filling in the colours…'
+      const HELLO = 'All set! Pick a folder ✦'
+      const html = document.documentElement
+      // the copy on the laptop's screen is never for clicking
+      const { unmount } = render(<DesktopPreview />)
+      expect(screen.getByTestId('desktop-home')).not.toHaveAttribute('data-ready')
+      expect(screen.getByText(WAIT)).toBeInTheDocument()
+      unmount()
+      render(<AnkitaDesktop />)
+      const desk = screen.getByTestId('desktop-home')
+      const note = screen.getByText(WAIT)
+      const hello = screen.getByText(HELLO)
+      const onward = screen.getByText('Keep exploring').closest('button')!
+      expect(desk).not.toHaveAttribute('data-ready')
+      expect(html).not.toHaveAttribute('data-desk-ready')
+      expect(note).not.toHaveAttribute('aria-hidden')
+      expect(hello).toHaveAttribute('aria-hidden', 'true')
+      expect(onward).toHaveAttribute('inert')
+      // the real desktop has taken the laptop screen's place: in come the colours,
+      // on both copies at once (they read the page's one mark), and "All set"
+      act(() => void window.dispatchEvent(new Event('desktop:landed')))
+      expect(desk).toHaveAttribute('data-ready')
+      expect(html).toHaveAttribute('data-desk-ready')
+      expect(html).toHaveAttribute('data-desk-hello')
+      expect(note).toHaveAttribute('aria-hidden', 'true')
+      expect(hello).not.toHaveAttribute('aria-hidden')
+      expect(onward).not.toHaveAttribute('inert')
+      expect(document.querySelectorAll('[data-folder] .folder-front')).toHaveLength(DESKTOP_APPS.length)
+      // after a moment, "Keep exploring"
+      act(() => void vi.advanceTimersByTime(3000))
+      expect(html).not.toHaveAttribute('data-desk-hello')
+      expect(hello).toHaveAttribute('aria-hidden', 'true')
+      // a small scroll up swaps back to the laptop's copy, but inside the buffer
+      // nothing changes: no flicker, and no second "All set" on the way back down
+      act(() => trigger.leaveBack())
+      expect(desk).toHaveAttribute('data-ready')
+      expect(html).toHaveAttribute('data-desk-ready')
+      act(() => void window.dispatchEvent(new Event('desktop:landed')))
+      expect(html).not.toHaveAttribute('data-desk-hello')
+      // the laptop has visibly pulled back: grey again, and "Hold on"
+      act(() => trigger.leaveBack())
+      act(() => void window.dispatchEvent(new Event('desktop:leaving')))
+      expect(desk).not.toHaveAttribute('data-ready')
+      expect(html).not.toHaveAttribute('data-desk-ready')
+      expect(note).not.toHaveAttribute('aria-hidden')
+      expect(onward).toHaveAttribute('inert')
+      // back down: colours and "All set" once more, until the pointer finds the folders
+      act(() => void window.dispatchEvent(new Event('desktop:landed')))
+      expect(html).toHaveAttribute('data-desk-hello')
+      fireEvent.pointerEnter(screen.getByRole('list', { name: 'Folders' }))
+      expect(html).not.toHaveAttribute('data-desk-hello')
+      expect(html).toHaveAttribute('data-desk-ready')
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+  it('leaves no mark on the page once gone', () => {
+    const { unmount } = render(<AnkitaDesktop />)
+    act(() => void window.dispatchEvent(new Event('desktop:landed')))
+    unmount()
+    expect(document.documentElement).not.toHaveAttribute('data-desk-ready')
+    expect(document.documentElement).not.toHaveAttribute('data-desk-hello')
+  })
+  it('has its folders ready from the start without the zoom into the laptop', () => {
+    const plain = window.matchMedia
+    window.matchMedia = (q) => ({ ...plain(q), matches: q.includes('reduce') })
+    try {
+      render(<AnkitaDesktop />)
+      expect(screen.getByTestId('desktop-home')).toHaveAttribute('data-ready')
+    } finally {
+      window.matchMedia = plain
+    }
   })
   it('is kept to her roles as the headline, her introduction and the folders', () => {
     render(<AnkitaDesktop />)

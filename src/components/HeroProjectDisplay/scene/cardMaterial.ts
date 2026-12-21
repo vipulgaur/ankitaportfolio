@@ -60,6 +60,7 @@ const fragmentShader = /* glsl */ `
     // The picture fills the card inside a fine dark edge. Read half a step sharper than
     // the distance asks for: the small print has to stay readable.
     vec2 uv = p / (uSize - 2.0 * EDGE) * uCover + 0.5;
+    uv.y = 1.0 - uv.y; // the pictures are stored top row first (Ring.tsx)
     vec3 col = texture2D(uMap, uv, -0.6).rgb;
     col = mix(col, uEdge, smoothstep(-aa, aa, d + EDGE));
 

@@ -9,10 +9,11 @@ import { PagedSheet } from '../../components/reading/PagedSheet'
 import { HostingNote, PodcastNote } from './HostingNote'
 import { Continue, NoteText } from './NoteText'
 import { journey, useJourney } from './journey'
+import { loadDeckReader } from './deckPages'
 import { NOTE_DOODLES } from './noteDoodles'
 import './Notes.css'
 
-const DeckReader = lazy(() => import('./DeckReader'))
+const DeckReader = lazy(loadDeckReader)
 
 /** The notes named after their folder rather than a deck. */
 const TITLES: Partial<Record<NoteId, string>> = { 'brand-thinking': 'Brand Thinking', hosting: 'Hosting & Interviews', podcasts: 'Podcast Production' }

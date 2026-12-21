@@ -1,6 +1,6 @@
 // Work with Ankita: four reasons to write, each with its own letter to
 // edit. Nothing is sent or kept here: the visitor's own mail app does the sending.
-import { useRef, useState } from 'react'
+import { useImperativeHandle, useLayoutEffect, useRef, useState } from 'react'
 import { Check, Copy, Mail } from 'lucide-react'
 import { CONTACT_INTRO, CONTACT_TITLE, EMAIL, TEMPLATES, mailtoHref } from '../../content/site'
 import { BreakableAddress } from '../../components/BreakableAddress'
@@ -9,6 +9,34 @@ import { SectionHead } from '../Section'
 import './Contact.css'
 
 type Draft = { subject: string; body: string }
+
+type FittedTextProps = Omit<React.TextareaHTMLAttributes<HTMLTextAreaElement>, 'value'> & { value: string; ref?: React.Ref<HTMLTextAreaElement | null> }
+
+/** A text box exactly as tall as what is written in it. It never scrolls on its own,
+ *  so the wheel over it always moves the page, smoothly, like everywhere else. */
+function FittedText({ value, ref, ...rest }: FittedTextProps) {
+  const box = useRef<HTMLTextAreaElement>(null)
+  useImperativeHandle(ref, () => box.current!, [])
+  useLayoutEffect(() => {
+    const el = box.current!
+    el.style.height = 'auto'
+    el.style.height = `${el.scrollHeight + el.offsetHeight - el.clientHeight}px`
+  }, [value])
+  // a new width wraps the words differently
+  useLayoutEffect(() => {
+    const el = box.current!
+    let width = el.clientWidth
+    const watch = new ResizeObserver(() => {
+      if (el.clientWidth === width) return
+      width = el.clientWidth
+      el.style.height = 'auto'
+      el.style.height = `${el.scrollHeight + el.offsetHeight - el.clientHeight}px`
+    })
+    watch.observe(el)
+    return () => watch.disconnect()
+  }, [])
+  return <textarea ref={box} value={value} {...rest} />
+}
 
 export function WorkWithAnkita() {
   const [id, setId] = useState(TEMPLATES[0]!.id)
@@ -87,14 +115,14 @@ export function WorkWithAnkita() {
           </label>
           <label className="contact-body">
             <span className="sr-only">Message</span>
-            <textarea value={draft.body} onChange={(e) => edit({ body: e.target.value })} data-lenis-prevent />
+            <FittedText value={draft.body} onChange={(e) => edit({ body: e.target.value })} />
           </label>
           <div className="contact-actions">
             <a href={mailtoHref(draft.subject, draft.body)}><Mail size={18} aria-hidden /> Open email app</a>
             <button type="button" onClick={copy}>{copied === 'yes' ? <Check size={18} aria-hidden /> : <Copy size={18} aria-hidden />} Copy template</button>
             <p role="status">{copied === 'yes' ? 'Copied.' : copied === 'no' ? 'Your browser didn’t allow copying. The text below is selected: copy it from there.' : ''}</p>
           </div>
-          {copied === 'no' && <textarea ref={fallback} className="contact-fallback" readOnly value={text} aria-label="Template to copy" data-lenis-prevent />}
+          {copied === 'no' && <FittedText ref={fallback} className="contact-fallback" readOnly value={text} aria-label="Template to copy" />}
         </div>
       </div>
     </section>

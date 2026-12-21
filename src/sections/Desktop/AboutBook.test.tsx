@@ -43,6 +43,26 @@ describe('About Ankita book', () => {
     fireEvent.animationEnd(screen.getByTestId('about-book-cover'))
     expect(screen.getByRole('status')).toHaveTextContent('Page 1 of 6')
   })
+  it('turns on a tap too: the right page goes on, the left page back', () => {
+    openBook()
+    const stage = screen.getByTestId('about-book')
+    vi.spyOn(stage, 'getBoundingClientRect').mockReturnValue(({ left: 0, top: 0, right: 1000, bottom: 600, width: 1000, height: 600, x: 0, y: 0, toJSON() {} }) as DOMRect)
+    const status = screen.getByRole('status')
+    // nothing comes before the first page
+    fireEvent.click(stage, { clientX: 200 })
+    expect(screen.queryByTestId('about-book-turn')).toBeNull()
+    expect(stage.querySelector('.tap-arrow-back')).toBeNull()
+    expect(stage.querySelector('.tap-arrow-next')).not.toBeNull()
+    fireEvent.click(within(stage).getByText(ABOUT_PAGES[0]!.title), { clientX: 800 })
+    // one turn at a time
+    fireEvent.click(stage, { clientX: 800 })
+    fireEvent.animationEnd(screen.getByTestId('about-book-turn'))
+    expect(status).toHaveTextContent('Page 2 of 6')
+    fireEvent.click(stage, { clientX: 200 })
+    expect(screen.getByTestId('about-book-turn')).toHaveClass('paper-turn-back')
+    fireEvent.animationEnd(screen.getByTestId('about-book-turn'))
+    expect(status).toHaveTextContent('Page 1 of 6')
+  })
   it('has a way down to the tote bag', () => {
     const left = vi.fn()
     window.addEventListener('desktop:leave', left)

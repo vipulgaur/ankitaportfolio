@@ -26,6 +26,7 @@ import { useDeviceCapabilities } from '../../hooks/useDeviceCapabilities'
 import { useVideoTimeline } from '../../hooks/useVideoTimeline'
 import { quadToMatrix3d } from '../../lib/perspectiveMapping'
 import { layoutTop, smoothScrollTo } from '../../lib/useSmoothScroll'
+import { whenIdle } from '../../lib/whenIdle'
 import { DesktopPreview } from '../Desktop/DesktopPreview'
 import { PROFILE } from '../Desktop/desktopApps'
 import { HERO_CUES, VIDEO } from './heroCues'
@@ -60,6 +61,14 @@ const HeroScene3D = lazy(() => import('./HeroScene3D'))
 
 /** Scroll-timeline time at which the laptop screen has become the whole window. */
 const LANDED = 0.96
+/** Back up to here (about 90px of scroll above the desktop), the folders go back to
+ *  grey: the real desktop has been left, and the laptop's picture of it can't be
+ *  clicked. (Waiting until the screen visibly shrinks would be wrong: it fills the
+ *  window for the first ~270px back.) The gap up to landing is a buffer, so a small
+ *  wobble at the edge changes nothing. */
+const LEAVING = 0.95
+/** Where the three dots by "Hold on…" light up, one by one, as the zoom closes in. */
+const NEAR = [0.62, 0.78, 0.9]
 
 /** The screen's bounding rectangle (what the dive aims at). */
 const SCREEN_BOX = (() => {
@@ -181,6 +190,8 @@ export function Hero() {
   const unwarpRef = useRef(0)
   /** The laptop screen covers the whole window. */
   const coveredRef = useRef(false)
+  /** The real desktop has taken the screen's place, and hasn't been left for the laptop since. */
+  const landedRef = useRef(false)
   const pointerRef = useRef<{ x: number; y: number } | null>(null)
   const [fontsReady, setFontsReady] = useState(false)
   const [built, setBuilt] = useState(false)
@@ -295,6 +306,16 @@ export function Hero() {
   // the stage layers fade up the first time instead of popping in
   const layerStyle: React.CSSProperties = { opacity: overlaysVisible ? 1 : 0, transition: 'opacity 0.5s ease-out' }
   const animated = !caps.reducedMotion
+  // The sparkles' code (three.js) is the heaviest thing in the hero. It is fetched
+  // once the film is playing and the browser has a quiet moment, so the film and the
+  // page come first; the first sparkles are only due as the book flies (~3 s in).
+  // Never on a data-saving or slow connection: they are decoration.
+  const [sparklesWanted, setSparklesWanted] = useState(false)
+  const filmStarted = phase !== 'loading'
+  useEffect(() => {
+    if (!animated || !filmStarted || sparklesWanted || caps.slowNetwork) return
+    return whenIdle(() => setSparklesWanted(true), 800)
+  }, [animated, filmStarted, sparklesWanted, caps.slowNetwork])
 
   // ---- master timeline: laid out in media seconds, driven by the video ----
   useGSAP(
@@ -541,7 +562,18 @@ export function Hero() {
           setDive(tl.time())
           // the real desktop takes over, but only while the page itself is past the
           // dive: on the way back up the first scrubbed frame has still landed
-          if (tl.time() >= LANDED + 0.01 && tl.scrollTrigger?.progress === 1) window.dispatchEvent(new Event('desktop:landed'))
+          const t = tl.time()
+          if (t >= LANDED + 0.01 && tl.scrollTrigger?.progress === 1) {
+            landedRef.current = true
+            window.dispatchEvent(new Event('desktop:landed'))
+          } else if (landedRef.current && t < LEAVING) {
+            // and is left for the laptop once that has visibly pulled back
+            landedRef.current = false
+            window.dispatchEvent(new Event('desktop:leaving'))
+          }
+          const screen = screenRef.current
+          const near = String(NEAR.filter((at) => t >= at).length)
+          if (screen && screen.dataset.near !== near) screen.dataset.near = near
         },
       })
       tl.to(q('[data-scroll-fade]'), { opacity: 0, duration: 0.14 }, 0)
@@ -687,7 +719,7 @@ export function Hero() {
             </div>
             {/* always in the DOM, so the scroll timeline can find it before the scene mounts */}
             <div data-particles className="absolute inset-0">
-              {animated && !showStatic && caps.webgl && (
+              {sparklesWanted && !showStatic && caps.webgl && (
                 <Suspense fallback={null}>
                   <HeroScene3D timeRef={timeRef} pointerRef={pointerRef} lowPower={caps.lowPower} active={inView && !diving} stageScale={s} />
                 </Suspense>

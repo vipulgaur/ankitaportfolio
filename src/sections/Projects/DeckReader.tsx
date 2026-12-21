@@ -3,10 +3,12 @@
 // lying across both halves while the pages bend as they turn; an upright document
 // (the resume) lies open as a book, two pages side by side. On phones and tall
 // screens it is one flat page at a time. Pages load as they are needed: the one
-// being read first, then its neighbours.
+// being read first, then the next two in the direction of reading, and the one
+// before. A tap on the right-hand page turns it forward, a tap on the left-hand page
+// turns back; scrolling, swiping, the arrows and the keys still turn it too.
 import { useCallback, useEffect, useRef, useState } from 'react'
 import * as Dialog from '@radix-ui/react-dialog'
-import { ArrowLeft, ArrowRight, Download, FileText, Maximize, ZoomIn, ZoomOut } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, Download, FileText, Maximize, ZoomIn, ZoomOut } from 'lucide-react'
 import { PaperTurn } from '../../components/reading/PaperTurn'
 import { useWheelTurn } from '../../components/reading/useWheelTurn'
 import { MAX_ZOOM, useZoomPan } from '../../components/reading/useZoomPan'
@@ -14,6 +16,7 @@ import { DECK_INFO, deckOf, deckPage, deckPdf, type DeckId } from '../../content
 import { RESUME } from '../../content/site'
 import { useLayer } from '../../lib/layers'
 import { usePageLock } from '../../lib/pageLock'
+import { fetchPage } from './deckPages'
 import { journey } from './journey'
 import '../../components/reading/BookFrame.css'
 import './DeckReader.css'
@@ -57,34 +60,21 @@ export default function DeckReader({ id }: { id: DeckId }) {
   const [ready, setReady] = useState<Set<number>>(() => new Set())
   const shown = turn ?? page
 
-  /* ---- loading: each page once, the current one first */
-  const loads = useRef(new Map<number, Promise<void>>())
+  /* ---- loading: each page once (deckPages.ts), the current one first */
   const load = useCallback(
     (n: number) => {
       if (n < 1 || n > pages) return Promise.resolve()
-      const known = loads.current.get(n)
-      if (known) return known
-      const image = new Image()
-      const job = new Promise<void>((done) => {
-        image.onload = () => {
-          setReady((r) => new Set(r).add(n))
+      return fetchPage(deckPage(id, n)).then((ok) => {
+        if (ok) {
+          setReady((r) => (r.has(n) ? r : new Set(r).add(n)))
           setFailed((f) => {
             if (!f.has(n)) return f
             const next = new Set(f)
             next.delete(n)
             return next
           })
-          done()
-        }
-        image.onerror = () => {
-          loads.current.delete(n)
-          setFailed((f) => new Set(f).add(n))
-          done()
-        }
+        } else setFailed((f) => (f.has(n) ? f : new Set(f).add(n)))
       })
-      image.src = deckPage(id, n)
-      loads.current.set(n, job)
-      return job
     },
     [id, pages],
   )
@@ -92,13 +82,16 @@ export default function DeckReader({ id }: { id: DeckId }) {
     let live = true
     load(shown).then(() => {
       if (!live) return
-      load(shown + 1)
-      load(shown - 1)
+      // tapping through quickly never waits on a page
+      const on = forward ? 1 : -1
+      load(shown + on)
+      load(shown - on)
+      load(shown + 2 * on)
     })
     return () => {
       live = false
     }
-  }, [load, shown])
+  }, [load, shown, forward])
   useEffect(() => {
     EXTRAS[`../../content/decks/${id}.json`]?.().then((m) => setExtra(m.default))
   }, [id])
@@ -122,7 +115,11 @@ export default function DeckReader({ id }: { id: DeckId }) {
     [book, still, load, pages],
   )
   const step = useCallback((by: number) => (spread ? undefined : go(wanted.current + by)), [go, spread])
-  const { boxRef, contentRef, zoom, zoomed, style, zoomBy, panBy, fit } = useZoomPan({ onSwipe: step })
+  const { boxRef, contentRef, zoom, zoomed, style, zoomBy, panBy, fit } = useZoomPan({
+    onSwipe: step,
+    // the right-hand page turns over to the left, the left-hand page back to the right
+    onTap: ({ x }, page) => step(x < page.left + page.width / 2 ? -1 : 1),
+  })
   useEffect(() => {
     zoomRef.current = fit
   })
@@ -210,6 +207,13 @@ export default function DeckReader({ id }: { id: DeckId }) {
             ) : (
               <img key={shown} className={`deck-flat ${still || zoomed ? '' : forward ? 'deck-from-right' : 'deck-from-left'}`} src={src(shown)} alt="" draggable={false} />
             )}
+            {/* where a tap turns the page: shown on a mouse as the page's edge and an arrow */}
+            {!spread && !zoomed && (
+              <div className="deck-taps" aria-hidden>
+                <span className="deck-tap deck-tap-back" data-off={shown === 1 ? '' : undefined}><i><ChevronLeft size={20} /></i></span>
+                <span className="deck-tap deck-tap-next" data-off={shown === pages ? '' : undefined}><i><ChevronRight size={20} /></i></span>
+              </div>
+            )}
             {links.map((l) => (
               <a
                 key={`${l.href}${l.box[1]}`}
@@ -245,7 +249,7 @@ export default function DeckReader({ id }: { id: DeckId }) {
               <button type="button" aria-label="Previous page" disabled={shown === 1} onClick={() => step(-1)}><ArrowLeft size={18} aria-hidden /></button>
               <span className="book-hint" aria-hidden>
                 <span className="deck-hint-mouse">scroll or tap to turn the page</span>
-                <span className="deck-hint-touch">swipe to turn, pinch to zoom</span>
+                <span className="deck-hint-touch"><span>tap or swipe to turn,</span> <span>pinch to zoom</span></span>
                 {width > height && <span className="deck-hint-turn">turn sideways for a bigger page</span>}
               </span>
               <button type="button" aria-label="Next page" disabled={shown === pages} onClick={() => step(1)}><ArrowRight size={18} aria-hidden /></button>
